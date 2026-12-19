@@ -31,7 +31,7 @@ electron/                                            <- NEW (directory already e
   server.ts      express on 127.0.0.1 + guard, mounts ../express/index.ts
   deepLink.ts    agentsmd-studio://... -> url of the UI (point 4)
   cliInstall.ts  symlink of the cli command
-  setup/         Setup page (static html + small js)
+  settings.ts    GET / PUT /app/settings (form of Setup + Settings, writes the .env file), GET /app/info
   preload.ts
 vendor/          libs taken from SPECIAL_web (see below)
 resources/       prettier.config.cjs, icon
@@ -79,7 +79,7 @@ No good one. Apps started from Finder / Dock / Spotlight are children of `launch
 ### Chosen
 
 **One place for the user: `~/.config/agentsmd-studio/.env`** (the last row of the table). No import of the login
-shell, no `launchctl` - the Setup page suggests only this file.
+shell, no `launchctl` - the app itself writes this file (Setup / Settings below), user never has to edit it by hand.
 
 `electron/env.ts` loads it with native `process.loadEnvFile()`. A variable already in the environment of the
 process wins (how `process.loadEnvFile()` works) - not advertised to the user, it is how `xx dev` and tests give
@@ -96,11 +96,23 @@ keep reading the same env vars as today**, no settings layer added.
   `~/.agentsmd-studio` (was: root of SPECIAL_web).
 - validation: existing `express/lib/envCheck.ts` `agentsMdEnvProblems()`, called by main instead of thrown at
   import of `express/index.ts` (the `dotenv` block and the `CI` exception are removed from there)
-- problems -> window shows **Setup page** instead of the UI: table of all vars (what it is for - text of
-  CONTEXT.md "Env vars", value, source, problem), path of the file with [copy], ready to copy `KEY="value"`
-  lines for it, button "Create / open the file" (creates it with a commented template when missing, opens it
-  in the default editor) and "Check again" (loads the file from scratch, ok -> router mounted, UI loaded).
-  Also in the menu: "Environment..."
+- problems -> window shows **Setup page** instead of the UI - a form, not instructions:
+  1. field per variable (what it is for - text of CONTEXT.md "Env vars", directory picker for
+     `AGENTS_MD_WORKDIR` / `AGENTS_MD_STORAGE`, optional ones prefilled with defaults), problems next to fields
+  2. "Save": values validated (`agentsMdEnvProblems()` on the candidate values), problems -> nothing written
+  3. valid -> **the app writes them to `~/.config/agentsmd-studio/.env`** (directory created when missing,
+     temporary file + rename; lines which are not `AGENTS_MD_*` and comments of an existing file are kept)
+  4. confirmation screen: "Saved to `/Users/<me>/.config/agentsmd-studio/.env`" with [copy] + [open in editor]
+     and the saved values; **only after "Continue"** the router is mounted and the UI loaded
+- **Settings** (menu "Settings..." `Cmd+,` + link in the footer): the same form filled with the current values,
+  for editing later. Save = the same steps 2-4, then the matcher process is stopped (its env is stale) and the
+  UI reloaded
+- both screens always show, above the form, where the values live: "These settings are stored in
+  `~/.config/agentsmd-studio/.env`" (full path, [copy], [open in editor])
+- a variable which came from the environment of the process (not from the file) is shown read only with that
+  note - saving the file wouldn't change it
+- endpoints of main, outside of the `/agents_md` router: `GET /app/settings` (values, sources, problems, path of
+  the file), `PUT /app/settings` (validate + write)
 - dev instance is separated from an installed one: `xx dev` sets its own socket/lock/log (`var/`) and protocol
   `agentsmd-studio-dev://`
 
@@ -125,7 +137,7 @@ Unchanged: `vendor/onDemandSocket.ts` starts the binary when nobody listens, pro
 `AGENTS_MD_MATCHER_KEEP_ALIVE_SEC`. Only additions:
 
 - on `before-quit` main sends `{"cmd":"stop"}` - an updated app never talks to a process of the old binary
-- "Check again" of the Setup page stops it too (env of a running process is stale)
+- save of Setup / Settings stops it too (env of a running process is stale)
 
 ## 4. CLI
 
@@ -196,6 +208,10 @@ Centering came from `css/main.css` + `js/github.js` (`body.layout .body .inside`
   selectors written only to win with `main.css` (`body[wide].layout .body .inside`, `body.layout :is(h1...)`)
   become plain ones; grep ui css for other classes of `main.css` (`.cards` ...) and define what is still used
 - nested css, styles next to components - as now
+- **footer** of the window (`ui/AppFooter.tsx` + `.css`, always visible at the bottom of the shell, also on the
+  Setup / Settings screens): `AgentsMD Studio v<app> · prettier v<prettier>` + link "Settings". Values from
+  `GET /app/info` of main: `app.getVersion()` and `prettier.version` of the bundled package (the one the
+  prettier endpoint really uses, not a number typed by hand)
 
 ## Phases
 
@@ -214,8 +230,10 @@ Commit message pushed to the queue after every phase (AGENTS.md "Commit notes").
 ## Verification
 
 - `xx doctor`, `xx type`, `xx test` green
-- `xx dev` without `AGENTS_MD_*` -> Setup page lists both vars; after adding them to
-  `~/.config/agentsmd-studio/.env` + "Check again" -> UI
+- `xx dev` without `AGENTS_MD_*` and without the file -> Setup form; wrong directory -> problem, nothing written;
+  valid -> confirmation names `~/.config/agentsmd-studio/.env`, file has the values, "Continue" -> UI
+- Settings: change of `AGENTS_MD_MATCHER_KEEP_ALIVE_SEC` -> file updated (other lines kept), matcher restarted
+- footer shows version of `package.json` and of prettier from `node_modules`
 - in the UI: "Run matcher" on an md file, save of a snippet, prettier button, git box, "open in IDE";
   `ps` shows `matcher --flag matcher85884`, gone after keep-alive, started again by the next request
 - `curl http://127.0.0.1:<port>/agents_md/matcher/status` from a terminal -> 403 (guard)
