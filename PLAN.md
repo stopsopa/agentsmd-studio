@@ -189,7 +189,7 @@ HTTP to a port file. Chosen (a):
 
 ## 7. Release
 
-- **release-please** (`googleapis/release-please-action@v4`, `release-type: node`): reads Conventional Commits on
+- **release-please** (`googleapis/release-please-action@v5`, `release-type: node`): reads Conventional Commits on
   `main`, keeps a release PR with version bump + `CHANGELOG.md`; merging it creates tag + GitHub release.
   (Alternatives: semantic-release - releases on every push without a PR to review; changesets - not commit based.)
 - `.github/workflows/release.yml`: release created -> job on `macos-15` (arm64): node from `.nvmrc`, pnpm,
