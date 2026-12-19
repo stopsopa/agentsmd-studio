@@ -20,6 +20,43 @@
     margin: 0 0 12px;
   }
 
+  /* status badge: is the thing (the link, the line of a shell) there */
+  .cli_install_badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.ok {
+      color: #137333;
+      background: #e6f4ea;
+    }
+
+    &.warn {
+      color: #b06000;
+      background: #fef7e0;
+    }
+  }
+
+  /* the same state as a dot, in the label of the tab of a shell */
+  .cli_install_dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 4px;
+    border-radius: 50%;
+
+    &.ok {
+      background: #188038;
+    }
+
+    &.warn {
+      background: #e37400;
+    }
+  }
+
   .cli_install_ok {
     color: #188038;
   }
