@@ -13,22 +13,6 @@
     overflow-wrap: anywhere;
   }
 
-  .cli_install_state {
-    margin: 8px 0 12px;
-    border-collapse: collapse;
-
-    td {
-      padding: 3px 12px 3px 0;
-      vertical-align: top;
-      font-size: 13px;
-    }
-
-    td:first-child {
-      color: #5f6368;
-      white-space: nowrap;
-    }
-  }
-
   .cli_install_buttons {
     display: flex;
     align-items: center;

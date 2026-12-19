@@ -88,8 +88,9 @@ standing in the directory of any git repository. It needs only `git`.
 
    No `sudo`, nothing outside of that directory is touched.
 
-4. That directory is not in `PATH` of a terminal, so add one line to the startup file of your shell. The same
-   screen shows it in tabs **zsh** / **bash** with a **copy** button, and says whether the file has it already:
+4. That directory is not in `PATH` of a terminal, so one line has to be added to the startup file of your shell.
+   The same screen has the code doing it in tabs **zsh** / **bash** with a **copy** button (paste it into a
+   terminal), and says whether the file has the line already:
 
    | shell | file                                                              |
    | ----- | ----------------------------------------------------------------- |
@@ -97,17 +98,28 @@ standing in the directory of any git repository. It needs only `git`.
    | bash  | `~/.bash_profile` (or `~/.bashrc` when your `~/.bash_profile` loads it) |
 
    ```sh
-   # AgentsMD Studio: command line tool "agentsmd"
-   export PATH="$HOME/.config/agentsmd-studio:$PATH"
+   if grep -qF '# agentsmd-studio - https://github.com/stopsopa/agentsmd-studio' ~/.zshrc 2> /dev/null; then
+     echo "already in ~/.zshrc, nothing added"
+   else
+     cat <<'EEE' >> ~/.zshrc
+
+   # agentsmd-studio - https://github.com/stopsopa/agentsmd-studio
+   export PATH="${HOME}/.config/agentsmd-studio:${PATH}"
+   EEE
+     echo "added to ~/.zshrc"
+   fi
    ```
 
-   The app never edits those files itself.
+   It adds the line only once, running it again changes nothing. The app never edits those files itself.
 
 5. Open a **new** terminal and check:
 
    ```sh
    agentsmd --version
    ```
+
+   or press **Check live version** on the same screen: it runs that command through your login shell and shows
+   the output (also "command not found" when the `PATH` line is still missing).
 
 Versions of the app before 0.5 linked the command to `/usr/local/bin` or `~/.local/bin`. Such a link still works;
 the screen lists it with the command which removes it.
@@ -152,8 +164,9 @@ mkdir -p ~/.config/agentsmd-studio
 
 ln -sf "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" ~/.config/agentsmd-studio/agentsmd
 
-echo 'export PATH="$HOME/.config/agentsmd-studio:$PATH"' >> ~/.zshrc
 ```
+
+and the code of point 4 above for the `PATH` line.
 
 ### Uninstall
 

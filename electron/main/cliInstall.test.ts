@@ -12,6 +12,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { execFileSync } from "node:child_process";
+
 import { cliLiveVersion, cliStatus, installCli } from "./cliInstall.ts";
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-studio-cli-"));
@@ -32,7 +34,24 @@ describe("cliInstall", () => {
 
     assert.strictEqual(status.points_to, null);
 
-    assert.strictEqual(status.line, `export PATH="$HOME/.config/agentsmd-studio:$PATH"`);
+    assert.strictEqual(status.line, 'export PATH="${HOME}/.config/agentsmd-studio:${PATH}"');
+
+    assert.strictEqual(
+      status.shells[0].code,
+      [
+        "if grep -qF '# agentsmd-studio - https://github.com/stopsopa/agentsmd-studio' ~/.zshrc 2> /dev/null; then",
+        '  echo "already in ~/.zshrc, nothing added"',
+        "else",
+        "  cat <<'EEE' >> ~/.zshrc",
+        "",
+        "# agentsmd-studio - https://github.com/stopsopa/agentsmd-studio",
+        'export PATH="${HOME}/.config/agentsmd-studio:${PATH}"',
+        "EEE",
+        '  echo "added to ~/.zshrc"',
+        "fi",
+        "",
+      ].join("\n")
+    );
 
     assert.deepStrictEqual(
       status.shells.map(({ shell, found }) => [shell, found]),
@@ -53,6 +72,11 @@ describe("cliInstall", () => {
     assert.ok(fs.existsSync(status.target));
 
     assert.match(status.target, /electron\/cli\/agentsmd$/);
+
+    assert.strictEqual(
+      status.link_code,
+      `mkdir -p ~/.config/agentsmd-studio\n\nln -sf "${status.target}" ~/.config/agentsmd-studio/agentsmd\n`
+    );
   });
 
   it("installCli: link pointing somewhere else is replaced", () => {
@@ -87,6 +111,27 @@ describe("cliInstall", () => {
     );
   });
 
+  it("code of a shell: adds the line to the startup file once, the file is then reported as having it", () => {
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-studio-cli-code-"));
+
+    const { code } = cliStatus(path.join(other, ".config", "agentsmd-studio"), other).shells[0];
+
+    const options = { env: { ...process.env, HOME: other }, encoding: "utf8" as const };
+
+    assert.strictEqual(execFileSync("/bin/bash", ["-c", code], options), "added to ~/.zshrc\n");
+
+    assert.strictEqual(execFileSync("/bin/bash", ["-c", code], options), "already in ~/.zshrc, nothing added\n");
+
+    assert.strictEqual(
+      fs.readFileSync(path.join(other, ".zshrc"), "utf8"),
+      '\n# agentsmd-studio - https://github.com/stopsopa/agentsmd-studio\nexport PATH="${HOME}/.config/agentsmd-studio:${PATH}"\n'
+    );
+
+    assert.strictEqual(cliStatus(path.join(other, ".config", "agentsmd-studio"), other).shells[0].found, true);
+
+    fs.rmSync(other, { recursive: true, force: true });
+  });
+
   it("cliLiveVersion: output and exit code of the shell, a missing command is an answer too", async () => {
     // real bash of this machine with its real startup files: agentsmd may be installed there or not
     const missing = await cliLiveVersion("/bin/bash");
@@ -107,7 +152,7 @@ describe("cliInstall", () => {
   });
 
   it("cliStatus: directory outside of home is kept absolute, links of older versions are reported", () => {
-    assert.strictEqual(cliStatus("/opt/x", home).line, `export PATH="/opt/x:$PATH"`);
+    assert.strictEqual(cliStatus("/opt/x", home).line, 'export PATH="/opt/x:${PATH}"');
 
     fs.mkdirSync(path.join(home, ".local", "bin"), { recursive: true });
 

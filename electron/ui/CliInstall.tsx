@@ -28,6 +28,8 @@ type CliShell = {
   shell: "zsh" | "bash";
   file: string;
   found: boolean;
+  // script for a terminal which appends the line to the file, once
+  code: string;
 };
 
 type CliLiveVersion = {
@@ -43,13 +45,10 @@ type CliStatus = {
   points_to: string | null;
   line: string;
   shells: CliShell[];
+  // commands creating the link by hand: what is linked where
+  link_code: string;
   old_links: string[];
 };
-
-// what goes to the startup file: the line with a comment saying who wanted it
-function snippet(line: string): string {
-  return `# AgentsMD Studio: command line tool "agentsmd"\n${line}\n`;
-}
 
 function CopyButton({ text, testid }: { text: string; testid: string }) {
   const [copied, setCopied] = useState(false);
@@ -151,8 +150,6 @@ export default function CliInstall() {
     );
   }
 
-  const text = snippet(status.line);
-
   return (
     <div className="cli_install" data-testid="cli-install">
       <h2>Command line tool "agentsmd"</h2>
@@ -161,40 +158,35 @@ export default function CliInstall() {
         <code>agentsmd open_project</code>). It is installed as a link next to the settings file, pointing into this
         app - an update of the app updates the command (<code>agentsmd --version</code> compares the two).
       </p>
-      <table className="cli_install_state">
-        <tbody>
-          <tr>
-            <td>link</td>
-            <td>
-              <code data-testid="cli-install-link">{status.link}</code>
-            </td>
-          </tr>
-          <tr>
-            <td>points to</td>
-            <td>
-              <code data-testid="cli-install-target">{status.target}</code>
-            </td>
-          </tr>
-          <tr>
-            <td>state</td>
-            <td data-testid="cli-install-state">
-              {status.installed && <span className="cli_install_ok">installed</span>}
-              {!status.installed && status.points_to === null && <span className="cli_install_warn">not installed</span>}
-              {!status.installed && status.points_to !== null && (
-                <span className="cli_install_warn">
-                  the link points somewhere else: <code>{status.points_to}</code> (another copy of the app) - install
-                  again to point it here
-                </span>
-              )}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      {/*
+        what is linked where, as the commands which do it: the button "Install" does exactly this, the snippet is
+        for reading (and for doing it by hand). Read only <ace-editor>, the same as for the shells below
+      */}
+      <div className="cli_install_file">
+        <span>"Install" does this:</span>
+        <CopyButton text={status.link_code} testid="cli-install-link-copy" />
+      </div>
+      {React.createElement("ace-editor", {
+        value: status.link_code.trimEnd(),
+        lang: "sh",
+        readonly: "",
+        "min-height-lines": "2",
+        "data-testid": "cli-install-link-code",
+      })}
       <div className="cli_install_buttons">
         <button type="button" onClick={install} disabled={working} data-testid="cli-install-button">
           {working ? "Installing ..." : status.installed ? "Install again" : "Install"}
         </button>
-        {done && <span className="cli_install_ok">link created</span>}
+        <span data-testid="cli-install-state">
+          {status.installed && <span className="cli_install_ok">{done ? "link created" : "installed"}</span>}
+          {!status.installed && status.points_to === null && <span className="cli_install_warn">not installed</span>}
+          {!status.installed && status.points_to !== null && (
+            <span className="cli_install_warn">
+              the link points somewhere else: <code>{status.points_to}</code> (another copy of the app) - install again
+              to point it here
+            </span>
+          )}
+        </span>
       </div>
       {error !== "" && (
         <div className="cli_install_error" data-testid="cli-install-error">
@@ -219,18 +211,19 @@ export default function CliInstall() {
         </pre>
       )}
       <p>
-        The directory of the link is not in <code>PATH</code> of a terminal by itself. Add the lines below to the
-        startup file of your shell (once), then open a <strong>new</strong> terminal and try{" "}
-        <code>agentsmd --version</code>. The app doesn't change those files for you.
+        The directory of the link is not in <code>PATH</code> of a terminal by itself: one line has to be added to
+        the startup file of your shell. Copy the code of your shell below and paste it into a terminal - it adds
+        the line only when it is not there yet (safe to run again). Then open a <strong>new</strong> terminal and
+        press "Check live version". The app doesn't change those files for you.
       </p>
       <Tabs className="cli_install_tabs" data-testid="cli-install-tabs">
-        {status.shells.map(({ shell, file, found }) => (
+        {status.shells.map(({ shell, file, found, code }) => (
           <Tab label={shell} key={shell} buttonProps={{ "data-testid": `cli-install-tab-${shell}` }}>
             <div className="cli_install_shell">
               <div className="cli_install_file">
-                <span>add to</span>
+                <span>adds to</span>
                 <code data-testid={`cli-install-file-${shell}`}>{file}</code>
-                <CopyButton text={text} testid={`cli-install-copy-${shell}`} />
+                <CopyButton text={code} testid={`cli-install-copy-${shell}`} />
                 <span
                   className={found ? "cli_install_ok" : "cli_install_warn"}
                   data-testid={`cli-install-found-${shell}`}
@@ -238,9 +231,10 @@ export default function CliInstall() {
                   {found ? "already there: the file mentions this directory" : "not there yet"}
                 </span>
               </div>
-              {/* read only <ace-editor>: content through the attribute "value", high as its content */}
+              {/* read only <ace-editor>: content through the attribute "value", high as its content.
+                  The code comes ready from the server (../main/cliInstall.ts appendCode) */}
               {React.createElement("ace-editor", {
-                value: text.trimEnd(),
+                value: code.trimEnd(),
                 lang: "sh",
                 readonly: "",
                 "min-height-lines": "2",

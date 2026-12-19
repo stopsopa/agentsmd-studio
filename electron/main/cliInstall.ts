@@ -25,11 +25,12 @@
  *   //   target: "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd",
  *   //   installed: false,          // true: the link exists and points to target
  *   //   points_to: null,           // where the link points now (another copy of the app?), null: no link
- *   //   line: 'export PATH="$HOME/.config/agentsmd-studio:$PATH"',
+ *   //   line: 'export PATH="${HOME}/.config/agentsmd-studio:${PATH}"',
  *   //   shells: [
- *   //     { shell: "zsh", file: "/Users/me/.zshrc", found: false },
- *   //     { shell: "bash", file: "/Users/me/.bash_profile", found: true },
+ *   //     { shell: "zsh", file: "/Users/me/.zshrc", found: false, code: "if grep -qF ..." },
+ *   //     { shell: "bash", file: "/Users/me/.bash_profile", found: true, code: "if grep -qF ..." },
  *   //   ],
+ *   //   link_code: 'mkdir -p ~/.config/agentsmd-studio\n\nln -sf "/Applications/..." ~/.config/agentsmd-studio/agentsmd\n',
  *   //   old_links: ["/Users/me/.local/bin/agentsmd"],   // links of older versions of the app, to be removed
  *   // }
  *
@@ -60,6 +61,8 @@ export type CliShell = {
   file: string;
   // does the file mention the directory of the link already
   found: boolean;
+  // script to paste into a terminal: appends the line (under MARKER) to the file, only when it is not there yet
+  code: string;
 };
 
 export type CliStatus = {
@@ -70,6 +73,8 @@ export type CliStatus = {
   // line for the startup file of the shell, the same for zsh and bash
   line: string;
   shells: CliShell[];
+  // commands doing by hand what installCli() does: shows what is linked where (../ui/CliInstall.tsx)
+  link_code: string;
   old_links: string[];
 };
 
@@ -82,6 +87,68 @@ function withHome(dir: string, home: string): string {
   }
 
   return dir;
+}
+
+// comment above the line in the startup file: who added it, and what the script looks for before adding it again
+export const MARKER = "# agentsmd-studio - https://github.com/stopsopa/agentsmd-studio";
+
+/**
+ * Script for a terminal which adds the line to the startup file, once (run again: "already in ..., nothing added"):
+ *
+ *   if grep -qF '# agentsmd-studio - https://github.com/stopsopa/agentsmd-studio' ~/.zshrc 2> /dev/null; then
+ *     echo "already in ~/.zshrc, nothing added"
+ *   else
+ *     cat <<'EEE' >> ~/.zshrc
+ *
+ *   # agentsmd-studio - https://github.com/stopsopa/agentsmd-studio
+ *   export PATH="${HOME}/.config/agentsmd-studio:${PATH}"
+ *   EEE
+ *     echo "added to ~/.zshrc"
+ *   fi
+ *
+ * The file is written as ~/... when it is in the home directory (not quoted, the shell has to expand ~).
+ */
+function appendCode(file: string, line: string, home: string): string {
+  const inHome = file.startsWith(`${home}/`);
+
+  const shown = inHome ? `~${file.slice(home.length)}` : file;
+
+  const arg = inHome ? shown : `"${file}"`;
+
+  return [
+    `if grep -qF '${MARKER}' ${arg} 2> /dev/null; then`,
+    `  echo "already in ${shown}, nothing added"`,
+    `else`,
+    `  cat <<'EEE' >> ${arg}`,
+    ``,
+    MARKER,
+    line,
+    `EEE`,
+    `  echo "added to ${shown}"`,
+    `fi`,
+    ``,
+  ].join("\n");
+}
+
+// path as an argument of a shell command: ~/... (not quoted, the shell expands ~) in the home directory, otherwise
+// in double quotes. Part after ~/ is quoted when it has a space
+function shellPath(file: string, home: string): string {
+  if (file.startsWith(`${home}/`)) {
+    const rest = file.slice(home.length + 1);
+
+    return /^[A-Za-z0-9._\/-]+$/.test(rest) ? `~/${rest}` : `~/"${rest}"`;
+  }
+
+  return `"${file}"`;
+}
+
+/**
+ *   mkdir -p ~/.config/agentsmd-studio
+ *
+ *   ln -sf "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" ~/.config/agentsmd-studio/agentsmd
+ */
+function linkCode(dir: string, link: string, home: string): string {
+  return `mkdir -p ${shellPath(dir, home)}\n\nln -sf "${target}" ${shellPath(link, home)}\n`;
 }
 
 function mentions(file: string, needles: string[]): boolean {
@@ -118,7 +185,13 @@ export function cliStatus(dir: string, home: string = os.homedir()): CliStatus {
   const short = withHome(dir, home);
 
   // the directory written any of the usual ways
-  const needles = [dir, short, short.replace("$HOME", "${HOME}"), short.replace("$HOME", "~")];
+  const needles = [dir, short, short.replace("$HOME", "${HOME}"), short.replace("$HOME", "~"), MARKER];
+
+  const line = `export PATH="${short.replace("$HOME", "${HOME}")}:\${PATH}"`;
+
+  const zshrc = path.join(home, ".zshrc");
+
+  const bashProfile = path.join(home, ".bash_profile");
 
   const places = [path.join("/usr/local/bin", CLI_NAME), path.join(home, ".local", "bin", CLI_NAME)];
 
@@ -127,15 +200,17 @@ export function cliStatus(dir: string, home: string = os.homedir()): CliStatus {
     target,
     installed: pointsTo === target,
     points_to: pointsTo,
-    line: `export PATH="${short}:$PATH"`,
+    line,
     shells: [
-      { shell: "zsh", file: path.join(home, ".zshrc"), found: mentions(path.join(home, ".zshrc"), needles) },
+      { shell: "zsh", file: zshrc, found: mentions(zshrc, needles), code: appendCode(zshrc, line, home) },
       {
         shell: "bash",
-        file: path.join(home, ".bash_profile"),
-        found: mentions(path.join(home, ".bash_profile"), needles) || mentions(path.join(home, ".bashrc"), needles),
+        file: bashProfile,
+        found: mentions(bashProfile, needles) || mentions(path.join(home, ".bashrc"), needles),
+        code: appendCode(bashProfile, line, home),
       },
     ],
+    link_code: linkCode(dir, link, home),
     old_links: places.filter((place) => readLink(place) !== null),
   };
 }
