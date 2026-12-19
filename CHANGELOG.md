@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.3.1...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* **settings:** add tab "Advanced" with the switch of quitting on window close ([c9838c5](https://github.com/stopsopa/agentsmd-studio/commit/c9838c58372b2a1e4bfeed3c862e144f5209ed89))
+
 ## [0.3.1](https://github.com/stopsopa/agentsmd-studio/compare/v0.3.0...v0.3.1) (2026-12-19)
 
 
