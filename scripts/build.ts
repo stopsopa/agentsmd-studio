@@ -42,6 +42,8 @@ const options: esbuild.BuildOptions = {
   // the same as "jsx": "react-jsx" of tsconfig.json: components don't have to import React only for jsx
   jsx: "automatic",
   target: "chrome140",
+  // import of an svg: its content as a data url (illustration of the screen "404", NotFound.tsx)
+  loader: { ".svg": "dataurl" },
   sourcemap: true,
   logLevel: "info",
   define: {

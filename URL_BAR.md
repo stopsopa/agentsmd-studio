@@ -241,7 +241,9 @@ screen "404", with the bar still holding the address, ready to be corrected.
 Without the check of the tab the default tab ("Matcher") would be shown under an address which says something
 else - a quiet lie, worse than a 404.
 
-Files: `electron/ui/NotFound.tsx` + `NotFound.css` (the screen: the address, the reason, buttons "main page",
+Files: `electron/ui/NotFound.svg` (the illustration in the middle: tractor sinking in the mud next to a sign
+"404", animated with SMIL, imported by the component and bundled as a data url - loader `dataurl` of
+`scripts/build.ts` - so the screen needs no other request), `electron/ui/NotFound.tsx` + `NotFound.css` (the screen: the illustration, the address, the reason, buttons "main page",
 "back" = `history.back()`, "settings"), `electron/ui/notfound.html` + `notfound.entry.tsx` (a third small bundle
 of `scripts/build.ts`, with the bar and the footer, as the one of Settings).
 

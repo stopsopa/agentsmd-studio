@@ -12,6 +12,8 @@
  */
 import React from "react";
 
+import tractor from "./NotFound.svg";
+
 import "./NotFound.css";
 
 type Props = {
@@ -22,8 +24,11 @@ type Props = {
 export default function NotFound({ reason = "there is no such page in this app" }: Props) {
   return (
     <div className="not_found gcp-css" data-testid="not-found">
-      {/* not a <h2>: inside of gcp-css it is a small heading of a section */}
-      <div className="not_found_code">404</div>
+      {/*
+        tractor sinking in the mud next to a sign "404" (NotFound.svg, animated with SMIL - works as <img>).
+        Bundled as a data url: the screen needs no other request
+      */}
+      <img className="not_found_picture" src={tractor} alt="404: tractor stuck in the mud" data-testid="not-found-picture" />
       <p className="not_found_title">Nothing at this address</p>
       <code className="not_found_address" data-testid="not-found-address">
         {`${window.location.pathname}${window.location.search}${window.location.hash}`}
