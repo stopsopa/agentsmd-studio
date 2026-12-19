@@ -21,6 +21,16 @@
   --gcp-css-field-gap: 8px;
 }
 
+/*
+  Checkboxes of the filters: flat <input> + <label> in an element with class "checkbox-wrapper". For gcp-css that is
+  now a checkbox "without a row" - it only gives the look and leaves the layout to the page (the class used to do
+  the layout in older gcp-css, here it stays as the hook of the styles of the components). So here: box and its
+  label never break into two lines.
+*/
+:is(.agents_md, .agents_md_git) .checkbox-wrapper {
+  white-space: nowrap;
+}
+
 .agents_md {
   font-size: 14px;
   /* white panel: gcp-css floating labels cover the border of a field with --gcp-css-bg (white) */

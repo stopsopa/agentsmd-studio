@@ -46,6 +46,12 @@
     }
   }
 
+  /* versions and "console" with its shortcut are always whole, long paths (log, settings) give the room */
+  > span,
+  [data-testid="app-footer-console"] {
+    flex-shrink: 0;
+  }
+
   .app_footer_error {
     color: #c62828;
   }

@@ -1,29 +1,16 @@
 /* -------------------------------------------------------------
-   Copy of gcp-css.css from https://github.com/stopsopa/gcp-css (skill "gcp-css").
+   Copy of gcp-css.css from https://github.com/stopsopa/gcp-css (skill "gcp-css"), registered in /ai.md.
+   To update: replace everything below this comment with the file of the skill.
 
-   Imported in:
-     pages/services/custom_state/index.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/portsregistry/portsregistry.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/analog_time_planner/index.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/pastetool/pastetool.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/generator/index.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/maps_apple_to_google/matg.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/encryptor/index.template.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/ai/index.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/jsdelivr/index.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     url.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/urlbreakdown.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-     pages/services/font_compare/index.html   <link rel="stylesheet" href="/css/gcp-css.css" />
-
-   How to use it in this project:
-     - static file, served as it is from /css/gcp-css.css. Link it with <link> in the html of
-       the page. Don't import it from *.entry.tsx / *.entry.css: it uses CSS nesting and @scope
-       and should not go through esbuild
+   How to use it in this project (AgentsMD Studio):
+     - static file, served as it is by electron/main/server.ts under /vendor/gcp-css.css and linked with <link>
+       in electron/ui/index.html and electron/ui/settings.html. Don't import it from *.entry.tsx / *.css:
+       it uses CSS nesting, :has() and @scope and should not go through esbuild
      - nothing is styled until class "gcp-css" is on the element or its parent
        (in React: className="gcp-css"); markup rules are in the comment below
-     - the file doesn't set a font: set font-family on the page
+     - the file doesn't set a font: electron/ui/shell.css sets font-family on body
 
-   Where it is used, search for:  gcp-css.css  (pages which load it)  and  gcp-css  (class)
+   Where it is used, search for:  gcp-css  (class)
    ------------------------------------------------------------- */
 
 /* =============================================================
@@ -51,25 +38,52 @@
          Real placeholder text also works: it is visible only when the field has focus.
        - <select> needs first <option value=""></option> to have label inside the field
 
-     Checkbox / radio (label never wraps under the box):
-       <div class="checkbox-wrapper">     (or "radio-wrapper" - both work the same)
-         <input type="checkbox" id="y" />
-         <label for="y">Label</label>                              <- directly after the input
-         <div class="helper-text">Helper</div>                     <- optional
-         <div class="error">Error message</div>                    <- optional
+     Checkbox / radio, the look:
+       <input type="checkbox"> and <input type="radio"> anywhere inside .gcp-css get the look and stay
+       in the flow exactly like the native control: no wrapper, no class, any markup
+         <label><input type="checkbox" /> Label</label>
+         <input type="radio" id="y" /> <label for="y">Label</label>
+         <p>Text <input type="checkbox" /> more text</p>
+
+     Checkbox / radio in a row (label never wraps under the box, place for helper and error):
+       <div class="option-row">
+         <div><input type="checkbox" id="y" /></div>               <- first div: only the control
+         <div>                                                     <- second div: texts
+           <label for="y">Label</label>
+           <div class="helper-text">Helper</div>                   <- optional
+           <div class="error">Error message</div>                  <- optional
+         </div>
        </div>
-       Repeat input + label (+ helper-text + error) in the same wrapper for a group of options.
+       One row = one option. Rows directly one after another are a group (radio group, list of checkboxes).
 
      Buttons: <button>, <input type="submit">, <input type="button">, <input type="reset">
        add class="secondary" for the secondary (text only) variant
      Link that looks like a button: <a href="..." class="gcp-css"> (also with class="gcp-css secondary")
        the class has to be on the <a> itself - a plain <a> inside a .gcp-css area stays a regular link
        disabled look: aria-disabled="true" (and remove href)
+     Buttons stuck together, side by side (segmented look):
+       <div class="button-group">
+         <button type="button">Day</button>
+         <button type="button">Week</button>
+         <button type="button">Month</button>
+       </div>
+         <div class="helper-text">Helper</div>                     <- optional, after the buttons
+         <div class="error">Error message</div>                    <- optional, after the buttons
+       </div>
+       - only buttons / <a class="gcp-css"> directly inside, primary or class="secondary" (secondary gets an outline)
+       - without helper-text / error the group is inline, like a single button: text and other buttons
+         can stand next to it. With one of them it is a block, like the other wrappers.
 
    STATES
-     error    - add data-error attribute to the wrapper,
+     error    - add data-error attribute to the wrapper (input-wrapper, button-group, option-row: each row has its own),
                 or let the browser do it: native validation (required, type="email", pattern...)
                 triggers the same look through :user-invalid
+                checkbox / radio without a row: aria-invalid="true" on the control, or data-error on any parent
+                one button (also secondary, also inside a button-group): class="gcp-error" on the button
+
+   ICONS
+     <span class="gcp-icon" data-icon="caret-down"></span>  - name from the list in gcp-css-icons.css
+     inside <button> / <a class="gcp-css">: before the text = left, after the text = right
      .error   - element is visible only in the error state
      disabled - just the native disabled attribute on the control
      class="hide-helper" on the wrapper (or any parent) hides .helper-text
@@ -88,6 +102,9 @@
   --gcp-css-small-font-size: 12px;
   --gcp-css-field-gap: 19px;
   --gcp-css-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --gcp-css-icon-size: 18px;
+  /* part of the button padding (12px) taken away on the side of the icon: 0.25 = 25% */
+  --gcp-css-icon-padding-cut: 0.25;
 }
 
 /*
@@ -209,6 +226,34 @@
     }
 
     /* -------------------------------------------------------------
+       ICONS
+       <span class="gcp-icon" data-icon="caret-down"></span>
+       The svg is not in the html: the shape comes from the variable --gcp-icon (an svg url),
+       set per name in the list of icons, gcp-css-icons.css (next to this file).
+       The svg is used as a mask: only its shape matters, the color is the color of the text (currentColor),
+       so the same icon is white in a primary button, blue in a secondary, red with gcp-error.
+       Name missing in the list = no mask = a full square in the color of the text (easy to spot).
+       ------------------------------------------------------------- */
+    /*
+      The span has a line of text of its own (one zero width character in ::before), so it is as tall as
+      a line of text around it and has the same baseline. Without it an empty span has no baseline:
+        - button with the icon first: aligned by its bottom edge -> sits higher than other buttons
+        - button with only the icon: no line of text -> line-height ignored -> button lower than the others
+      The svg is drawn in the middle of that line, at --gcp-css-icon-size.
+    */
+    &.gcp-icon {
+      display: inline-block;
+      flex: none;
+      width: var(--gcp-css-icon-size);
+      background-color: currentColor;
+      mask: var(--gcp-icon) center / var(--gcp-css-icon-size) no-repeat;
+
+      &::before {
+        content: "\200b";
+      }
+    }
+
+    /* -------------------------------------------------------------
        BUTTONS
        ------------------------------------------------------------- */
     /* a.gcp-css is in the same :is() list, so this rule is more specific than &:is(a) above and overrides the link look */
@@ -222,7 +267,9 @@
       padding: 0 12px;
       border-radius: 4px;
       cursor: pointer;
-      transition: background-color var(--gcp-css-transition), box-shadow var(--gcp-css-transition);
+      transition:
+        background-color var(--gcp-css-transition),
+        box-shadow var(--gcp-css-transition);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -233,13 +280,54 @@
       color: #fff;
       line-height: 30px;
 
+      /*
+        icon in the button: <span class="gcp-icon" data-icon="..."> before the text = icon on the left,
+        after the text = icon on the right. The button is inline-flex, so the text is a flex item too
+        and gap separates them. <input> can't have children: use <button type="submit"> for an icon.
+      */
+      /*
+        Padding on the side of the icon is smaller (--gcp-css-icon-padding-cut), the icon sits closer
+        to the border, which looks balanced. css can't tell on which side the icon is (it does not see
+        text nodes), so: negative margin on BOTH sides of the icon, and the gap bigger by the same amount.
+          side of the border: padding - cut        -> closer
+          side of the text:   gap + cut - cut = 4px -> unchanged
+        Icon only: centered (padding 0, both margins equal), not affected.
+      */
+      &:has(> .gcp-icon) {
+        --gcp-css-icon-cut: calc(12px * var(--gcp-css-icon-padding-cut));
+        gap: calc(4px + var(--gcp-css-icon-cut));
+
+        > .gcp-icon {
+          margin-inline: calc(-1 * var(--gcp-css-icon-cut));
+        }
+      }
+
+      /*
+        icon only (no text) = square button.
+        css can't see text nodes (:only-child ignores them), so "no text" is told by aria-label:
+        an icon only button needs it anyway, otherwise a screen reader has nothing to read.
+          <button type="button" aria-label="GitHub"><span class="gcp-icon" data-icon="github"></span></button>
+      */
+      /*
+        height stays as in every button (line-height + border), only the width follows it:
+        1lh = line-height of the button, 2px = border top + bottom (box-sizing: border-box)
+      */
+      &[aria-label]:has(> .gcp-icon:only-child) {
+        padding: 0;
+        width: calc(1lh + 2px);
+      }
+
       &:hover {
         background-color: var(--gcp-css-primary-hover);
-        box-shadow: 0 1px 2px 0 rgba(66, 133, 244, 0.3), 0 1px 3px 1px rgba(66, 133, 244, 0.15);
+        box-shadow:
+          0 1px 2px 0 rgba(66, 133, 244, 0.3),
+          0 1px 3px 1px rgba(66, 133, 244, 0.15);
       }
 
       &:active {
-        box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
+        box-shadow:
+          0 1px 2px 0 rgba(60, 64, 67, 0.3),
+          0 2px 6px 2px rgba(60, 64, 67, 0.15);
       }
 
       &:focus-visible {
@@ -274,6 +362,116 @@
           outline-offset: 0;
         }
       }
+
+      /*
+        error look of one button: class="gcp-error" on the button itself (primary and secondary).
+        Declared after :hover/:active and secondary above: same specificity, so it wins over them.
+      */
+      &.gcp-error {
+        background-color: var(--gcp-css-error);
+
+        &:focus-visible {
+          outline-color: var(--gcp-css-error);
+        }
+
+        &:is(.secondary, .white) {
+          background-color: transparent;
+          color: var(--gcp-css-error);
+          border-color: var(--gcp-css-error);
+
+          &:hover {
+            background-color: color-mix(in srgb, var(--gcp-css-error) 4%, transparent);
+          }
+
+          &:active {
+            background-color: color-mix(in srgb, var(--gcp-css-error) 12%, transparent);
+          }
+        }
+      }
+    }
+
+    /* -------------------------------------------------------------
+       BUTTON GROUP
+       buttons stuck together side by side: only the outer corners of the group stay round.
+       Declared after BUTTONS and with a more specific selector on purpose: it overrides their radius and border.
+       ------------------------------------------------------------- */
+    &.button-group {
+      display: inline-flex;
+      vertical-align: middle;
+
+      > :is(input, button, a.gcp-css) {
+        border-radius: 0;
+
+        /* first / last BUTTON of the group, not first / last child: helper-text and error may follow the buttons */
+        &:nth-child(1 of :is(input, button, a.gcp-css)) {
+          border-top-left-radius: 4px;
+          border-bottom-left-radius: 4px;
+        }
+
+        &:nth-last-child(1 of :is(input, button, a.gcp-css)) {
+          border-top-right-radius: 4px;
+          border-bottom-right-radius: 4px;
+        }
+
+        /* primary buttons: 1px of the background between them is the separator */
+        & + :is(input, button, a.gcp-css) {
+          margin-left: 1px;
+        }
+
+        /* focus ring and hover shadow of one button are not covered by its neighbours */
+        &:is(:hover, :focus-visible) {
+          position: relative;
+          z-index: 1;
+        }
+
+        /* secondary has no background, so in a group it gets an outline to show where each button ends */
+        &:is(.secondary, .white) {
+          border-color: var(--gcp-css-border);
+
+          /* two outlines next to each other overlap into one line */
+          & + :is(.secondary, .white) {
+            margin-left: -1px;
+          }
+        }
+      }
+
+      /*
+        with helper-text / error the group is a form field: a block with the buttons in the first line,
+        the texts below (each in its own line) and the same distance to the next field as other wrappers
+      */
+      &:has(> .helper-text, > .error) {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: var(--gcp-css-field-gap);
+      }
+
+      > .helper-text,
+      > .error {
+        flex-basis: 100%;
+      }
+
+      /* error state: data-error on the group OR native validation of a control inside OR class="gcp-error" on one button */
+      &:is([data-error], :has(:user-invalid)) > :is(input, button, a.gcp-css),
+      & > :is(input, button, a.gcp-css).gcp-error {
+        background-color: var(--gcp-css-error);
+
+        &:is(.secondary, .white) {
+          background-color: transparent;
+          color: var(--gcp-css-error);
+          border-color: var(--gcp-css-error);
+          /* red outline on top of a neighbour which is not in the error look (disabled...) */
+          position: relative;
+        }
+
+        &:focus-visible {
+          outline-color: var(--gcp-css-error);
+        }
+      }
+
+      /* every button disabled = the whole field is disabled: its helper text is dimmed too */
+      &:has(> :disabled):not(:has(> :is(input, button):enabled)) > .helper-text {
+        opacity: 0.6;
+      }
     }
 
     /* -------------------------------------------------------------
@@ -289,7 +487,9 @@
       display: none;
     }
 
-    &:is(.input-wrapper, .checkbox-wrapper, .radio-wrapper) > .error {
+    /* .checkbox-wrapper, .radio-wrapper: markup from before OPTION ROW, kept here so its .error stays hidden */
+    &:is(.input-wrapper, .button-group, .checkbox-wrapper, .radio-wrapper) > .error,
+    &.option-row .error {
       display: none; /* shown only in the error state - see below */
       align-items: center;
       padding-top: 6px;
@@ -311,7 +511,9 @@
     }
 
     /* error state: data-error attribute on the wrapper OR native browser validation */
-    &:is(.input-wrapper, .checkbox-wrapper, .radio-wrapper):is([data-error], :has(:user-invalid)) > .error {
+    &:is(.input-wrapper, .button-group, .checkbox-wrapper, .radio-wrapper):is([data-error], :has(:user-invalid))
+      > .error,
+    &.option-row:is([data-error], :has(:user-invalid)) .error {
       display: flex;
     }
 
@@ -340,7 +542,9 @@
         font-family: inherit;
         outline: none;
         appearance: none; /* For select arrow */
-        transition: border-color var(--gcp-css-transition), box-shadow var(--gcp-css-transition);
+        transition:
+          border-color var(--gcp-css-transition),
+          box-shadow var(--gcp-css-transition);
 
         /* 1px border + 1px shadow = 2px ring without moving anything */
         &:focus {
@@ -405,8 +609,11 @@
         color: var(--gcp-css-gray-text);
         background: var(--gcp-css-bg);
         pointer-events: none;
-        transition: transform var(--gcp-css-transition), font-size var(--gcp-css-transition),
-          color var(--gcp-css-transition), margin-top var(--gcp-css-transition);
+        transition:
+          transform var(--gcp-css-transition),
+          font-size var(--gcp-css-transition),
+          color var(--gcp-css-transition),
+          margin-top var(--gcp-css-transition);
       }
 
       textarea + label {
@@ -459,123 +666,199 @@
     }
 
     /* -------------------------------------------------------------
-       CHECKBOX & RADIO
-       two columns: [input] [label, helper-text, error]
-       so text never goes under the checkbox/radio
+       CHECKBOX & RADIO: LOOK
+       Only the look of the control itself. In the flow of the page it behaves like the native one:
+       inline, in any markup (label around it, text on the left, in the middle of a sentence),
+       no wrapper and no class needed. No rule for label or parent here: arrangement is OPTION ROW below.
+       Compared with the native control, case by case and numerically: compare.html, tests/position.spec.ts
        ------------------------------------------------------------- */
-    &:is(.checkbox-wrapper, .radio-wrapper) {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      column-gap: 12px;
-      row-gap: 4px;
-      margin-bottom: var(--gcp-css-field-gap);
+    &:is(input[type="checkbox"], input[type="radio"]) {
+      appearance: none;
+      box-sizing: border-box;
+      display: inline-block; /* the same as native */
+      position: relative; /* for ::before */
+      width: 18px;
+      height: 18px;
+      /*
+        native has a side margin too: "<input> text" must not stick.
+        margin-top 1px: native (Chromium) is 13px + 3px margin-top = 16px above the baseline of the text,
+        ours 18px - 3px (vertical-align) = 15px. Without it a line with the control is 1px lower than with
+        the native one (compare.html, tests/position-level2.spec.ts, cases with several lines).
+        Only the height of the line changes, the box stays where it is (bottom margin decides the baseline).
+      */
+      margin: 1px 3px 0 4px;
+      padding: 0;
+      vertical-align: -3px; /* centers the 18px box on a line of 16px text */
+      /* "color" is the colour of checked state, tick/dot use it through currentColor */
+      color: var(--gcp-css-primary);
+      background-color: transparent;
+      border: 2px solid var(--gcp-css-gray-text);
+      border-radius: 2px;
+      transition:
+        background-color var(--gcp-css-transition),
+        border-color var(--gcp-css-transition);
 
-      > :not(input) {
-        grid-column: 2;
+      /* tick / dot: out of the flow, so the control has no content and only vertical-align places it */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        transition: 120ms transform ease-in-out;
       }
 
-      > .helper-text,
-      > .error {
-        padding-top: 0;
+      /*
+        halo: the round tint around the control on hover / press, as in the GCP console.
+        18px box + 6px on every side = 30px circle (inset is counted from the padding box: 2px border + 6px).
+        Out of the flow, so it moves nothing. pointer-events: none - the halo is only painted:
+        it does not make the hover / click area of the control bigger.
+      */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        background-color: var(--gcp-css-gray-text);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--gcp-css-transition);
+      }
+
+      &:hover::after {
+        opacity: 0.08;
+      }
+
+      &:active::after {
+        opacity: 0.16;
+      }
+
+      &:checked {
+        border-color: currentColor;
+
+        /* checked: halo in the colour of the control (blue, red in the error state) */
+        &::after {
+          background-color: currentColor;
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--gcp-css-primary);
+        outline-offset: 2px;
+      }
+
+      /* only the control: its label is not ours to style here */
+      &:disabled {
+        opacity: 0.6;
+
+        &::after {
+          display: none;
+        }
+      }
+
+      /* error: native validation, aria-invalid, or data-error on any parent */
+      &:is(:user-invalid, [aria-invalid="true"], [data-error] *) {
+        color: var(--gcp-css-error);
+        border-color: var(--gcp-css-error);
+
+        &::after {
+          background-color: currentColor;
+        }
+      }
+    }
+
+    &:is(input[type="checkbox"]) {
+      &::before {
+        width: 5px;
+        height: 10px;
+        border-right: 2px solid white;
+        border-bottom: 2px solid white;
+        transform: translateY(-1px) rotate(45deg) scale(0);
+      }
+
+      &:checked {
+        background-color: currentColor;
+
+        &::before {
+          transform: translateY(-1px) rotate(45deg) scale(1);
+        }
+      }
+    }
+
+    &:is(input[type="radio"]) {
+      border-radius: 50%;
+
+      &::before {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: currentColor;
+        transform: scale(0);
+      }
+
+      &:checked::before {
+        transform: scale(1);
+      }
+    }
+
+    /* -------------------------------------------------------------
+       OPTION ROW
+       two columns: [control] [label, helper-text, error]
+       so text never goes under the checkbox/radio.
+       Only the arrangement: it knows nothing about the look of the control (see above).
+       Rows one after another are a group.
+       ------------------------------------------------------------- */
+    &.option-row {
+      display: flex;
+      align-items: baseline; /* box on the baseline of the first text line */
+      column-gap: 12px;
+      font-size: var(--gcp-css-font-size);
+      color: var(--gcp-css-text);
+
+      > div:first-child {
+        flex: none;
+      }
+
+      > div:last-child {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* column-gap is the distance here, not the side margin of the standalone control */
+      input:is([type="checkbox"], [type="radio"]) {
+        margin: 0;
+        cursor: pointer;
       }
 
       label {
-        font-size: var(--gcp-css-font-size);
-        color: var(--gcp-css-text);
         cursor: pointer;
       }
 
-      input {
-        appearance: none;
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        width: 18px;
-        height: 18px;
-        /* "color" is the colour of checked state, tick/dot use it through currentColor */
-        color: var(--gcp-css-primary);
-        background-color: transparent;
-        border: 2px solid var(--gcp-css-gray-text);
-        border-radius: 2px;
-        display: grid;
-        place-content: center;
-        cursor: pointer;
-        position: relative;
-        top: 2px; /* align element slightly down with font baseline */
-        transition: background-color var(--gcp-css-transition), border-color var(--gcp-css-transition);
-
-        &::before {
-          content: "";
-          transition: 120ms transform ease-in-out;
-        }
-
-        &:checked {
-          border-color: currentColor;
-        }
-
-        &:focus-visible {
-          outline: 2px solid var(--gcp-css-primary);
-          outline-offset: 2px;
-        }
-
-        /* next options in the group: more space above */
-        &:not(:first-child),
-        &:not(:first-child) + label {
-          margin-top: 12px;
-        }
-
-        /* only disabled option is dimmed, not the whole group */
-        &:disabled,
-        &:disabled + label,
-        &:disabled + label + .helper-text {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
+      .helper-text,
+      .error {
+        padding-top: 4px;
       }
 
-      input[type="checkbox"] {
-        &::before {
-          width: 5px;
-          height: 10px;
-          border-right: 2px solid white;
-          border-bottom: 2px solid white;
-          transform: translateY(-1px) rotate(45deg) scale(0);
-        }
-
-        &:checked {
-          background-color: currentColor;
-
-          &::before {
-            transform: translateY(-1px) rotate(45deg) scale(1);
-          }
-        }
+      &:is([data-error], :has(:user-invalid)) label {
+        color: var(--gcp-css-error);
       }
 
-      input[type="radio"] {
-        border-radius: 50%;
-
-        &::before {
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          background-color: currentColor;
-          transform: scale(0);
-        }
-
-        &:checked::before {
-          transform: scale(1);
-        }
+      /* only the disabled row is dimmed, not the whole group (the control dims itself, see the look) */
+      &:has(input:disabled) > div:last-child {
+        opacity: 0.6;
       }
 
-      &:is([data-error], :has(:user-invalid)) {
-        label {
-          color: var(--gcp-css-error);
-        }
+      &:has(input:disabled) :is(input, label) {
+        cursor: not-allowed;
+      }
 
-        input {
-          color: var(--gcp-css-error);
-          border-color: var(--gcp-css-error);
-        }
+      /* next rows of the group */
+      & + .option-row {
+        margin-top: 16px;
+      }
+
+      /* after the last row of the group (or the only row) */
+      &:not(:has(+ .option-row)) {
+        margin-bottom: var(--gcp-css-field-gap);
       }
     }
   }

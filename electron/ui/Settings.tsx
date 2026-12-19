@@ -97,7 +97,7 @@ export default function Settings() {
 
   const [saving, setSaving] = useState(false);
 
-  // the last "Save" was refused by the server: the box of problems says so
+  // the last "Save" was refused by the server: the error under the buttons says so
   const [notSaved, setNotSaved] = useState(false);
 
   // state returned by a successful save: the confirmation is shown instead of the form
@@ -183,8 +183,6 @@ export default function Settings() {
 
         setNotSaved(true);
 
-        // the box of problems is above the form, the button below it
-        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (e) {
       setError(String((e as Error)?.message || e));
@@ -237,6 +235,9 @@ export default function Settings() {
     );
   }
 
+  // problems which don't name any variable of the form: shown under the buttons
+  const general = problems.filter((problem) => !state.vars.some(({ name }) => problem.includes(name)));
+
   return (
     <form className="settings gcp-css" onSubmit={save} data-testid="settings">
       <h2>{wasReady ? "Settings" : "Setup"}</h2>
@@ -253,17 +254,6 @@ export default function Settings() {
         </p>
         <EnvFile file={state.file} />
       </div>
-      {/* all problems in one place, loud: a refused save must never look like "nothing happened" */}
-      {problems.length > 0 && (
-        <div className="settings_problems" data-testid="settings-problems">
-          <strong>{notSaved ? "Not saved - nothing was written to the file. Fix these and save again:" : "To fix:"}</strong>
-          <ul>
-            {problems.map((problem) => (
-              <li key={problem}>{problem}</li>
-            ))}
-          </ul>
-        </div>
-      )}
       {error !== "" && <div className="settings_error">{error}</div>}
       {state.vars.map((spec) => {
         const own = problemsOf(problems, spec.name);
@@ -273,8 +263,12 @@ export default function Settings() {
         return (
           <div className="settings_field" key={spec.name}>
             <div className="settings_row">
-              {/* gcp-css: control first, label directly after it, placeholder must not be empty */}
-              <div className="input-wrapper">
+              {/*
+                gcp-css: control first, label directly after it, placeholder must not be empty.
+                Error state of gcp-css: data-error on the wrapper shows .error (always in the html, hidden without
+                the attribute) and turns the field red, aria-invalid + the id of the error on the control
+              */}
+              <div className="input-wrapper" data-error={own.length > 0 ? "" : undefined}>
                 <input
                   type="text"
                   id={`settings-${spec.name}`}
@@ -282,19 +276,24 @@ export default function Settings() {
                   onChange={(e) => setValues({ ...values, [spec.name]: e.target.value })}
                   placeholder=" "
                   disabled={saving || fromEnvironment}
-                  aria-invalid={own.length > 0}
+                  aria-invalid={own.length > 0 ? true : undefined}
+                  aria-describedby={
+                    own.length > 0
+                      ? `settings-${spec.name}-helper settings-${spec.name}-error`
+                      : `settings-${spec.name}-helper`
+                  }
                   spellCheck={false}
                   data-testid={`settings-input-${spec.name}`}
                 />
                 <label htmlFor={`settings-${spec.name}`}>
                   {spec.label} ({spec.name})
                 </label>
-                <div className="helper-text">
+                <div className="error" id={`settings-${spec.name}-error`} data-testid={`settings-problem-${spec.name}`}>
                   {own.map((problem) => (
-                    <span className="invalid" key={problem} data-testid={`settings-problem-${spec.name}`}>
-                      {problem}
-                    </span>
+                    <div key={problem}>{problem}</div>
                   ))}
+                </div>
+                <div className="helper-text" id={`settings-${spec.name}-helper`}>
                   <span>{spec.description}</span>
                   {spec.kind === "file" && spec.resolved !== (values[spec.name] ?? "") && values[spec.name] === spec.value && (
                     <span data-testid={`settings-resolved-${spec.name}`}>resolved: {spec.resolved}</span>
@@ -333,7 +332,12 @@ export default function Settings() {
           </div>
         );
       })}
-      <div className="settings_buttons">
+      {/*
+        gcp-css button group as a form field: data-error turns the buttons red and shows .error under them -
+        a refused save must never look like "nothing happened". Problems of single fields are under the fields,
+        here the fact that nothing was written + problems which name no field
+      */}
+      <div className="button-group settings_buttons" data-error={problems.length > 0 ? "" : undefined}>
         <button type="submit" disabled={saving} data-testid="settings-save">
           {saving ? "Saving ..." : "Save"}
         </button>
@@ -350,6 +354,16 @@ export default function Settings() {
             Cancel
           </button>
         )}
+        <div className="error" data-testid="settings-problems">
+          <div>
+            {notSaved
+              ? "Not saved - nothing was written to the file. Fix the fields marked red and save again."
+              : "Fix the fields marked red and save."}
+          </div>
+          {general.map((problem) => (
+            <div key={problem}>{problem}</div>
+          ))}
+        </div>
       </div>
     </form>
   );
