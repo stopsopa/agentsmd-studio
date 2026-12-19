@@ -29,7 +29,6 @@
   }
 
   .cli_install_error {
-    margin: 0 0 12px;
     color: #c62828;
     overflow-wrap: anywhere;
   }
