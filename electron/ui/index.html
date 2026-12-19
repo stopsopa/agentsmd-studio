@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentsMD Studio</title>
+    <!--
+      Page of the main window of the app, served by ../main/server.ts under "/" (only when the env vars are good,
+      otherwise the server redirects to /settings.html).
+      Everything is loaded from the app itself (/vendor = ./vendor, /dist = ./dist built by "xx build").
+    -->
+    <!-- buttons and inputs of the UI: class "gcp-css" (gcp-css skill), see agents_md.entry.tsx -->
+    <link rel="stylesheet" href="/vendor/gcp-css.css" />
+    <link rel="stylesheet" href="/dist/agents_md.entry.bundle.css" />
+    <!--
+      <ace-editor> web component (ace-editor-web-component skill), used by MdFileEditor.tsx.
+      data-main-ace: build of ACE the component loads
+    -->
+    <script
+      type="module"
+      src="/vendor/ace-web-component.js"
+      data-main-ace="/vendor/ace/src-min-noconflict/ace.js"
+    ></script>
+    <!--
+      <zero-md> web component (https://github.com/zerodevx/zero-md): NOT loaded here with "?register" - it is registered
+      by bridge/MarkdownBridge.ts (bundled) with a parser which marks blocks with their lines (highlight of lines)
+    -->
+    <!-- <alert-box> web component (alert-webcomponent skill), used by ProjectDelete.tsx -->
+    <script src="/vendor/alert-box.js"></script>
+  </head>
+  <body>
+    <div class="app_shell">
+      <!--
+        header + on its right: [copy] [open in IDE] of config.json (ConfigOpen.tsx) and "git (n)" - changes of the
+        AGENTS_MD_STORAGE repository (GitChanges.tsx), both rendered by agents_md.entry.tsx
+      -->
+      <header class="app_header agents_md_header">
+        <h1>AgentsMD Studio</h1>
+        <span id="agents_md_header_config"></span>
+        <span id="agents_md_header_git"></span>
+      </header>
+      <!-- endpoints: ../express/ENDPOINTS.md -->
+      <main id="app"></main>
+    </div>
+    <!-- version of the app and of prettier (AppFooter.tsx), rendered by agents_md.entry.tsx -->
+    <div id="app_footer"></div>
+    <script src="/dist/agents_md.entry.bundle.js"></script>
+  </body>
+</html>

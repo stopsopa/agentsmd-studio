@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentsMD Studio - settings</title>
+    <!--
+      Screen Setup (first run, or env vars are wrong: ../main/server.ts redirects "/" here) and Settings
+      (menu "Settings...", link in the footer). One page, one form: Settings.tsx, rendered by settings.entry.tsx.
+    -->
+    <link rel="stylesheet" href="/vendor/gcp-css.css" />
+    <link rel="stylesheet" href="/dist/settings.entry.bundle.css" />
+  </head>
+  <body>
+    <div class="app_shell">
+      <header class="app_header">
+        <h1>AgentsMD Studio</h1>
+      </header>
+      <main id="app"></main>
+    </div>
+    <div id="app_footer"></div>
+    <script src="/dist/settings.entry.bundle.js"></script>
+  </body>
+</html>

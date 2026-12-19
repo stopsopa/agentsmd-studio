@@ -247,3 +247,34 @@ Commit message pushed to the queue after every phase (AGENTS.md "Commit notes").
 - Electron's node has `process.loadEnvFile` and which node version goes to `.nvmrc`
 - how `composite-monaco-diff` and `<zero-md>` load their assets (CDN?) - vendor when remote
 - electron-builder ad-hoc signing on arm64 covers `Resources/bin/matcher` (otherwise `afterPack` codesign)
+
+## Status (what was done, where it differs from the plan above)
+
+Done: phases 1 - 8 (scaffold, matcher, express, ui, main process, deep link + cli, packaging, release workflows).
+`xx dist` gives `release/AgentsMD-Studio-<version>-arm64.dmg` + `.zip`, the packaged app starts.
+
+Differences from the plan:
+
+- **everything of the app lives in `electron/`** (`express/`, `matcher/`, `ui/`, `lib/`, `templates/`, `cli/`,
+  `vendor/`, `resources/`, docs, + `main/` for the main process), the root has only tooling (`package.json`,
+  `xx.ts`, `scripts/`, `tsconfig.json`, `electron-builder.yml`, workflows)
+- **no build of the main process**: electron 45 (node 24) executes `electron/main/main.ts` and everything it
+  imports directly (native type stripping). `typescript` is only for `xx type`. Only the UI is bundled
+  (`scripts/build.ts`, esbuild) - a browser can't run tsx / css imports / packages
+- because of that the app is packaged with `asar: false`, the same layout as the repository - so `import.meta.url`
+  paths and "matcher finds `cli/` and `templates/` 3 directories above its binary" work unchanged. `main/paths.ts`
+  and `lib/paths.ts` of the plan were not needed
+- no `preload.ts`: the UI is a plain web page talking http, it needs nothing of electron
+- Setup / Settings is its own page (`ui/settings.html`, `ui/Settings.tsx`), not a tab of the UI
+- `cli/matcher.sh` stays (used by `update.sh` of reports), it loads the env file of the app
+
+Still open:
+
+- matcher bash tests `008` and `013` fail the same assertions as copied from SPECIAL_web (`013` expects an invalid
+  json `"remaining":["md_file":"AGENTS.md"]`) - expectations look stale, to be decided there
+- `<zero-md>` (jsdelivr) and monaco of `composite-monaco-diff` are still loaded from a CDN: no rendered markdown /
+  diff without internet. ace, gcp-css, alert-box, ace web component are local (`electron/ui/vendor`)
+- icon of the app (default electron icon), "new version available" check, README
+- docs `electron/express/ENDPOINTS.md`, `electron/ui/UI.md`, `electron/matcher/MATCHER.md` still mention paths of
+  SPECIAL_web (`pages/ai/xx/agents_md/...`, `server.ts`, `ai agents_md -- new_project`)
+- first real release: push to GitHub, merge the release-please pull request

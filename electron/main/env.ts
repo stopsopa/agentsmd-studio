@@ -1,0 +1,339 @@
+/**
+ * Env vars of the tool (AGENTS_MD_*, ../CONTEXT.md "Env vars") for the app: where they come from, are they good,
+ * and saving them.
+ *
+ * Why: express (../express), the matcher binary and the shell scripts (../cli/matcher.sh, ../matcher/request.sh)
+ * are all configured with the same AGENTS_MD_* env vars - that part is untouched. But an app started from Finder /
+ * Dock doesn't see variables of ~/.zshrc, and macOS has no good place for env vars of GUI apps. So the app owns
+ * one file and writes it itself (screen Setup / Settings, ../ui/Settings.tsx):
+ *
+ *   ~/.config/agentsmd-studio/.env          (another file: env var AGENTSMD_STUDIO_ENV_FILE - xx dev, tests)
+ *
+ * Nothing here imports "electron": works (and is tested) with plain node.
+ *
+ *   const state = loadEnv();           // file -> process.env, called on start and after every save
+ *   state.problems                     // [] = express can be mounted
+ *   state.vars                         // per variable: value, source ("file" | "environment" | "default" | "missing")
+ *
+ *   const saved = saveEnv({ AGENTS_MD_WORKDIR: "/Users/me/Workspace", AGENTS_MD_STORAGE: "/abs/storage" });
+ *   saved.problems.length === 0        // the file was written, process.env has the new values
+ *   saved.problems.length > 0          // NOTHING was written, process.env is as before
+ *
+ * Where a value comes from, first which defines it wins:
+ *   1. environment the process was started with (xx dev, tests, app started from a terminal). Shown read only in
+ *      the form: saving the file wouldn't change it
+ *   2. the env file
+ *   3. default - only AGENTS_MD_MATCHER_*: nobody has to invent a path of a socket. Defaults are written to the
+ *      file on save too, so the shell scripts (they read only the file) see complete configuration
+ *
+ * The result always lands in process.env: everybody else keeps reading process.env.AGENTS_MD_* as before.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { parseEnv } from "node:util";
+
+import { agentsMdEnvProblems } from "../express/lib/envCheck.ts";
+
+export type EnvSource = "environment" | "file" | "default" | "missing";
+
+export type EnvVarKind = "directory" | "file" | "number";
+
+export type EnvVarSpec = {
+  name: string;
+  label: string;
+  description: string;
+  kind: EnvVarKind;
+  // undefined: the user has to give it
+  default?: string;
+};
+
+export type EnvVarState = EnvVarSpec & {
+  value: string;
+  source: EnvSource;
+};
+
+export type EnvState = {
+  // absolute path of the env file
+  file: string;
+  fileExists: boolean;
+  vars: EnvVarState[];
+  problems: string[];
+};
+
+// short on purpose: the system limits the path of a unix socket to ~100 characters
+const runDir = path.join(os.homedir(), ".agentsmd-studio", "run");
+
+export const ENV_VARS: EnvVarSpec[] = [
+  {
+    name: "AGENTS_MD_WORKDIR",
+    label: "Workdir",
+    description:
+      "Absolute path of the directory where your projects (git repositories) live, e.g. /Users/me/Workspace. Directories of projects are stored relative to it.",
+    kind: "directory",
+  },
+  {
+    name: "AGENTS_MD_STORAGE",
+    label: "Storage",
+    description:
+      "Data directory of the tool (usually a git repository of its own): config.json and snippets/ have to exist in it, projects/ and reports/ are created when missing. Absolute, or relative to Workdir.",
+    kind: "directory",
+  },
+  {
+    name: "AGENTS_MD_MATCHER_SOCKET",
+    label: "Matcher socket",
+    description: "Absolute path of the unix socket of the matcher process. Keep it short (limit of the system: ~100 characters).",
+    kind: "file",
+    default: path.join(runDir, "matcher.sock"),
+  },
+  {
+    name: "AGENTS_MD_MATCHER_LOCK",
+    label: "Matcher lock file",
+    description: "Absolute path of the lock file of the matcher process.",
+    kind: "file",
+    default: path.join(runDir, "matcher.lock"),
+  },
+  {
+    name: "AGENTS_MD_MATCHER_LOG",
+    label: "Matcher log file",
+    description: "Absolute path of the log of the matcher process: start / stop, invalid snippets, watcher.",
+    kind: "file",
+    default: path.join(runDir, "matcher.log"),
+  },
+  {
+    name: "AGENTS_MD_MATCHER_KEEP_ALIVE_SEC",
+    label: "Matcher keep alive (seconds)",
+    description: "How many seconds the matcher process lives after the last request. The next request starts it again.",
+    kind: "number",
+    default: "30",
+  },
+];
+
+// trimmed value, undefined when not set or empty
+function clean(value: string | undefined): string | undefined {
+  const trimmed = (value ?? "").trim();
+
+  return trimmed === "" ? undefined : trimmed;
+}
+
+/**
+ * AGENTS_MD_* the process was started with, remembered before anything of this module touches process.env -
+ * later process.env holds also values of the file, and the two couldn't be told apart.
+ */
+const initial: Record<string, string> = {};
+
+for (const { name } of ENV_VARS) {
+  const value = clean(process.env[name]);
+
+  if (value !== undefined) {
+    initial[name] = value;
+  }
+}
+
+export function envFilePath(): string {
+  const custom = clean(process.env.AGENTSMD_STUDIO_ENV_FILE);
+
+  if (custom !== undefined) {
+    return path.resolve(custom);
+  }
+
+  return path.join(os.homedir(), ".config", "agentsmd-studio", ".env");
+}
+
+// AGENTS_MD_* of the env file, {} when there is no file
+function readFile(file: string): Record<string, string> {
+  let text: string;
+
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (e) {
+    return {};
+  }
+
+  const parsed = parseEnv(text);
+
+  const values: Record<string, string> = {};
+
+  for (const { name } of ENV_VARS) {
+    const value = clean(parsed[name]);
+
+    if (value !== undefined) {
+      values[name] = value;
+    }
+  }
+
+  return values;
+}
+
+// environment > given values (file / form) > default
+function resolve(values: Record<string, string>): EnvVarState[] {
+  return ENV_VARS.map((spec) => {
+    if (initial[spec.name] !== undefined) {
+      return { ...spec, value: initial[spec.name], source: "environment" };
+    }
+
+    if (values[spec.name] !== undefined) {
+      return { ...spec, value: values[spec.name], source: "file" };
+    }
+
+    if (spec.default !== undefined) {
+      return { ...spec, value: spec.default, source: "default" };
+    }
+
+    return { ...spec, value: "", source: "missing" };
+  });
+}
+
+// values -> process.env (a variable without a value is removed from it)
+function apply(vars: EnvVarState[]) {
+  for (const { name, value } of vars) {
+    if (value === "") {
+      delete process.env[name];
+    } else {
+      process.env[name] = value;
+    }
+  }
+}
+
+/**
+ * Problems of the values which are in process.env right now: the ones express would refuse (lib/envCheck.ts) +
+ * what only the app demands - absolute paths of socket / lock / log (there is no "root of the repository" to
+ * resolve them from, and the shell scripts read the same file from any directory). Their directories are created.
+ */
+function problemsOf(vars: EnvVarState[]): string[] {
+  const problems = agentsMdEnvProblems("");
+
+  for (const { name, kind, value } of vars) {
+    if (kind !== "file" || value === "") {
+      continue;
+    }
+
+    if (path.isAbsolute(value)) {
+      const dir = path.dirname(value);
+
+      try {
+        fs.mkdirSync(dir, { recursive: true });
+      } catch (e) {
+        problems.push(`env var ${name}=>${value}<: directory >${dir}< can't be created: ${(e as Error).message}`);
+      }
+    } else {
+      problems.push(`env var ${name}=>${value}< has to be an absolute path`);
+    }
+  }
+
+  return problems;
+}
+
+// reads the env file, fills process.env, tells what is wrong
+export function loadEnv(): EnvState {
+  const file = envFilePath();
+
+  const vars = resolve(readFile(file));
+
+  apply(vars);
+
+  return { file, fileExists: fs.existsSync(file), vars, problems: problemsOf(vars) };
+}
+
+// value of a line of the env file: in double quotes, the way node (util.parseEnv) and bash read the same thing
+function quote(value: string): string {
+  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+/**
+ * Text of the env file with the values: lines of AGENTS_MD_* variables are replaced in place, missing ones are
+ * added at the end, every other line (comments, variables of somebody else) stays as it is.
+ */
+export function mergeEnvFile(text: string, values: Record<string, string>): string {
+  const left = { ...values };
+
+  const lines = text === "" ? [] : text.replace(/\n$/, "").split("\n");
+
+  const merged = lines.map((line) => {
+    const match = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/);
+
+    if (match && left[match[1]] !== undefined) {
+      const name = match[1];
+
+      const value = left[name];
+
+      delete left[name];
+
+      return `${name}=${quote(value)}`;
+    }
+
+    return line;
+  });
+
+  if (merged.length === 0) {
+    merged.push(
+      "# Settings of AgentsMD Studio. Written by the app (screen Settings), read by the app and by its shell scripts.",
+      ""
+    );
+  }
+
+  for (const { name } of ENV_VARS) {
+    if (left[name] !== undefined) {
+      merged.push(`${name}=${quote(left[name])}`);
+    }
+  }
+
+  return `${merged.join("\n")}\n`;
+}
+
+/**
+ * Values of the form -> validated -> env file. With any problem nothing is written and process.env is restored.
+ * Variables which came from the environment of the process are not taken from the form (see the top).
+ */
+export function saveEnv(input: Record<string, unknown>): EnvState {
+  const file = envFilePath();
+
+  const values: Record<string, string> = {};
+
+  for (const { name } of ENV_VARS) {
+    const value = clean(typeof input[name] === "string" ? (input[name] as string) : undefined);
+
+    if (value !== undefined) {
+      values[name] = value;
+    }
+  }
+
+  const vars = resolve(values);
+
+  apply(vars);
+
+  const problems = problemsOf(vars);
+
+  if (problems.length > 0) {
+    // back to what the file says
+    loadEnv();
+
+    return { file, fileExists: fs.existsSync(file), vars, problems };
+  }
+
+  // everything which is not forced by the environment goes to the file, defaults too
+  const toWrite: Record<string, string> = {};
+
+  for (const { name, value, source } of vars) {
+    if (source !== "environment" && value !== "") {
+      toWrite[name] = value;
+    }
+  }
+
+  let text = "";
+
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch (e) {}
+
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+
+  // temporary file + rename: never a half written file
+  const tmp = `${file}.tmp`;
+
+  fs.writeFileSync(tmp, mergeEnvFile(text, toWrite), { mode: 0o600 });
+
+  fs.renameSync(tmp, file);
+
+  return loadEnv();
+}

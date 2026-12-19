@@ -1,0 +1,122 @@
+/**
+ * Tests of ./env.ts: text of the env file after a save (what is replaced, what is kept) and the rule that a
+ * save with problems writes nothing.
+ *
+ *   node --test electron/main/env.test.ts
+ *   xx test
+ *
+ * AGENTSMD_STUDIO_ENV_FILE points to a temporary directory, the real file of the user is never touched.
+ */
+import { describe, it, after } from "node:test";
+import assert from "node:assert";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-env-test-"));
+
+const file = path.join(tmp, "config", ".env");
+
+process.env.AGENTSMD_STUDIO_ENV_FILE = file;
+
+// the test must not depend on what is exported in the shell which runs it
+for (const name of Object.keys(process.env)) {
+  if (name.startsWith("AGENTS_MD_")) {
+    delete process.env[name];
+  }
+}
+
+// imported after the environment is prepared: env.ts remembers AGENTS_MD_* of the process when it is loaded
+const { loadEnv, saveEnv, mergeEnvFile, ENV_VARS } = await import("./env.ts");
+
+const workdir = path.join(tmp, "work");
+
+const storage = path.join(tmp, "storage");
+
+fs.mkdirSync(workdir, { recursive: true });
+
+fs.mkdirSync(path.join(storage, "snippets"), { recursive: true });
+
+fs.writeFileSync(path.join(storage, "config.json"), `{"similarity_threshold_percentage":80}`);
+
+const run = {
+  AGENTS_MD_MATCHER_SOCKET: path.join(tmp, "run", "m.sock"),
+  AGENTS_MD_MATCHER_LOCK: path.join(tmp, "run", "m.lock"),
+  AGENTS_MD_MATCHER_LOG: path.join(tmp, "run", "m.log"),
+};
+
+describe("describe_test: electron/main/env.test.ts", () => {
+  after(() => {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  });
+
+  it("mergeEnvFile: empty file gets a header and all values", () => {
+    const text = mergeEnvFile("", { AGENTS_MD_WORKDIR: "/a b", AGENTS_MD_STORAGE: 'x"y' });
+
+    assert.match(text, /^# Settings of AgentsMD Studio/);
+
+    assert.ok(text.includes(`AGENTS_MD_WORKDIR="/a b"\n`));
+
+    assert.ok(text.includes(`AGENTS_MD_STORAGE="x\\"y"\n`));
+  });
+
+  it("mergeEnvFile: replaces in place, keeps other lines", () => {
+    const text = mergeEnvFile(`# mine\nOTHER=1\nexport AGENTS_MD_WORKDIR=/old\n`, {
+      AGENTS_MD_WORKDIR: "/new",
+      AGENTS_MD_STORAGE: "/s",
+    });
+
+    assert.strictEqual(text, `# mine\nOTHER=1\nAGENTS_MD_WORKDIR="/new"\nAGENTS_MD_STORAGE="/s"\n`);
+  });
+
+  it("loadEnv: no file - required variables are missing, the rest has defaults", () => {
+    const state = loadEnv();
+
+    assert.strictEqual(state.file, file);
+
+    assert.strictEqual(state.fileExists, false);
+
+    assert.ok(state.problems.length >= 2);
+
+    assert.deepStrictEqual(
+      state.vars.map(({ source }) => source),
+      ["missing", "missing", "default", "default", "default", "default"]
+    );
+  });
+
+  it("saveEnv: problems - nothing is written", () => {
+    const state = saveEnv({ AGENTS_MD_WORKDIR: path.join(tmp, "nope"), AGENTS_MD_STORAGE: storage, ...run });
+
+    assert.ok(state.problems.length > 0);
+
+    assert.strictEqual(fs.existsSync(file), false);
+
+    assert.strictEqual(process.env.AGENTS_MD_WORKDIR, undefined);
+  });
+
+  it("saveEnv: relative path of the socket is a problem", () => {
+    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: storage, ...run, AGENTS_MD_MATCHER_SOCKET: "m.sock" });
+
+    assert.ok(state.problems.some((problem) => problem.includes("AGENTS_MD_MATCHER_SOCKET")));
+
+    assert.strictEqual(fs.existsSync(file), false);
+  });
+
+  it("saveEnv: good values - file written with all variables, process.env filled", () => {
+    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: storage, ...run });
+
+    assert.deepStrictEqual(state.problems, []);
+
+    const text = fs.readFileSync(file, "utf8");
+
+    for (const { name } of ENV_VARS) {
+      assert.ok(text.includes(`${name}="`), `${name} is in the file`);
+    }
+
+    assert.strictEqual(process.env.AGENTS_MD_WORKDIR, workdir);
+
+    assert.strictEqual(process.env.AGENTS_MD_MATCHER_KEEP_ALIVE_SEC, "30");
+
+    assert.ok(state.vars.every(({ source }) => source === "file"));
+  });
+});

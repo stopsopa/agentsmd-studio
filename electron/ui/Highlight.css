@@ -1,0 +1,99 @@
+/*
+  part of a text which gave the score in the search (Highlight.tsx). Top level: used also in the tooltip (popover).
+  Every criterion has its own look, they can be combined (path + dir on the same letters)
+*/
+.agents_md_hit {
+  background: none;
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+
+  /* yellow background: description, tags, name (tab "Projects") - different columns, the same look is not confusing */
+  &.agents_md_hit_description,
+  &.agents_md_hit_name,
+  &.agents_md_hit_tags {
+    background: #ffe066;
+  }
+
+  /* blue border: body (tooltip with the body), md_files (tab "Projects") */
+  &.agents_md_hit_body,
+  &.agents_md_hit_md_files {
+    background: #e3efff;
+    outline: 1px solid #2f7de1;
+    outline-offset: -1px;
+  }
+
+  /* bold + violet underline: path (fuzzy, whole path with the file name), project_dir (tab "Projects") */
+  &.agents_md_hit_path,
+  &.agents_md_hit_project_dir {
+    font-weight: 700;
+    text-decoration: underline 2px #8a3ffc;
+    text-underline-offset: 2px;
+  }
+
+  /* green background: dir (counting, directories) */
+  &.agents_md_hit_dir {
+    background: #b9ecb3;
+  }
+
+  /*
+    possible matches of fuzzy criteria (typo only, Highlight.tsx "strong" vs "possible"):
+    the same color as the strong one, but pale and dashed / dotted - visibly "maybe"
+  */
+  &.agents_md_hit_description_weak,
+  &.agents_md_hit_name_weak {
+    background: #fff6cc;
+    outline: 1px dashed #d4a800;
+    outline-offset: -1px;
+  }
+
+  &.agents_md_hit_body_weak,
+  &.agents_md_hit_md_files_weak {
+    background: none;
+    outline: 1px dashed #2f7de1;
+    outline-offset: -1px;
+  }
+
+  &.agents_md_hit_path_weak,
+  &.agents_md_hit_project_dir_weak {
+    text-decoration: underline dotted 2px #8a3ffc;
+    text-underline-offset: 2px;
+  }
+}
+
+/* sample of the look next to an input of the filters (HitSample) */
+.agents_md_hit_sample {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 3px;
+  /*
+    vertically centered against the input, not against the whole .field: the field is taller by the space gcp-css
+    leaves under every input (--gcp-css-field-gap) - stretched to the height of the field minus that space,
+    the samples centered inside
+  */
+  align-self: stretch;
+  align-items: center;
+  margin-bottom: var(--gcp-css-field-gap, 19px);
+  font-size: 12px;
+  color: #333;
+  user-select: none;
+
+  /* one sample: hover / focus shows its explanation (tooltip above) */
+  .agents_md_hit_sample_item {
+    cursor: help;
+  }
+}
+
+/* explanation of a sample, above it (HitSample, "popover-react-tooltip" skill). Top level: popover in the top layer */
+.agents_md_hit_sample_tip {
+  --popover-offset: 6px;
+
+  max-width: 320px;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #3c4043;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+}

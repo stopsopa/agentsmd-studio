@@ -1,0 +1,43 @@
+# Packaging of AgentsMD Studio (xx dist, .github/workflows/release.yml): mac, arm64 only.
+#
+# The app is shipped as plain files (asar: false), the same layout as the repository:
+#   Contents/Resources/app/package.json
+#   Contents/Resources/app/electron/...      main process (*.ts executed directly by electron), express, ui,
+#                                            cli/agentsmd, templates, matcher/target/release/matcher
+# Why not asar: the matcher binary and the shell scripts have to be real files to be executed, and everything
+# finds everything else by relative paths (import.meta.url, matcher: 3 directories up from its binary) - with
+# one layout for dev and for the installed app nothing has to know where it runs.
+#
+# No Apple Developer ID: ad-hoc signature (identity "-"), no notarization. After download:
+#   xattr -cr "/Applications/AgentsMD Studio.app"
+appId: io.github.stopsopa.agentsmd-studio
+productName: AgentsMD Studio
+asar: false
+directories:
+  output: release
+files:
+  - package.json
+  - electron/**
+  # sources / leftovers which the app doesn't need at runtime
+  - "!electron/matcher/src/**"
+  - "!electron/matcher/tests/**"
+  - "!electron/matcher/bash/**"
+  - "!electron/matcher/target/**"
+  - electron/matcher/target/release/matcher
+  - "!electron/**/*.test.ts"
+  - "!electron/ui/dist/*.map"
+protocols:
+  - name: AgentsMD Studio
+    schemes:
+      - agentsmd-studio
+mac:
+  category: public.app-category.developer-tools
+  target:
+    - target: dmg
+      arch: arm64
+    - target: zip
+      arch: arm64
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  artifactName: "AgentsMD-Studio-${version}-${arch}.${ext}"

@@ -1,0 +1,26 @@
+# matcher - see MATCHER.md. As few dependencies as possible: the standard library + yaml parser
+# (metadata section of a snippet is yaml, see MATCHER.md "Metadata section of a snippet")
+# + filesystem watcher (see MATCHER.md "Watcher") + json (src/json.rs) + template engine (src/render.rs).
+[package]
+name = "matcher"
+version = "0.2.0"
+edition = "2021"
+
+[dependencies]
+# default-features = false: without "encoding" (encoding_rs), files are read as utf-8 strings before parsing
+yaml-rust2 = { version = "0.13", default-features = false }
+# filesystem events (FSEvents on macOS, inotify on Linux) for ${AGENTS_MD_STORAGE}/snippets
+notify = "8"
+# json: parsing of requests / config.json / json files of projects, escaping of strings of responses,
+# writing json files of projects (src/json.rs).
+# preserve_order: keys of an object are iterated in the order of the text (order of messages about a wrong query)
+serde_json = { version = "1", features = ["preserve_order"] }
+# md5 of the content of a save: key of the journal (src/journal.rs)
+md5 = "0.7"
+# template engine (src/render.rs, "matcher --template <path>"): templates are read at runtime, so a generated
+# script (e.g. update.sh of a report) can be changed without recompilation. "serde": json data -> values of
+# templates, "preserve_order": keys of objects are iterated in the order of the json
+minijinja = { version = "3", features = ["serde", "preserve_order"] }
+
+[profile.release]
+opt-level = 3

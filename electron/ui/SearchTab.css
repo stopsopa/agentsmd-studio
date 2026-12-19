@@ -1,0 +1,424 @@
+/* layout of the tab "Snippets" (SearchTab.tsx). Inputs and buttons are styled by gcp-css */
+.agents_md_search {
+  /* three fields of the query side by side */
+  .query {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 0;
+
+    /* input + "clear" button on its right */
+    .field {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      min-width: 0;
+
+      .input-wrapper {
+        flex: 1;
+        min-width: 0;
+      }
+
+      > button {
+        flex: 0 0 auto;
+      }
+
+      /* DirSelect.tsx, TagsField.tsx */
+      .agents_md_dir_select,
+      .agents_md_tags_field {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* in its own row, the last one: not a gcp-css field, so space before the row "priority" set here */
+      .agents_md_tags_field {
+        margin-bottom: 16px;
+      }
+
+      /* checkbox "not have" on the left of the multi select (ProjectFilters.tsx): the same space below as the select */
+      .not_have {
+        flex: 0 0 auto;
+        align-self: center;
+        align-items: center;
+        margin: 0 8px 16px 0;
+
+        label {
+          line-height: 18px;
+          white-space: nowrap;
+        }
+      }
+
+      /* second row: tags 2/3 of the width, dir 1/3 (flex: 1 of .field) */
+      &.field_tags {
+        flex: 2;
+      }
+    }
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+
+    /*
+      top row of the tab: "New snippet", "Refresh", checkbox "Not in sync" - everything on one horizontal axis.
+      The checkbox of gcp-css is a grid (box + label) aligned to the top and with its own line-height: centered
+      here, the box against its label and the whole wrapper against the buttons
+    */
+    &.top_bar {
+      > * {
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+
+      .checkbox-wrapper {
+        align-items: center;
+        margin-left: 10px;
+
+        label {
+          line-height: 18px;
+        }
+      }
+    }
+
+    > .label {
+      flex: 0 0 60px;
+      font-weight: bold;
+    }
+
+    .empty {
+      color: #777;
+    }
+
+    /* formula of the score, on the right of the priority list */
+    .formula {
+      margin-left: 8px;
+      padding: 4px 8px;
+      background: #f1f3f4;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #3c4043;
+    }
+  }
+
+  .priority {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: priority;
+
+    li {
+      counter-increment: priority;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      border: 1px solid #ccc;
+      background: white;
+      padding: 4px 10px 4px 4px;
+
+      /* drag and drop of criteria (SnippetFilters.tsx): the only part the criterion can be dragged by */
+      .handle {
+        /* before the number (li::before) */
+        order: -1;
+        padding: 0 4px;
+        color: #777;
+        cursor: grab;
+        user-select: none;
+
+        &:active {
+          cursor: grabbing;
+        }
+      }
+
+      /* the one being dragged */
+      &.dragging {
+        opacity: 0.4;
+      }
+
+      /* the one under the pointer: the dragged one will take its place */
+      &.over {
+        outline: 2px dashed #1e6fd9;
+        outline-offset: 1px;
+      }
+
+      &::before {
+        content: counter(priority) ".";
+        color: #777;
+        margin-right: 4px;
+      }
+    }
+  }
+
+  /* popup "add snippet" (SnippetPicker.tsx): snippet already on the list "Matching snippets" */
+  &.agents_md_picker .agents_md_table tbody tr.listed {
+    background: #e0e0e0;
+    font-weight: bold;
+  }
+
+  /* rows here are not clickable as in the matcher tab, only buttons are */
+  .agents_md_table tbody tr {
+    cursor: default;
+    background: white;
+
+    &:hover {
+      filter: none;
+    }
+
+    td {
+      vertical-align: middle;
+    }
+
+    .actions {
+      white-space: nowrap;
+      /* no vertical padding: the buttons must not make the row taller than a row of the matcher tab */
+      padding-top: 0;
+      padding-bottom: 0;
+
+      /*
+        "edit" is a link (its form is a state of the url, SearchTab.tsx) and it looks like one: the link of gcp-css
+        (css/gcp-css.css "TEXT": its colour, thin underline which gets thicker on hover). Written out here because
+        "td > a" of table.agents_md_table_pretty (agents_md.entry.css) turns links of a table into bold ones without
+        the underline - the class twice: has to win with that rule (loaded later, otherwise the same specificity).
+      */
+      a.agents_md_search_edit.agents_md_search_edit {
+        margin: 0 8px 0 0;
+        color: var(--gcp-css-link, #0c67df);
+        font-size: 12px;
+        font-weight: normal;
+        text-decoration-line: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        cursor: pointer;
+
+        &:hover {
+          text-decoration-line: underline;
+          text-decoration-thickness: 2px;
+        }
+      }
+
+      /* edit / delete: gcp-css secondary buttons, made small to keep rows low */
+      button {
+        min-width: 0;
+        min-height: 0;
+        height: auto;
+        margin: 0 2px 0 0;
+        padding: 1px 8px;
+        font-size: 12px;
+        line-height: 16px;
+      }
+    }
+  }
+}
+
+/**
+ * Tooltip with the full body of a snippet, on the right of the hovered cell of the column "snippet"
+ * (SearchTab.tsx). Placement is left entirely to class "right" of /lib/popover/popover.css - no insets here:
+ * own top / bottom / right made the tooltip move once after it was shown.
+ *
+ * Here only the limit of the size: grows with the text, at most half of the viewport wide and
+ * the whole viewport high, more text = vertical scrollbar.
+ *
+ * .loading: body of the snippet is still being fetched. Hidden then: it is centered next to the cell, so
+ * a change of its size (one line "loading..." -> the body) moves it - shown only in its final size.
+ */
+.agents_md_snippet_tip {
+  --popover-offset: 6px;
+  --tip-margin: 8px;
+
+  max-width: 50vw;
+  max-height: calc(100dvh - 2 * var(--tip-margin));
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  &.loading {
+    visibility: hidden;
+  }
+
+  border: 1px solid #999;
+  border-radius: 4px;
+  padding: 8px 10px;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+
+  pre {
+    margin: 0;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/**
+ * DirSelect.tsx: option of the dropdown = path drawn as tags of its segments. Top level, not under
+ * .agents_md_search: the dropdown is a popover of the component, styled wherever it is rendered.
+ */
+.agents_md_dir_select {
+  .segment {
+    display: inline-block;
+    margin: 0 4px 0 0;
+    padding: 1px 6px;
+    border: 1px solid #bbb;
+    border-radius: 10px;
+    background: #f4f3f1;
+    font-size: 12px;
+
+    /* already selected: picking the path adds only the other ones */
+    &.picked {
+      border-color: #2e9e44;
+      background: #e6f6e6;
+    }
+  }
+}
+
+/*
+  Compact table of the tab "Snippets" - the same as the table of the tab "Projects" (ProjectsTab.css): smaller
+  fonts and paddings in all cells to get more space, long values (path of a snippet, description) can break anywhere.
+  ".agents_md" in front: has to win with table.agents_md_table.agents_md_table_pretty of agents_md.entry.css,
+  which is loaded later.
+*/
+.agents_md .agents_md_search table.agents_md_table.agents_md_table_pretty {
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 3px 6px;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  td.agents_md_items > div {
+    margin: 1px 3px 1px 0;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  td.agents_md_path {
+    font-size: 11px;
+  }
+
+  /* buttons of a row: small, still in one line. No vertical padding of the cell: they must not make the row taller */
+  td.agents_md_actions {
+    padding-top: 0;
+    padding-bottom: 0;
+
+    button {
+      min-width: 0;
+      height: auto;
+      margin: 0 0 0 3px;
+      padding: 1px 6px;
+      font-size: 11px;
+      line-height: 16px;
+    }
+
+    /*
+      buttons with an icon only (Icons.tsx, label in the tooltip): squares, the "edit" link is drawn the same way.
+      The class twice: has to win with the rules of the link above and of the small screens (agents_md.entry.css).
+    */
+    .agents_md_search_icon.agents_md_search_icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: auto;
+      margin: 0 0 0 3px;
+      padding: 3px;
+      vertical-align: middle;
+      text-decoration: none;
+
+      svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    a.agents_md_search_icon.agents_md_search_icon {
+      border-radius: 4px;
+
+      &:hover {
+        background: #e8f0fe;
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+/*
+  The same compact table in the popup "Add snippet" (SnippetPicker.tsx, <div className="agents_md_search
+  agents_md_picker">). Its table is the plain .agents_md_table (no agents_md_table_pretty), so its own rule.
+  The "add" button of a row is already small (.actions above).
+*/
+.agents_md_search.agents_md_picker table.agents_md_table {
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 3px 6px;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    font-size: 10px;
+  }
+
+  td.actions button {
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+}
+
+/*
+  Column "snippet" of the table: [copy] [open in IDE] of the snippet (<FileLine input={false}>, SearchTab.tsx) on the
+  right of its path. The same as the directory of a project in ProjectsTab.css.
+*/
+.agents_md_search_snippet_buttons {
+  float: right;
+  margin-left: 12px;
+}
+
+/*
+  Header "projects" of the table of the tab "Snippets" (SearchTab.tsx): a button which sorts the table by that
+  column. Looks like the text of a header (class "no-gcp-css" on the button: not styled by gcp-css), blue with an
+  arrow while the sorting is on. Then the score doesn't order the table: header "score" crossed out.
+*/
+.agents_md_search th.agents_md_search_sortable {
+  button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: #1a73e8;
+    }
+  }
+
+  &.active {
+    background: #e8f0fe;
+
+    button {
+      color: #1a73e8;
+      font-weight: 700;
+    }
+  }
+}
+
+.agents_md_search th.agents_md_search_overridden {
+  color: #9aa0a6;
+  text-decoration: line-through;
+}

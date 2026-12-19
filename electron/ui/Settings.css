@@ -1,0 +1,90 @@
+/* screen Setup / Settings (Settings.tsx): one narrow white panel in the middle of the shell */
+.settings {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+  background: white;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    letter-spacing: normal;
+  }
+
+  /* where the settings are stored: always visible above the form */
+  .settings_where {
+    margin: 0 0 20px;
+    padding: 4px 12px 12px;
+    background: #e8f0fe;
+    border-radius: 6px;
+  }
+
+  .settings_file {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    code {
+      flex: 1;
+      padding: 6px 8px;
+      background: white;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+  }
+
+  .settings_field {
+    margin: 0 0 6px;
+  }
+
+  .settings_row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    .input-wrapper {
+      flex: 1;
+    }
+
+    .helper-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+
+  .settings_note {
+    color: #b06000;
+  }
+
+  .settings_problems,
+  .settings_error {
+    color: #c62828;
+  }
+
+  .settings_buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .settings_values {
+    margin: 12px 0;
+    border-collapse: collapse;
+
+    td {
+      padding: 4px 12px 4px 0;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -1,0 +1,55 @@
+/**
+ * Shell of the window of the app, shared by index.html and settings.html: what the page used to get from the
+ * layout of the site it lived in (css/main.css + js/github.js of the SPECIAL_web repository: centered ".inside"
+ * of "body.layout"). Here it is plain and owned by the app:
+ *
+ *   <body>
+ *     <div class="app_shell">          centered column, full width up to --app-shell-max-width, starts from the top
+ *       <header class="app_header">    title + buttons of the header
+ *       <main> ...
+ *     </div>
+ *     <div id="app_footer"></div>      AppFooter.tsx, fixed to the bottom edge
+ *   </body>
+ */
+:root {
+  --app-footer-height: 28px;
+  --app-shell-max-width: 1800px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  color: #202124;
+  background: #e8eaed;
+  /* the fixed footer never covers the end of the page */
+  padding-bottom: var(--app-footer-height);
+}
+
+.app_shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--app-shell-max-width);
+  /* centered horizontally, from the top: short content doesn't float in the middle of the window */
+  margin: 0 auto;
+  padding: 0 16px 16px;
+}
+
+.app_header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+}

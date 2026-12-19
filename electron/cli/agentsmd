@@ -1,0 +1,168 @@
+#!/bin/bash
+#
+# Command line tool of AgentsMD Studio: tells the app about the git repository I am standing in.
+# Shipped inside of the app, available in every terminal after the menu of the app
+# "Install command line tool..." (a symlink in /usr/local/bin or ~/.local/bin pointing to this file).
+#
+# This is the one script of the repository with a shebang and executable permission: it is called by its name
+# from PATH (agentsmd ...), not as "/bin/bash script.sh" like all the others.
+#
+# It only describes the repository and hands it to the app as a deep link (macOS starts the app when it is not
+# running). Everything else - is it already a project, restoring a deleted one, directory relative to
+# AGENTS_MD_WORKDIR - is decided inside of the app (electron/main/deepLink.ts).
+# So this script needs only git: no env vars, no jq, no matcher, no running server.
+#
+# Usage (from the directory of any git repository with remote "origin"):
+#
+#   agentsmd new_project            # registered already: opens tab "Project" of it
+#                                   # deleted before: restores it and opens it
+#                                   # new: opens the form "New project" filled with origin url, this directory
+#                                   #      and AGENTS.md / CLAUDE.md found here (nothing is saved until "Create project")
+#   agentsmd open_project           # opens tab "Project" of this repository (says "not found" when not registered)
+#   agentsmd new_project --print    # only prints the link (stdout), nothing is opened
+#   agentsmd open_project --print
+#   agentsmd --help
+#
+#   # links which are built:
+#   agentsmd-studio://new_project?git=git%40github.com%3Ame%2Fapp.git&cwd=%2FUsers%2Fme%2FWorkspace%2Fapp&md_files=AGENTS.md%2CCLAUDE.md
+#   agentsmd-studio://open_project?git=git%40github.com%3Ame%2Fapp.git
+#
+# Env var AGENTSMD_STUDIO_PROTOCOL: protocol of the link, default "agentsmd-studio" (the installed app).
+# The app started from the sources (xx dev) answers to "agentsmd-studio-dev":
+#   AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev agentsmd new_project
+#
+# Exit codes: 0 link printed / opened, 1 any error (message says what and in which directory)
+
+_PWD="$(pwd)"
+
+PROTOCOL="${AGENTSMD_STUDIO_PROTOCOL:-agentsmd-studio}"
+
+ACTION=""
+
+PRINT="0"
+
+function help {
+  cat <<EEE
+
+Tells AgentsMD Studio about the git repository of the current directory (remote "origin").
+
+  agentsmd new_project  [--print]   # register this repository as a project (or open it when it is one already)
+  agentsmd open_project [--print]   # open the project of this repository
+  agentsmd --help
+
+  --print   only print the link, don't open the app
+
+EEE
+}
+
+while [[ "${#}" -gt 0 ]]; do
+  case "${1}" in
+    new_project|open_project)
+      ACTION="${1}"
+      ;;
+    --print)
+      PRINT="1"
+      ;;
+    --help|-h)
+      help
+      exit 0
+      ;;
+    *)
+      echo "${0} error: unknown argument >${1}<, allowed: new_project, open_project, --print, --help" >&2
+      exit 1
+      ;;
+  esac
+  shift
+done
+
+if [[ "${ACTION}" == "" ]]; then
+  help >&2
+  echo "${0} error: action not given, allowed: new_project, open_project" >&2
+  exit 1
+fi
+
+# percent encoding of every character which is not unreserved (bytes, so utf-8 works too)
+function urlencode {
+  local LC_ALL=C
+  local STRING="${1}"
+  local OUT=""
+  local CHAR
+  local I
+
+  for (( I = 0; I < ${#STRING}; I++ )); do
+    CHAR="${STRING:${I}:1}"
+
+    case "${CHAR}" in
+      [a-zA-Z0-9.~_-])
+        OUT="${OUT}${CHAR}"
+        ;;
+      *)
+        OUT="${OUT}$(printf '%%%02X' "'${CHAR}")"
+        ;;
+    esac
+  done
+
+  printf '%s' "${OUT}"
+}
+
+GIT_URL="$(git remote get-url origin 2> /dev/null)"
+
+if [[ "${GIT_URL}" == "" ]]; then
+  echo "${0} error: no url of remote 'origin' - not a git repository or it has no origin (called in _PWD=>${_PWD}<)" >&2
+  exit 1
+fi
+
+LINK="${PROTOCOL}://${ACTION}?git=$(urlencode "${GIT_URL}")"
+
+if [[ "${ACTION}" == "new_project" ]]; then
+
+  # root of the repository, not the subdirectory I might be in
+  TOP="$(git rev-parse --show-toplevel 2> /dev/null)"
+
+  if [[ "${TOP}" == "" ]]; then
+    echo "${0} error: can't find the root of the git repository (called in _PWD=>${_PWD}<)" >&2
+    exit 1
+  fi
+
+  # md files of the project: the two usual ones, each only when it exists
+  MD_FILES=""
+
+  for FILE in AGENTS.md CLAUDE.md; do
+    if [[ -f "${TOP}/${FILE}" ]]; then
+      if [[ "${MD_FILES}" == "" ]]; then
+        MD_FILES="${FILE}"
+      else
+        MD_FILES="${MD_FILES},${FILE}"
+      fi
+    fi
+  done
+
+  LINK="${LINK}&cwd=$(urlencode "${TOP}")"
+
+  if [[ "${MD_FILES}" != "" ]]; then
+    LINK="${LINK}&md_files=$(urlencode "${MD_FILES}")"
+  fi
+fi
+
+if [[ "${PRINT}" == "1" ]]; then
+  echo "${LINK}"
+  exit 0
+fi
+
+cat <<EEE
+
+git url:  ${GIT_URL}
+action:   ${ACTION}
+
+${LINK}
+
+EEE
+
+open "${LINK}"
+
+CODE="${?}"
+
+if [[ "${CODE}" != "0" ]]; then
+  echo "${0} error: 'open' failed with exit code >${CODE}< for LINK=>${LINK}< - is AgentsMD Studio installed? (called in _PWD=>${_PWD}<)" >&2
+  exit 1
+fi

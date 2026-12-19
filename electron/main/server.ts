@@ -1,0 +1,219 @@
+/**
+ * Local http server of the app: the window of electron loads the UI from it and the UI talks to it with fetch,
+ * exactly as it did with the dev server of the repository this tool was born in - so ../ui and ../express didn't
+ * have to change.
+ *
+ *   const server = await startServer({ version: "1.2.3", token: "random", openPath, pickDirectory });
+ *   server.origin      // http://127.0.0.1:53211  (random free port, only loopback)
+ *
+ * What it serves:
+ *   /                      ../ui/index.html (the UI). Env vars not ready (./env.ts): redirect to /settings.html
+ *   /settings.html         ../ui/settings.html - screen Setup (first run) / Settings
+ *   /dist/...              ../ui/dist - bundles of the UI (xx build)
+ *   /vendor/...            ../ui/vendor - css / web components loaded by the html files
+ *   /agents_md/...         ../express/index.ts - only when env vars are ready, otherwise 503
+ *   GET  /app/info         { version, prettier, ready, env_file } - footer of the window (../ui/AppFooter.tsx)
+ *   GET  /app/settings     state of the env vars (./env.ts EnvState)
+ *   PUT  /app/settings     { values: { AGENTS_MD_WORKDIR: "...", ... } } -> validated and written to the env file.
+ *                          200 { saved: true, ...EnvState } | 422 { saved: false, ...EnvState } (nothing written)
+ *   POST /app/settings/open    opens the env file with the default application of the system
+ *   POST /app/settings/pick-directory   { current } -> { directory: "/abs/path" | null } - directory picker of the system
+ *
+ * Guard: this server can write files and run commands (git, "open in IDE"), so only the window of the app may
+ * use it. Every request has to have
+ *   - header Host equal to 127.0.0.1:<port> (a page of the internet can't reach it under another name), and
+ *   - cookie "agentsmd_studio_token" with the token of this launch (main.ts puts it into the session of the
+ *     window) - a browser or a script of the same machine doesn't have it.
+ * Anything else: 403.
+ *
+ * No "electron" import here (what needs it comes as an option): can be started and tested with plain node.
+ */
+import http from "node:http";
+import path from "node:path";
+
+import { fileURLToPath } from "node:url";
+
+import express from "express";
+
+import prettier from "prettier";
+
+import agentsMdRouter from "../express/index.ts";
+
+import { matcherKill } from "../express/lib/matcherClient.ts";
+
+import { loadEnv, saveEnv, type EnvState } from "./env.ts";
+
+export const TOKEN_COOKIE = "agentsmd_studio_token";
+
+export type ServerOptions = {
+  // version of the app (package.json)
+  version: string;
+  // secret of this launch, see "Guard"
+  token: string;
+  // opens a file with the default application of the system (electron: shell.openPath)
+  openPath: (file: string) => Promise<unknown> | unknown;
+  // directory picker of the system, undefined = cancelled (electron: dialog.showOpenDialog)
+  pickDirectory: (current: string) => Promise<string | undefined>;
+};
+
+export type Server = {
+  origin: string;
+  port: number;
+  // are the env vars good = is /agents_md mounted
+  ready: () => boolean;
+  close: () => Promise<void>;
+};
+
+// directory "electron" of the repository
+const toolDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const uiDir = path.join(toolDir, "ui");
+
+// value of a cookie of the request, undefined when it is not there
+function cookie(header: string | undefined, name: string): string | undefined {
+  for (const part of (header ?? "").split(";")) {
+    const index = part.indexOf("=");
+
+    if (index > -1 && part.slice(0, index).trim() === name) {
+      return part.slice(index + 1).trim();
+    }
+  }
+
+  return undefined;
+}
+
+// stops the matcher process when it runs: it was started with the old env vars. Never fails
+async function stopMatcher() {
+  try {
+    await matcherKill();
+  } catch (e) {}
+}
+
+export async function startServer(options: ServerOptions): Promise<Server> {
+  let state: EnvState = loadEnv();
+
+  const ready = () => state.problems.length === 0;
+
+  const app = express();
+
+  app.disable("x-powered-by");
+
+  let port = 0;
+
+  // see "Guard" at the top
+  app.use((req, res, next) => {
+    const hostOk = req.headers.host === `127.0.0.1:${port}`;
+
+    const tokenOk = cookie(req.headers.cookie, TOKEN_COOKIE) === options.token;
+
+    if (hostOk && tokenOk) {
+      next();
+    } else {
+      res.status(403).type("text/plain").send("403: only the window of AgentsMD Studio may use this server");
+    }
+  });
+
+  app.use(express.urlencoded({ extended: true }));
+
+  app.use(express.json({ limit: "50mb" }));
+
+  app.get("/app/info", (req, res) => {
+    res.json({
+      version: options.version,
+      prettier: prettier.version,
+      ready: ready(),
+      env_file: state.file,
+    });
+  });
+
+  app.get("/app/settings", (req, res) => {
+    // fresh from the disk: the file could be edited by hand in the meantime
+    state = loadEnv();
+
+    res.json(state);
+  });
+
+  app.put("/app/settings", async (req, res) => {
+    const values = req.body?.values;
+
+    if (values === null || typeof values !== "object") {
+      res.status(400).json({ error: `"values" (object: name of env var -> value) is required` });
+
+      return;
+    }
+
+    // before process.env changes: the client still knows the old socket
+    await stopMatcher();
+
+    const result = saveEnv(values);
+
+    if (result.problems.length === 0) {
+      state = result;
+
+      res.json({ saved: true, ...result });
+    } else {
+      state = loadEnv();
+
+      res.status(422).json({ saved: false, ...result });
+    }
+  });
+
+  app.post("/app/settings/open", async (req, res) => {
+    await options.openPath(state.file);
+
+    res.json({ opened: state.file });
+  });
+
+  app.post("/app/settings/pick-directory", async (req, res) => {
+    const current = typeof req.body?.current === "string" ? req.body.current : "";
+
+    const directory = await options.pickDirectory(current);
+
+    res.json({ directory: directory ?? null });
+  });
+
+  app.use("/agents_md", (req, res, next) => {
+    if (ready()) {
+      agentsMdRouter(req, res, next);
+    } else {
+      res.status(503).json({ error: "env vars of agents_md are not configured", problems: state.problems });
+    }
+  });
+
+  app.get("/", (req, res) => {
+    if (ready()) {
+      res.sendFile(path.join(uiDir, "index.html"));
+    } else {
+      res.redirect("/settings.html");
+    }
+  });
+
+  app.get("/settings.html", (req, res) => {
+    res.sendFile(path.join(uiDir, "settings.html"));
+  });
+
+  app.use("/dist", express.static(path.join(uiDir, "dist")));
+
+  app.use("/vendor", express.static(path.join(uiDir, "vendor")));
+
+  const server = http.createServer(app);
+
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+
+    // port 0: any free one
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
+
+  port = (server.address() as { port: number }).port;
+
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    port,
+    ready,
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      }),
+  };
+}

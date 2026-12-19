@@ -1,0 +1,56 @@
+# Checks of every push to a branch other than main and of every pull request: types + all tests.
+# The same commands as "xx type" and "xx test" (xx.ts), written out because xx is not installed on the runner.
+# macOS runner: matcher uses FSEvents and its bash tests expect the tools of macOS.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - main
+      - "release-please--**"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: electron/matcher
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: type check
+        run: node_modules/.bin/tsc --noEmit -p tsconfig.json
+
+      - name: compile matcher
+        run: /bin/bash electron/matcher/compile.sh
+
+      - name: rust unit tests
+        run: cargo test --manifest-path electron/matcher/Cargo.toml
+
+      - name: bash tests of matcher
+        run: /bin/bash electron/matcher/test.sh
+
+      - name: node tests
+        run: node --test "electron/**/*.test.ts"
+
+      - name: bundle of the UI
+        run: node scripts/build.ts

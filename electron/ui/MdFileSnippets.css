@@ -1,0 +1,462 @@
+/* floating box with matching snippets: docked to the right, moved with --box-top / --box-right (MdFileSnippets.tsx) */
+.agents_md_snippets_box {
+  &::part(dialog) {
+    position: fixed;
+    inset: var(--box-top, 80px) var(--box-right, 20px) auto auto;
+    margin: 0;
+    /* room for the buttons "Pull" / "Save" in the right bottom corner */
+    max-height: calc(100vh - 200px);
+  }
+
+  .agents_md_snippets_handle {
+    display: block;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+  }
+
+  /* link to the tab "Snippets" in the footer: on the left, "Refresh" stays on the right */
+  .agents_md_snippets_link {
+    margin-right: auto;
+    font-size: 13px;
+  }
+
+  .agents_md_snippets_threshold {
+    cursor: help;
+    color: #5f6368;
+    font-size: 12px;
+  }
+
+  /*
+    Legend of the colours of rows: one icon, the whole legend in its tooltip (.agents_md_snippets_tip).
+    No "display" on the tooltip itself (closed popover has to stay hidden), only on what is inside.
+  */
+  .agents_md_snippets_legend {
+    /* one row: icon "legend" on the left, the threshold on the right */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 8px;
+    color: #5f6368;
+    font-size: 11px;
+    line-height: 14px;
+
+    > span:first-child {
+      cursor: help;
+    }
+
+    /* one colour: box + label in one line, the explanation under it */
+    section {
+      display: block;
+      margin: 0 0 10px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    b {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    /* line between the colours and "how to read the list" */
+    hr {
+      margin: 8px 0;
+      border: 0;
+      border-top: 1px solid #80868b;
+    }
+
+    /* the same colours as the rows: background + thick left border */
+    i {
+      flex: none;
+      width: 14px;
+      height: 12px;
+      border-left: 3px solid;
+    }
+
+    .listed i {
+      border-color: #188038;
+      background: #e6f4ea;
+    }
+
+    .not_listed i {
+      border-color: #f9ab00;
+      background: #fef7e0;
+    }
+
+    .excluded i {
+      border-color: #9aa0a6;
+      background: #f1f3f4;
+    }
+
+    .missing i {
+      border-color: #d93025;
+      background: #fce8e6;
+    }
+  }
+
+  .agents_md_snippets_list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    /* one row: name + numbers on the left, small button "diff" on the right */
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border-bottom: 1px solid #dadce0;
+      font-size: 13px;
+      line-height: 16px;
+      /* state of the row (MdFileSnippets.tsx): thick left border + label (b) in the color of the state.
+         In sync / differs of the text is the separate small badge (em) next to it */
+      border-left: 4px solid transparent;
+
+      > div {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        word-break: break-all;
+      }
+
+      small {
+        color: #5f6368;
+        font-size: 11px;
+      }
+
+      /* on the list ("snippets" of the json) and found in the md file */
+      &.listed {
+        border-left-color: #188038;
+        background: #e6f4ea;
+
+        b {
+          color: #188038;
+        }
+      }
+
+      /* found in the md file, not on the list: "add" / "pick" */
+      &.not_listed {
+        border-left-color: #f9ab00;
+        background: #fef7e0;
+
+        b {
+          color: #b06000;
+        }
+      }
+
+      /* on the list, not found in the md file: "insert" */
+      &.missing {
+        border-left-color: #d93025;
+        background: #fce8e6;
+
+        b {
+          color: #c5221f;
+        }
+      }
+
+      /* chunk of the md file === body of the snippet, or not */
+      em {
+        font-style: normal;
+        font-weight: bold;
+
+        &.sync_ok {
+          color: #188038;
+        }
+
+        &.sync_differs {
+          color: #e8710a;
+        }
+      }
+
+      /* state on the list differs from the json on the disk: "Save" needed */
+      .unsaved {
+        font-style: normal;
+        font-weight: bold;
+        color: #1a73e8;
+      }
+
+      /* removed with "remove": not saved to the list anymore */
+      &.removed {
+        border-left-color: #9aa0a6;
+        background: #f1f3f4;
+        color: #80868b;
+
+        span {
+          text-decoration: line-through;
+        }
+
+        b {
+          color: #5f6368;
+        }
+      }
+    }
+
+    /* overlap group: not on the list, a listed snippet covers its lines - ignored by "in sync", "swap" */
+    li.excluded {
+      border-left-color: #9aa0a6;
+      background: #f1f3f4;
+      color: #80868b;
+
+      b {
+        color: #5f6368;
+      }
+    }
+
+    /* overlap group: on the list together with another listed snippet over the same lines - "keep" */
+    li.conflict {
+      border-left-color: #d93025;
+      background: #fce8e6;
+
+      b {
+        color: #c5221f;
+      }
+    }
+
+    /*
+      Overlap group (MdFileSnippets.tsx): box around rows of matching snippets which share lines of the md file.
+      Header (p) says the state, border in its color: resolved - green, open - amber, conflict - red
+    */
+    li.overlap_group {
+      display: block;
+      margin: 6px 0;
+      padding: 0;
+      border: 2px solid #f9ab00;
+      border-radius: 4px;
+      background: none;
+
+      &[data-state="resolved"] {
+        border-color: #188038;
+      }
+
+      &[data-state="conflict"] {
+        border-color: #d93025;
+      }
+
+      > p {
+        margin: 0;
+        padding: 2px 6px;
+        background: #f1f3f4;
+        color: #5f6368;
+        font-size: 11px;
+      }
+
+      > ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+
+        li:last-child {
+          border-bottom: 0;
+        }
+      }
+    }
+
+    /*
+      Pointer over a row of an overlap group: rows overlapping it (the ones "pick" / "swap" / "keep" of that row
+      would take off the list, or which exclude it) get a full blue dot on their right edge, the hovered row
+      an empty one. The dot (i.overlap_dot) always takes its place, so nothing moves when it shows up.
+    */
+    .overlap_dot {
+      flex: none;
+      box-sizing: border-box;
+      width: 10px;
+      height: 10px;
+      border: 2px solid #1a73e8;
+      border-radius: 50%;
+      visibility: hidden;
+    }
+
+    li.overlap_group > ul > li {
+      &:hover .overlap_dot {
+        visibility: visible;
+      }
+
+      &.related .overlap_dot {
+        visibility: visible;
+        background: #1a73e8;
+      }
+    }
+
+    /* lines of the match on the scale of the lines of the whole group: bar (i) in the color of the state */
+    .overlap_bar {
+      position: relative;
+      display: block;
+      height: 4px;
+      margin-top: 2px;
+      background: #dadce0;
+
+      i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: #f9ab00;
+      }
+    }
+
+    li.listed .overlap_bar i {
+      background: #188038;
+    }
+
+    li.excluded .overlap_bar i {
+      background: #9aa0a6;
+    }
+
+    li.conflict .overlap_bar i {
+      background: #d93025;
+    }
+
+    /* every size given: styles of buttons of the page (gcp-css) must not make it big */
+    button {
+      flex: none;
+      width: auto;
+      min-width: 0;
+      height: 22px;
+      min-height: 0;
+      margin: 0;
+      padding: 0 8px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      background: white;
+      color: #1a73e8;
+      font-size: 12px;
+      line-height: 20px;
+      text-transform: none;
+      box-shadow: none;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        border-color: #1a73e8;
+      }
+
+      &:disabled {
+        color: #9aa0a6;
+        cursor: default;
+      }
+    }
+  }
+}
+
+/*
+  tooltip of the buttons "pick" / "swap" / "keep" of an overlap group (MdFileSnippets.tsx, "popover-react-tooltip"
+  skill). No "display" here: closed popover has to stay hidden
+*/
+.agents_md_snippets_tip {
+  max-width: 300px;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #3c4043;
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  word-break: break-word;
+  /* new lines of the text are kept: list of options in the tooltips of the legend */
+  white-space: pre-line;
+  text-decoration: none;
+  --popover-offset: 6px;
+}
+
+/* popconfirm of "remove" of a row (MdFileSnippets.tsx). No "display" here: closed popover has to stay hidden */
+.agents_md_snippets_popconfirm {
+  max-width: 320px;
+  padding: 12px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  font-size: 13px;
+  word-break: break-word;
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  button {
+    margin-right: 6px;
+  }
+}
+
+/* diff of one snippet in the modal: MonacoDiff fills this box, so it needs the height */
+.agents_md_snippets_diff {
+  height: calc(100vh - 310px);
+  min-height: 200px;
+  border: 1px solid #dadce0;
+}
+
+/* labels of both sides of the diff: two halves, like the diff below them */
+.agents_md_snippets_diff_sides {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 6px;
+
+  > div {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+
+    b {
+      font-size: 14px;
+    }
+  }
+
+  .side_md {
+    background: #e8f0fe;
+  }
+
+  .side_snippet {
+    background: #fef7e0;
+  }
+}
+
+.agents_md_snippets_diff_status {
+  margin-right: auto;
+  align-self: center;
+}
+
+/*
+  Checkboxes "highlight" / "insert now" in the line of "+ add snippet" (gcp-css .checkbox-wrapper, MdFileSnippets.tsx):
+  small as the rest of the box, no space below (they share the line with the button).
+*/
+.agents_md_snippets_option {
+  --gcp-css-field-gap: 0px;
+  --gcp-css-font-size: 13px;
+}
+
+/*
+  Box and label on one horizontal axis. gcp-css pushes the box 2px down ("top: 2px") to sit on the baseline of
+  its regular, bigger font; with the 13px label of this box that made the box hang below the text.
+  Here: both centered in the row, the label as high as the box (18px), nothing shifted.
+  Three classes: has to win with the rules of .gcp-css .checkbox-wrapper (css/gcp-css.css).
+*/
+.agents_md_snippets_option.checkbox-wrapper.gcp-css {
+  align-items: center;
+
+  input {
+    top: 0;
+  }
+
+  label {
+    line-height: 18px;
+  }
+}
+
+/* dark tooltip of those checkboxes ("popover-react-tooltip" skill) */
+.agents_md_snippets_option_tip {
+  max-width: 300px;
+  border: 0;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background: #3c4043;
+  color: #fff;
+  font-size: 12px;
+  line-height: 16px;
+  --popover-offset: 6px;
+}

@@ -1,0 +1,472 @@
+/*
+  GitChanges.tsx: button "git (n)" next to the header + the big modal with changes of the AGENTS_MD_STORAGE
+  repository: list of files in tabs on the left, MonacoDiff of the selected file on the right, commit in the footer.
+*/
+.agents_md_git_open {
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  /* bell (repository has changes): rings for ~0.8s every 4s, pivot at the top like a real bell */
+  .agents_md_git_bell {
+    display: block;
+    flex: 0 0 auto;
+    width: 1.3em;
+    height: 1.3em;
+    color: #d93025;
+    transform-origin: 50% 10%;
+    animation: agents_md_git_bell_ring 4s ease-in-out infinite;
+  }
+}
+
+@keyframes agents_md_git_bell_ring {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0);
+  }
+  2% {
+    transform: rotate(18deg);
+  }
+  5% {
+    transform: rotate(-16deg);
+  }
+  8% {
+    transform: rotate(12deg);
+  }
+  11% {
+    transform: rotate(-8deg);
+  }
+  14% {
+    transform: rotate(4deg);
+  }
+  17% {
+    transform: rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agents_md_git_open .agents_md_git_bell {
+    animation: none;
+  }
+}
+
+.agents_md_git {
+  /* footer: the commit message takes all the room, the button stays on the right, at its top border */
+  .agents_md_git_commit {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* gcp-css .input-wrapper: no bottom margin of a form field, it sits in the footer next to the button */
+  /* 3 classes: has to beat margin-bottom of gcp-css .input-wrapper (@scope wins at equal specificity) */
+  .agents_md_git_commit > .agents_md_git_message {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+
+    /* height is set by the "textarea-resize" library, a very long list of files scrolls instead of covering the modal */
+    textarea {
+      max-height: 30vh;
+      overflow-y: auto;
+    }
+  }
+
+  .agents_md_git_commit > button {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .agents_md_git_top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .agents_md_git_repo {
+    font-size: 12px;
+    color: #5f6368;
+    word-break: break-all;
+  }
+
+  .agents_md_git_error,
+  .agents_md_git_output {
+    white-space: pre-wrap;
+    font-size: 12px;
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    max-height: 120px;
+    overflow: auto;
+  }
+
+  .agents_md_git_error {
+    color: #c62828;
+    background: #fdecea;
+  }
+
+  .agents_md_git_output {
+    background: #e8f5e9;
+  }
+
+  .agents_md_git_layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 30%) 1fr;
+    gap: 12px;
+    height: calc(100vh - 230px);
+    min-height: 300px;
+  }
+
+  .agents_md_git_side {
+    overflow: auto;
+    min-width: 0;
+  }
+
+  /*
+    tab "Staged": light green button (also when not active) and panel.
+    Long selector on purpose: has to beat background of vanilla-tabs.css (.active, :hover)
+  */
+  [data-vanilla-tabs] > :is([data-buttons], [data-tabs]) > .agents_md_git_staged {
+    background-color: #e6f4ea;
+  }
+
+  /* compact buttons above a list */
+  .agents_md_git_bar {
+    display: flex;
+    align-items: center;
+    /* one row: checkbox "all" and every bulk button side by side, never wrapped */
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 4px 2px;
+
+    > * {
+      flex: 0 0 auto;
+    }
+
+    button {
+      white-space: nowrap;
+      font-size: 12px;
+      line-height: 22px;
+      padding: 0 8px;
+    }
+  }
+
+  /*
+    gcp-css checkbox without a label: no field gap, not pushed down.
+    Selectors with 3 classes on purpose: gcp-css rules are inside @scope (.gcp-css) - at equal specificity a scoped
+    rule wins over a not scoped one (scope proximity is checked before the order of rules), so (0,2,0) here
+    would lose to its .checkbox-wrapper rules (margin-bottom: field gap pushed the checkbox up, input top: 2px).
+  */
+  :is(.agents_md_git_bar, .agents_md_git_row) > .agents_md_git_check {
+    display: flex;
+    align-items: center;
+    margin: 0;
+
+    input {
+      top: 0;
+      margin: 0;
+    }
+  }
+
+  .agents_md_git_discard:not(:disabled) {
+    color: #c62828;
+  }
+
+  /* bulk stage / unstage of the checked rows: only "+" / "−", a bit bigger than the text of other buttons */
+  button.agents_md_git_bulk_icon {
+    font-size: 16px;
+    min-width: 26px;
+  }
+
+  /* bulk "Discard selected": the same red button + white bin as in a row */
+  /* 3 classes + tag: has to beat gcp-css button rules (@scope wins at equal specificity, see .agents_md_git_check) */
+  .agents_md_git_bar > button.agents_md_git_bulk_discard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 24px;
+    min-width: 28px;
+    padding: 0 6px;
+    background-color: #d93025;
+    border-color: #d93025;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #b3261e;
+      border-color: #b3261e;
+    }
+  }
+
+  /* bin button of a row: red button, white icon in the middle (gcp-css primary blue would clash with a red icon) */
+  .agents_md_git_action.agents_md_git_discard {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #d93025;
+    border-color: #d93025;
+    color: white;
+
+    &:hover:not(:disabled) {
+      background-color: #b3261e;
+      border-color: #b3261e;
+    }
+
+    &:disabled {
+      color: white;
+    }
+  }
+
+  /* popconfirm of discard (display only while open: a closed popover has to stay display: none) */
+  .agents_md_git_confirm {
+    max-width: 360px;
+    padding: 12px 16px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+
+    p {
+      margin: 0 0 8px;
+      word-break: break-all;
+    }
+
+    .agents_md_git_confirm_note {
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    .agents_md_git_confirm_buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  }
+
+  .agents_md_git_list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    /* focused list (arrows up / down work): marked on the selected row, outline of the list only when none is selected */
+    &:focus:has(.agents_md_git_row_active) {
+      outline: none;
+    }
+
+    &:focus .agents_md_git_row_active {
+      box-shadow: inset 3px 0 0 #1a73e8;
+    }
+  }
+
+  /* keyboard shortcuts under a list */
+  .agents_md_git_shortcuts {
+    margin-top: 8px;
+    padding: 6px 2px;
+    border-top: 1px solid #dadce0;
+    font-size: 11px;
+    line-height: 20px;
+    color: #5f6368;
+
+    kbd {
+      padding: 1px 4px;
+      border: 1px solid #dadce0;
+      border-radius: 3px;
+      background: #f1f3f4;
+      font-family: monospace;
+      font-size: 11px;
+    }
+  }
+
+  .agents_md_git_row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 2px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: monospace;
+
+    &:hover {
+      background: #f1f3f4;
+    }
+
+    /*
+      everything of a row 22px tall and centered: gcp-css gives buttons line-height 30px and the checkbox
+      (grid wrapper) top: 2px - both push their content off the middle of the row
+    */
+    > * {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      line-height: 1;
+      margin: 0;
+    }
+
+    > .agents_md_git_file {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: auto;
+      min-height: 18px;
+    }
+
+    /* +/− and bin side by side, no gap, one rounded group */
+    > .agents_md_git_buttons {
+      gap: 0;
+
+      button {
+        height: 18px;
+        min-width: 18px;
+        padding: 0 3px;
+        font-size: 12px;
+        line-height: 1;
+        border-radius: 0;
+
+        &:first-child {
+          border-radius: 3px 0 0 3px;
+        }
+
+        &:last-child {
+          border-radius: 0 3px 3px 0;
+        }
+      }
+    }
+  }
+
+  .agents_md_git_row_active {
+    background: #e8f0fe;
+
+    &:hover {
+      background: #e8f0fe;
+    }
+  }
+
+
+  /* display of a row item (inline-flex, centered) comes from .agents_md_git_row > * */
+  .agents_md_git_code {
+    width: 18px;
+    justify-content: center;
+    font-weight: bold;
+    color: #5f6368;
+  }
+
+  .agents_md_git_code_M {
+    color: #b06000;
+  }
+
+  .agents_md_git_code_A,
+  .agents_md_git_code_new {
+    color: #188038;
+  }
+
+  .agents_md_git_code_D {
+    color: #c62828;
+  }
+
+  .agents_md_git_code_R {
+    color: #1967d2;
+  }
+
+  .agents_md_git_file {
+    word-break: break-all;
+  }
+
+  .agents_md_git_empty {
+    color: #80868b;
+    font-size: 13px;
+    padding: 8px 0;
+  }
+
+  /* tab "History": commits of the current branch, local + remote */
+  .agents_md_git_history_sync {
+    padding: 6px 2px;
+    font-size: 12px;
+  }
+
+  .agents_md_git_history_row {
+    display: flex;
+    gap: 6px;
+    padding: 3px 2px;
+    border-bottom: 1px solid #f1f3f4;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .agents_md_git_history_sign {
+    flex: 0 0 14px;
+    text-align: center;
+    font-weight: bold;
+    color: #80868b;
+  }
+
+  .agents_md_git_history_text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .agents_md_git_history_meta {
+    color: #5f6368;
+    font-size: 11px;
+  }
+
+  /* not pushed yet: green, the same as the label of the local branch */
+  .agents_md_git_history_local {
+    background: #e6f4ea;
+
+    .agents_md_git_history_sign {
+      color: #188038;
+    }
+  }
+
+  /* not pulled yet: blue, the same as the label of the remote branch */
+  .agents_md_git_history_remote {
+    background: #e8f0fe;
+
+    .agents_md_git_history_sign {
+      color: #1967d2;
+    }
+  }
+
+  /* where the branch is */
+  .agents_md_git_history_label {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background: #188038;
+    color: white;
+    font-weight: bold;
+  }
+
+  .agents_md_git_history_label_remote {
+    background: #1967d2;
+  }
+
+  .agents_md_git_diff_box {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* labels of both sides of the diff: two halves, like the diff below them */
+  .agents_md_git_diff_sides {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+
+    span {
+      flex: 1;
+      word-break: break-all;
+    }
+  }
+
+  .agents_md_git_diff {
+    flex: 1;
+    min-height: 0;
+    border: 1px solid #dadce0;
+  }
+}

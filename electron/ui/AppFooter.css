@@ -1,0 +1,39 @@
+/* footer of the window (AppFooter.tsx): fixed to the bottom edge, above the content. Height: --app-footer-height of shell.css */
+.app_footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  height: var(--app-footer-height);
+  box-sizing: border-box;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #5f6368;
+  background: #f1f3f4;
+  border-top: 1px solid #dadce0;
+  white-space: nowrap;
+
+  .app_footer_sep {
+    color: #9aa0a6;
+  }
+
+  .app_footer_settings {
+    margin-left: auto;
+    color: #1a73e8;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .app_footer_error {
+    color: #c62828;
+  }
+}

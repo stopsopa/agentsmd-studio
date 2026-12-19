@@ -1,0 +1,39 @@
+{
+  "name": "agentsmd-studio",
+  "productName": "AgentsMD Studio",
+  "version": "0.1.0",
+  "description": "Library of snippets for AGENTS.md / CLAUDE.md files with a matcher telling which of them are present in md files of projects",
+  "private": true,
+  "type": "module",
+  "main": "electron/main/main.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stopsopa/agentsmd-studio.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "composite-monaco-diff": "^1.2.0",
+    "composite-select": "^1.1.0",
+    "express": "^5.1.0",
+    "prettier": "^2.8.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.0.0",
+    "@types/prettier": "^2.7.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  }
+}

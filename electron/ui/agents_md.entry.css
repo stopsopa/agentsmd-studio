@@ -1,0 +1,446 @@
+/**
+ * Layout of the window (centered column, header, footer) is in shell.css - here only the tool itself.
+ */
+
+/*
+  Normal spacing of letters for every heading of this page, also in the modals (rendered outside of .agents_md):
+  small headings of this tool have ":" "_" "." inside (name of the project in the tab "Project").
+*/
+:is(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: normal;
+}
+
+/*
+  Space under every gcp-css field (input, textarea): variable of /css/gcp-css.css, default 19px - too loose for
+  the forms of this tool. Set on the page and on the forms of the modals (they are rendered outside of .agents_md).
+  Selects of composite-select (TagsField.tsx) are not gcp-css fields: their margin uses the same variable.
+*/
+.agents_md.gcp-css,
+.agents_md_editor,
+.agents_md_projects_form {
+  --gcp-css-field-gap: 8px;
+}
+
+.agents_md {
+  font-size: 14px;
+  /* white panel: gcp-css floating labels cover the border of a field with --gcp-css-bg (white) */
+  background: white;
+  padding: 4px 12px 12px;
+
+  /* main tabs: Matcher / Snippets / Tags */
+  /* main tabs: <Tabs> of pages/tabs/Tabs.tsx, look from vanilla-tabs.css. Labels are links (agents_md.entry.tsx) */
+  .agents_md_tabs {
+    margin: 10px 0;
+  }
+
+  /* list of tags as buttons, used in all tabs. "active" = selected */
+  .agents_md_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    button {
+      padding: 2px 10px;
+      border: 1px solid #999;
+      border-radius: 12px;
+      background: white;
+      font-family: monospace;
+      cursor: pointer;
+
+      &.active {
+        background: #1e6fd9;
+        border-color: #1e6fd9;
+        color: white;
+      }
+    }
+  }
+
+  /* path to the md file + "Run matcher": input and button are styled by gcp-css, here only layout */
+  .agents_md_form {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 16px 0 0;
+
+    .input-wrapper {
+      flex: 1;
+    }
+  }
+
+  .agents_md_error {
+    color: #b00020;
+    background: #fde7ea;
+    padding: 8px;
+    white-space: pre-wrap;
+  }
+
+  .agents_md_table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    tbody tr {
+      cursor: pointer;
+
+      &.found {
+        background: #e6f6e6;
+      }
+
+      &.not_found {
+        background: #f3f3f3;
+        color: #777;
+      }
+
+      /* the row which is opened (edited snippet, md file in the editor): has to be visible at first glance */
+      &.selected {
+        outline: 3px solid #1e6fd9;
+        outline-offset: -3px;
+        background: #cfe2ff;
+        font-weight: bold;
+      }
+
+      &:hover {
+        filter: brightness(0.95);
+      }
+    }
+  }
+
+  /*
+    Nicer look of a table, on top of .agents_md_table: <table className="agents_md_table agents_md_table_pretty">.
+    Used by the tables of the tabs "Matcher", "Projects", "Project" and "Snippets" (MatcherTab.tsx,
+    ProjectsTab.tsx, ProjectTab.tsx, SearchTab.tsx).
+      - one rounded frame around the table, no grid: only thin lines between rows
+      - header: small grey capitals on a light background
+      - more air in the cells, everything in the middle of the row
+      - <td className="agents_md_items">: a list of things in one cell (md files, snippets), each direct <div> / <a>
+        child drawn as a small pill, wrapped
+      - <td className="agents_md_actions">: buttons of the row, on the right, never wrapped
+    "table." + two classes: has to win with the rules of .agents_md_table above and of the css of both tabs.
+  */
+  table.agents_md_table.agents_md_table_pretty {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    /* rounded corners need separate borders; lines between rows are drawn by the cells */
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    margin: 12px 0 16px;
+    background: white;
+    font-size: 14px;
+
+    th,
+    td {
+      border: 0;
+      border-bottom: 1px solid #e8eaed;
+      padding: 10px 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8f9fa;
+      color: #5f6368;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+
+      /* "overflow: hidden" doesn't clip cells of a table everywhere: the corners of the header are rounded too */
+      &:first-child {
+        border-top-left-radius: 7px;
+      }
+
+      &:last-child {
+        border-top-right-radius: 7px;
+      }
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+
+      &:first-child {
+        border-bottom-left-radius: 7px;
+      }
+
+      &:last-child {
+        border-bottom-right-radius: 7px;
+      }
+    }
+
+    tbody tr {
+      /* nothing happens on a click on a row of these tables: links and buttons inside do the work */
+      cursor: default;
+
+      &:hover {
+        filter: none;
+        background: #f6f9fe;
+      }
+
+      /* the row which is opened (md file in the editor): blue edge on the left instead of the thick frame */
+      &.selected {
+        outline: 0;
+        background: #e8f0fe;
+        font-weight: normal;
+        box-shadow: inset 4px 0 0 #1a73e8;
+      }
+    }
+
+    /* the main thing of a row (name of the project, md file): a link, a bit stronger */
+    td > a:not(.agents_md_sync_flag) {
+      color: #1a73e8;
+      font-weight: 600;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    /* list of paths in one cell: pills */
+    td.agents_md_items {
+      > div {
+        display: inline-block;
+        margin: 2px 6px 2px 0;
+        padding: 1px 8px;
+        border: 1px solid #dadce0;
+        border-radius: 10px;
+        background: #f8f9fa;
+        color: #3c4043;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 18px;
+        white-space: nowrap;
+      }
+    }
+
+    /* a path which is not a list (directory of a project) */
+    td.agents_md_path {
+      color: #5f6368;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    /* a value which should stay in one line (date) */
+    td.agents_md_nowrap {
+      white-space: nowrap;
+    }
+
+    /*
+      Rows with a state of their own keep saying it, also under the pointer:
+        found     - green: found by the search (tab "Snippets"), matching the md file (tab "Matcher")
+        not_found - grey:  not matching (tab "Matcher"), "nothing found" (tab "Snippets")
+      (.selected, the opened row, is above)
+    */
+    tbody tr.found,
+    tbody tr.found:hover {
+      background: #e6f4ea;
+    }
+
+    /*
+      a green row (found by the search) under the pointer keeps its colour - so, unlike a plain row, it showed
+      nothing on hover. It gets a frame: thick green edge on the left + a thin line around the row
+      (box-shadow of the row: nothing moves, cells keep their size), and a slightly deeper green.
+    */
+    tbody tr.found:hover {
+      background: #d7eedd;
+      box-shadow:
+        inset 4px 0 0 #188038,
+        inset 0 0 0 1px #188038;
+    }
+
+    tbody tr.not_found,
+    tbody tr.not_found:hover {
+      background: #f8f9fa;
+      color: #80868b;
+    }
+
+    tbody tr.selected,
+    tbody tr.selected:hover {
+      background: #e8f0fe;
+      color: inherit;
+    }
+
+    /* <table className="... agents_md_table_clickable">: a click on a row does something (tab "Matcher") */
+    &.agents_md_table_clickable tbody tr {
+      cursor: pointer;
+
+      &:hover {
+        box-shadow: inset 4px 0 0 #9aa0a6;
+      }
+
+      &.selected {
+        box-shadow: inset 4px 0 0 #1a73e8;
+      }
+    }
+
+    td.agents_md_actions {
+      width: 1%;
+      text-align: right;
+      white-space: nowrap;
+
+      button {
+        margin: 0 0 0 6px;
+      }
+    }
+
+    /*
+      Small screens: the table was wider than the viewport of the browser (long names of projects, paths,
+      3 buttons in one line). Everything is compacted (fonts, paddings) and everything is allowed to wrap:
+      long words break anywhere, pills and headers wrap, buttons of a row go one under another.
+    */
+    @media (max-width: 900px) {
+      font-size: 12px;
+
+      th,
+      td {
+        padding: 4px 5px;
+        overflow-wrap: anywhere;
+      }
+
+      th {
+        font-size: 9px;
+        letter-spacing: 0;
+        white-space: normal;
+      }
+
+      td.agents_md_items > div {
+        margin: 1px 3px 1px 0;
+        padding: 0 5px;
+        font-size: 10px;
+        line-height: 15px;
+        white-space: normal;
+      }
+
+      td.agents_md_path {
+        font-size: 10px;
+      }
+
+      td.agents_md_nowrap {
+        white-space: normal;
+      }
+
+      td.agents_md_actions {
+        white-space: normal;
+
+        button {
+          display: block;
+          width: 100%;
+          min-width: 0;
+          height: auto;
+          margin: 2px 0;
+          padding: 2px 6px;
+          font-size: 11px;
+          line-height: 16px;
+        }
+      }
+    }
+  }
+
+  /* MatcherTab.tsx: threshold of config.json used for the table below */
+  .agents_md_threshold {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: #666;
+  }
+
+  .agents_md_file {
+    font-family: monospace;
+    font-weight: bold;
+    margin: 10px 0 4px;
+  }
+
+  .agents_md_content {
+    font-family: monospace;
+    font-size: 12px;
+    max-height: 70vh;
+    overflow: auto;
+    border: 1px solid #ccc;
+    background: white;
+
+    .line {
+      display: flex;
+      white-space: pre-wrap;
+
+      .n {
+        flex: 0 0 50px;
+        text-align: right;
+        padding-right: 8px;
+        color: #999;
+        user-select: none;
+      }
+
+      .t {
+        flex: 1;
+        word-break: break-word;
+      }
+
+      &.match {
+        background: #c9f2c9;
+      }
+    }
+  }
+}
+
+/* empty room under the main tabs (agents_md.entry.tsx): the end of the page can be scrolled up from the bottom edge */
+.agents_md_bottom_room {
+  height: 2000px;
+}
+
+/* header of index.html with the buttons of config.json right next to it (ConfigOpen.tsx) */
+.agents_md_header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .agents_md_config_open_error {
+    color: #c62828;
+    font-size: 13px;
+  }
+}
+
+/**
+ * js/github.js loads /noprettier/vanilla-tabs.css (old version, for plain html pages) after the bundle with
+ * pages/tabs/vanilla-tabs.css (new version, used by <Tabs>). Both have the same selectors, the old one wins and
+ * breaks the look: line under the active button, border on the top of the panel, wrong paddings.
+ * Here (one class more = wins with both): values of the new version for every property the old one sets.
+ * Works for all <Tabs> of this UI (main tabs, sub tabs of "Snippets" ...) and of the git modal (.agents_md_git,
+ * GitChanges.tsx: rendered outside of .agents_md, next to the header).
+ */
+:is(.agents_md, .agents_md_git) [data-vanilla-tabs] {
+  > [data-buttons] > * {
+    margin: 0 -1px 0 0;
+    border: 0 solid var(--_vanilla-tabs-lines);
+    border-bottom-width: 1px;
+    padding: 11px 11px 10px 11px;
+  }
+
+  > [data-buttons] > :hover {
+    border-width: 1px;
+    padding: 10px;
+  }
+
+  > [data-buttons] > .active {
+    /* no bottom border = gap in the line */
+    border-width: 1px 1px 0 1px;
+    padding: 10px 10px 11px 10px;
+    position: static;
+
+    /* "pixelfix" of the old version */
+    &::before {
+      content: none;
+    }
+  }
+
+  > [data-tabs] > div {
+    border: 1px solid var(--_vanilla-tabs-lines);
+    border-top: 0;
+  }
+}

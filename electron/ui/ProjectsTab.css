@@ -1,0 +1,233 @@
+/* ProjectsTab.tsx: list of projects + form in the modal */
+.agents_md_projects {
+  /*
+    rows have different heights (list of md files): content of every cell in the middle of the row.
+    "table." on purpose: one element more specific than the shared rule of agents_md.entry.css
+    (vertical-align: top), which is loaded later and would win otherwise
+  */
+  table.agents_md_table {
+    th,
+    td {
+      vertical-align: middle;
+    }
+  }
+
+  /* row above the filters: "Create" / "Refresh" on the left, number of projects pushed to the very right */
+  .agents_md_projects_bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    .agents_md_projects_count {
+      margin-left: auto;
+      font-size: 12px;
+      color: #5f6368;
+    }
+  }
+
+  .actions {
+    white-space: nowrap;
+  }
+}
+
+/* suggestion to restore a deleted project (ProjectEditor.tsx). Top level: a popover, styled wherever it is rendered */
+.agents_md_projects_restore {
+  max-width: 360px;
+  padding: 12px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  font-size: 13px;
+  word-break: break-word;
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  button {
+    margin-right: 6px;
+  }
+}
+
+/* content of the modal (rendered outside of .agents_md_projects) */
+.agents_md_projects_form {
+  display: flex;
+  flex-direction: column;
+  /* fields bring their own space below (--gcp-css-field-gap, agents_md.entry.css) */
+  gap: 4px;
+
+  h4 {
+    margin: 12px 0 0;
+    /* headings of the page have negative letter-spacing: letters of this small one were overlapping */
+    letter-spacing: 0.02em;
+  }
+
+  /* collision / wrong value, in the gcp-css helper text under an input (ProjectEditor.tsx) */
+  .helper-text .invalid {
+    color: #d93025;
+  }
+
+  .hint {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: #5f6368;
+
+    .invalid {
+      color: #d93025;
+    }
+  }
+
+  .md_file {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    .input-wrapper {
+      flex: 1;
+    }
+  }
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+/* flag of the first column (ProjectsTab.tsx): md files of the project in sync with their "snippets" */
+.agents_md_projects {
+  td.sync {
+    width: 1%;
+    text-align: center;
+  }
+
+  .agents_md_sync_flag {
+    display: inline-flex;
+    text-decoration: none;
+    color: #9aa0a6;
+    font-weight: bold;
+
+    svg {
+      display: block;
+    }
+  }
+}
+
+/*
+  Compact table of the tab "Projects" (always, not only on small screens): the table was wider than the viewport,
+  so smaller fonts and paddings in all cells, and long values (name of the project, directory) can break anywhere.
+  ".agents_md" in front: has to win with table.agents_md_table.agents_md_table_pretty of agents_md.entry.css,
+  which is loaded later.
+*/
+.agents_md .agents_md_projects table.agents_md_table.agents_md_table_pretty {
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 3px 6px;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  td.agents_md_items > div {
+    margin: 1px 3px 1px 0;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  td.agents_md_path {
+    font-size: 11px;
+  }
+
+  /* buttons of a row: gcp-css makes them big, here small ones, still in one line */
+  td.agents_md_actions button {
+    min-width: 0;
+    height: auto;
+    margin: 0 0 0 3px;
+    padding: 1px 6px;
+    font-size: 11px;
+    line-height: 16px;
+  }
+}
+
+/* field "command to open a file in IDE" of the form of a project (ProjectEditor.tsx): a command, so monospace */
+.agents_md_projects_form .agents_md_projects_open_command {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/*
+  link of a project whose repository is not cloned on this machine (ProjectsTab.tsx, "cloned": false): grey instead
+  of the blue of a link - it is there, but nothing of it can be checked. Long selector: has to win with
+  "td > a" of table.agents_md_table.agents_md_table_pretty (agents_md.entry.css).
+*/
+.agents_md .agents_md_projects table.agents_md_table.agents_md_table_pretty td > a.agents_md_projects_not_cloned {
+  color: #9aa0a6;
+  font-weight: normal;
+}
+
+/* checkbox "Exclude missing projects" in the row of "Create" / "Refresh": some air on its left */
+.agents_md_projects .agents_md_projects_bar .checkbox-wrapper {
+  margin-left: 10px;
+}
+
+/*
+  buttons "copy" / "open in IDE" of the directory of a project, in the column "project" on the right of its name
+  (<FileLine input={false}>, ProjectsTab.tsx). float: the link stays a direct child of the cell (its look comes
+  from "td > a" of agents_md.entry.css), the buttons go to the right edge of the cell.
+*/
+.agents_md_projects .agents_md_projects_dir_buttons {
+  float: right;
+  margin-left: 12px;
+}
+
+/*
+  "Edit" of a row of the table of projects: a link (its form is a state of the url, ProjectsTab.tsx), drawn as
+  the link of gcp-css (css/gcp-css.css "TEXT": its colour, thin underline which gets thicker on hover).
+  Written out, with a long selector: "td > a" of table.agents_md_table_pretty (agents_md.entry.css) turns links
+  of a table into bold ones without the underline.
+*/
+.agents_md .agents_md_projects table.agents_md_table.agents_md_table_pretty td > a.agents_md_projects_edit {
+  margin-right: 6px;
+  color: var(--gcp-css-link, #0c67df);
+  font-size: 11px;
+  font-weight: normal;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+/*
+  line of buttons under the md files of the form of a project (ProjectEditor.tsx): "Add md file" on the left,
+  shortcuts "AGENTS.md" / "CLAUDE.md" at the right border
+*/
+.agents_md_projects_md_file_buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  /* the first shortcut takes all the free space on its left: it and the ones after it go to the right */
+  button:not(.secondary) {
+    margin-left: auto;
+
+    & ~ button:not(.secondary) {
+      margin-left: 0;
+    }
+  }
+}
+
+/* select "copy md files and snippets from project" of the form of a project: not a gcp-css field, space below set here */
+.agents_md_projects_copy_from {
+  margin-bottom: 16px;
+}

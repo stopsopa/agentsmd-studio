@@ -1,0 +1,139 @@
+# AgentsMD Studio
+
+Mac app (Apple Silicon) keeping a library of snippets for `AGENTS.md` / `CLAUDE.md` files and telling which of
+them are present in the md files of your projects. What the tool does: [electron/CONTEXT.md](electron/CONTEXT.md).
+
+- [Install the app](#install-the-app)
+- [First start: settings](#first-start-settings)
+- [Install the command line tool `agentsmd`](#install-the-command-line-tool-agentsmd)
+- [Using `agentsmd`](#using-agentsmd)
+- [Development](#development)
+- [Release](#release)
+
+## Install the app
+
+1. Download `AgentsMD-Studio-<version>-arm64.dmg` from
+   [Releases](https://github.com/stopsopa/agentsmd-studio/releases/latest).
+2. Open the dmg and drag **AgentsMD Studio** to **Applications**.
+3. The app is not signed with an Apple Developer ID, so macOS blocks it after a download. Unblock it once:
+
+   ```sh
+   xattr -cr "/Applications/AgentsMD Studio.app"
+   ```
+
+4. Start it from Applications / Spotlight.
+
+## First start: settings
+
+The first start shows the **Setup** screen. Fill it and press **Save**:
+
+| field    | what to give                                                                                                |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Workdir  | directory where your projects (git repositories) live, e.g. `/Users/me/Workspace`                           |
+| Storage  | data directory of the tool (usually its own git repository) - `config.json` and `snippets/` have to be there |
+| Matcher… | socket / lock / log / keep alive of the matcher process - leave the defaults                                |
+
+The app writes the values to **`~/.config/agentsmd-studio/.env`**, shows that path and only then continues.
+Nothing has to be exported in `~/.zshrc`. Later: menu **AgentsMD Studio > Settings...** (`Cmd + ,`) or the link in
+the footer of the window - it edits the same file.
+
+## Install the command line tool `agentsmd`
+
+`agentsmd` is a small script shipped inside of the app. It lets you register / open a project from the terminal,
+standing in the directory of any git repository. It needs only `git`.
+
+### From the app (recommended)
+
+1. Start AgentsMD Studio.
+2. Menu **AgentsMD Studio > Install command line tool...**
+3. A dialog says where the command was linked:
+   - `/usr/local/bin/agentsmd` - nothing more to do, or
+   - `~/.local/bin/agentsmd` (when `/usr/local/bin` can't be written) - the dialog then shows a line to add to
+     `~/.zshrc` when that directory is not in your `PATH`:
+
+     ```sh
+     export PATH="$HOME/.local/bin:$PATH"
+     ```
+
+4. Open a **new** terminal and check:
+
+   ```sh
+   agentsmd --help
+   ```
+
+It is a symlink into the installed app, so after an update of the app the command is updated too. Repeat the
+menu item only when you move the app to another directory.
+
+### By hand
+
+The same thing the menu does:
+
+```sh
+sudo ln -sf "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" /usr/local/bin/agentsmd
+```
+
+### Uninstall
+
+```sh
+rm -f /usr/local/bin/agentsmd ~/.local/bin/agentsmd
+```
+
+## Using `agentsmd`
+
+Run it inside of a git repository which has remote `origin`. The app is started when it is not running.
+
+```sh
+cd ~/Workspace/my-project
+
+agentsmd new_project            # not registered: opens the form "New project" filled with the origin url,
+                                #   this directory and AGENTS.md / CLAUDE.md found here
+                                # registered already: opens tab "Project" of it
+                                # deleted before: restores it and opens it
+
+agentsmd open_project           # opens tab "Project" of this repository
+
+agentsmd new_project --print    # only prints the link, opens nothing
+agentsmd --help
+```
+
+Nothing is saved by `new_project` until **Create project** is pressed in the form.
+
+Troubleshooting:
+
+| problem                                     | fix                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `command not found: agentsmd`               | open a new terminal; `~/.local/bin` install: add the `PATH` line above to `~/.zshrc`  |
+| `no url of remote 'origin'`                 | you are not in a git repository, or it has no remote `origin`                         |
+| `'open' failed`                             | the app is not installed, or was never started (macOS learns the link on first start) |
+| app opens the Setup screen instead          | settings are missing / wrong - save them first, then run the command again            |
+
+## Development
+
+Requirements: node (version of `.nvmrc`), pnpm, rust ([rustup](https://rustup.rs)),
+[xx](https://github.com/stopsopa/xx).
+
+```sh
+xx install    # node packages + rust crates
+xx doctor     # is the machine ready
+xx dev        # build everything and start the app from the sources
+xx test       # rust + bash + node tests
+xx type       # typescript check
+xx dist       # release/AgentsMD-Studio-<version>-arm64.dmg + .zip
+```
+
+- `xx dev` keeps its settings in `var/dev.env` (not in the file of the installed app) and answers to its own link
+  protocol. To try the command line tool against it:
+
+  ```sh
+  xx dev "$(AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev /bin/bash electron/cli/agentsmd new_project --print)"
+  ```
+
+- TypeScript of the main process is executed directly by electron (native type stripping), only the UI is bundled
+  (`scripts/build.ts`).
+- Layout of the code: [electron/CONTEXT.md](electron/CONTEXT.md), plan and status of the migration: [PLAN.md](PLAN.md).
+
+## Release
+
+[Conventional Commits](https://www.conventionalcommits.org) + release-please (`.github/workflows/release.yml`):
+pushes to `main` keep a pull request "release x.y.z" up to date (version bump + `CHANGELOG.md`). Merging it creates
+the tag and the GitHub release, then the mac app is built and attached to it.

@@ -1,0 +1,111 @@
+/* form inside of the modal (SnippetEditor.tsx). Inputs and buttons are styled by gcp-css, here only layout */
+.agents_md_editor {
+  /* room for the floating label of the first field */
+  padding-top: 8px;
+
+  /* buttons under the editor of the body ("Prettier") */
+  .agents_md_editor_body_tools {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  /* body of the snippet: <ace-editor> (as high as its content) with a plain label above it, not a gcp-css field */
+  .agents_md_editor_body {
+    /* the same space below as under gcp-css fields (variable set in agents_md.entry.css) */
+    margin-bottom: var(--gcp-css-field-gap);
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    /* tab "preview": <zero-md> (block, so it takes the width of the panel) */
+    .agents_md_editor_preview {
+      display: block;
+      min-height: 6em;
+    }
+
+    .agents_md_editor_preview_empty {
+      padding: 8px 0;
+      color: #5f6368;
+      font-style: italic;
+    }
+  }
+
+  /* select of tags (TagsField.tsx) is not a gcp-css field: space before the next field (body) set here */
+  .agents_md_tags_field {
+    /* the same as under gcp-css fields (variable set in agents_md.entry.css) + room for the label of the next field */
+    margin-bottom: calc(var(--gcp-css-field-gap) + 8px);
+  }
+
+  .agents_md_error {
+    color: #b00020;
+    background: #fde7ea;
+    padding: 8px;
+    white-space: pre-wrap;
+  }
+}
+
+/*
+  badge in the header of the modal: which mode the form is in. Not inside of .agents_md_editor - the header is
+  another slot of the modal.
+*/
+.agents_md_mode {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  vertical-align: middle;
+  color: white;
+
+  /* a new file will be created, nothing existing is touched */
+  &.create {
+    background: #188038;
+  }
+
+  /* an existing snippet will be changed */
+  &.edit {
+    background: #e37400;
+  }
+}
+
+/*
+  footer of the modal, on the left of the "Save changes" button: how similar the edited body is to the loaded one
+  (POST /agents_md/matcher/compare). Not inside of .agents_md_editor - the footer is another slot of the modal.
+*/
+.agents_md_editor_similarity {
+  align-self: center;
+  margin-right: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: monospace;
+  white-space: nowrap;
+  color: white;
+
+  /* body is the same as it was loaded */
+  &.same {
+    background: #188038;
+  }
+
+  /* body was edited, still similar enough to match md files with the old text */
+  &.changed {
+    background: #e37400;
+  }
+
+  /* body was edited so much that it is below "similarity_threshold_percentage" of ../config.json */
+  &.below {
+    background: #d93025;
+  }
+
+  /* "/ min 77%": the threshold of ../config.json, quieter than the score */
+  .threshold {
+    opacity: 0.8;
+  }
+}

@@ -1,0 +1,271 @@
+/**
+ * Main process of AgentsMD Studio (entry of electron, "main" of package.json). Executed by electron directly as
+ * TypeScript (native type stripping of its node), nothing is compiled / bundled for this process.
+ *
+ * The app is a window around what used to be a page of a dev server (../CONTEXT.md): ./server.ts serves ../ui
+ * and the /agents_md endpoints of ../express on a random port of 127.0.0.1, the window loads it.
+ *
+ * Steps:
+ *   1. one instance only: a second start (also a deep link opened while the app runs) is handed to the first one
+ *   2. protocol agentsmd-studio:// is registered (./deepLink.ts, links come from the cli: ../cli/agentsmd)
+ *   3. server is started (./server.ts) - it loads the env vars (./env.ts)
+ *   4. cookie with the token of this launch is put into the session (guard of ./server.ts), window is opened:
+ *      env vars good -> the UI, otherwise the server redirects to the Setup screen (/settings.html)
+ *   5. deep link which came in the meantime (or started the app) is opened
+ *   quit: the matcher process is stopped - the next start (maybe of an updated app) starts a fresh binary
+ *
+ * Started from the sources (xx dev) it is a separate world: protocol agentsmd-studio-dev://, and xx dev gives it
+ * its own env file (AGENTSMD_STUDIO_ENV_FILE), so it never shares the socket of matcher with the installed app.
+ * A deep link can be given to it also as an argument:  electron . "agentsmd-studio-dev://open_project?git=..."
+ */
+import crypto from "node:crypto";
+import path from "node:path";
+
+import { app, BrowserWindow, dialog, Menu, session, shell, type MenuItemConstructorOptions } from "electron";
+
+import { matcherKill } from "../express/lib/matcherClient.ts";
+
+import { CLI_NAME, installCli } from "./cliInstall.ts";
+
+import { deepLinkToQuery, isDeepLink, PROTOCOL, PROTOCOL_DEV } from "./deepLink.ts";
+
+import { startServer, TOKEN_COOKIE, type Server } from "./server.ts";
+
+const protocol = app.isPackaged ? PROTOCOL : PROTOCOL_DEV;
+
+let server: Server | undefined;
+
+let win: BrowserWindow | undefined;
+
+// deep link which came before the window was ready
+let pendingLink: string | undefined = process.argv.find(isDeepLink);
+
+function createWindow(query = ""): BrowserWindow {
+  const created = new BrowserWindow({
+    width: 1500,
+    height: 1000,
+    title: app.getName(),
+    webPreferences: {
+      // the UI is a plain web page talking to ./server.ts, it needs nothing of node / electron
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+    },
+  });
+
+  // links: of the app (CMD + click on a tab ...) -> another window of the app, anything else -> browser of the system
+  created.webContents.setWindowOpenHandler(({ url }) => {
+    if (server !== undefined && url.startsWith(`${server.origin}/`)) {
+      return { action: "allow" };
+    }
+
+    shell.openExternal(url);
+
+    return { action: "deny" };
+  });
+
+  created.webContents.on("will-navigate", (event, url) => {
+    if (server === undefined || !url.startsWith(`${server.origin}/`)) {
+      event.preventDefault();
+
+      shell.openExternal(url);
+    }
+  });
+
+  created.on("closed", () => {
+    if (win === created) {
+      win = undefined;
+    }
+  });
+
+  created.loadURL(`${server!.origin}/${query === "" ? "" : `?${query}`}`);
+
+  return created;
+}
+
+// main window, created when it was closed (macOS: the app lives without windows)
+function mainWindow(): BrowserWindow {
+  if (win === undefined) {
+    win = createWindow();
+  }
+
+  if (win.isMinimized()) {
+    win.restore();
+  }
+
+  win.show();
+
+  win.focus();
+
+  return win;
+}
+
+async function openDeepLink(link: string) {
+  if (server === undefined) {
+    pendingLink = link;
+
+    return;
+  }
+
+  const target = mainWindow();
+
+  // env vars not configured yet: nothing to open a project with, the Setup screen is already there
+  if (!server.ready()) {
+    return;
+  }
+
+  try {
+    const query = await deepLinkToQuery(link);
+
+    await target.loadURL(`${server.origin}/?${query}`);
+  } catch (e) {
+    dialog.showErrorBox("Can't open the link", `${link}\n\n${(e as Error).message}`);
+  }
+}
+
+function openSettings() {
+  mainWindow().loadURL(`${server!.origin}/settings.html`);
+}
+
+function installCommandLineTool() {
+  try {
+    const { link, target, inPath } = installCli();
+
+    const hint = inPath
+      ? `Open a new terminal, go to any git repository and type:\n\n${CLI_NAME} new_project\n${CLI_NAME} open_project`
+      : `Directory of the link is not in your PATH. Add this line to ~/.zshrc (or ~/.bashrc) and open a new terminal:\n\nexport PATH="${path.dirname(link)}:$PATH"`;
+
+    dialog.showMessageBox({
+      type: "info",
+      message: `Command "${CLI_NAME}" installed`,
+      detail: `${link}\n-> ${target}\n\n${hint}`,
+    });
+  } catch (e) {
+    dialog.showErrorBox(`Command "${CLI_NAME}" was not installed`, (e as Error).message);
+  }
+}
+
+function buildMenu() {
+  const template: MenuItemConstructorOptions[] = [
+    {
+      label: app.getName(),
+      submenu: [
+        { role: "about" },
+        { type: "separator" },
+        { label: "Settings...", accelerator: "CmdOrCtrl+,", click: openSettings },
+        { label: "Install command line tool...", click: installCommandLineTool },
+        { type: "separator" },
+        { role: "hide" },
+        { role: "hideOthers" },
+        { role: "unhide" },
+        { type: "separator" },
+        { role: "quit" },
+      ],
+    },
+    { role: "editMenu" },
+    { role: "viewMenu" },
+    { role: "windowMenu" },
+  ];
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+async function start() {
+  const token = crypto.randomBytes(32).toString("hex");
+
+  server = await startServer({
+    version: app.getVersion(),
+    token,
+    openPath: (file) => shell.openPath(file),
+    pickDirectory: async (current) => {
+      const result = await dialog.showOpenDialog({
+        defaultPath: current === "" ? undefined : current,
+        properties: ["openDirectory", "createDirectory"],
+      });
+
+      return result.canceled ? undefined : result.filePaths[0];
+    },
+  });
+
+  await session.defaultSession.cookies.set({
+    url: server.origin,
+    name: TOKEN_COOKIE,
+    value: token,
+    httpOnly: true,
+    sameSite: "strict",
+  });
+
+  buildMenu();
+
+  mainWindow();
+
+  if (pendingLink !== undefined) {
+    const link = pendingLink;
+
+    pendingLink = undefined;
+
+    await openDeepLink(link);
+  }
+}
+
+if (app.requestSingleInstanceLock()) {
+  if (app.isPackaged) {
+    app.setAsDefaultProtocolClient(protocol);
+  } else {
+    // started as "electron <dir of the app>": the system has to start it the same way for a link
+    app.setAsDefaultProtocolClient(protocol, process.execPath, [path.resolve(process.argv[1] ?? ".")]);
+  }
+
+  // macOS: link opened while the app runs, or the one which started it (then it comes before "ready")
+  app.on("open-url", (event, url) => {
+    event.preventDefault();
+
+    openDeepLink(url);
+  });
+
+  // second start of the app: its arguments come here, that process ends
+  app.on("second-instance", (event, argv) => {
+    const link = argv.find(isDeepLink);
+
+    if (link === undefined) {
+      if (server !== undefined) {
+        mainWindow();
+      }
+    } else {
+      openDeepLink(link);
+    }
+  });
+
+  app.on("activate", () => {
+    if (server !== undefined) {
+      mainWindow();
+    }
+  });
+
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") {
+      app.quit();
+    }
+  });
+
+  let stopped = false;
+
+  // matcher would stop on its own after its keep alive, but an updated app must not meet the old binary
+  app.on("before-quit", (event) => {
+    if (stopped || server === undefined || !server.ready()) {
+      return;
+    }
+
+    event.preventDefault();
+
+    stopped = true;
+
+    matcherKill()
+      .catch(() => {})
+      .finally(() => app.quit());
+  });
+
+  app.whenReady().then(start);
+} else {
+  app.quit();
+}

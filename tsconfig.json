@@ -1,0 +1,21 @@
+{
+  // Only for type checking (xx type): nothing is emitted. TypeScript is executed directly by node / electron
+  // (native type stripping), the UI is bundled by esbuild (scripts/build.ts) - none of them reads this file.
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "allowJs": false,
+    "useUnknownInCatchVariables": false,
+    "jsx": "react-jsx"
+  },
+  "include": ["electron/**/*.ts", "electron/**/*.tsx", "scripts/**/*.ts", "xx.ts"],
+  // __linked: symlinks to other repositories, never traversed (AGENTS.md)
+  "exclude": ["node_modules", "__linked", "electron/ui/dist", "electron/ui/vendor", "electron/matcher/target"]
+}
