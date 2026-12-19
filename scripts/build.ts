@@ -7,6 +7,7 @@
  * Entries -> output (loaded by electron/ui/index.html and settings.html as /dist/...):
  *   electron/ui/agents_md.entry.tsx  ->  electron/ui/dist/agents_md.entry.bundle.js + .css
  *   electron/ui/settings.entry.tsx   ->  electron/ui/dist/settings.entry.bundle.js + .css
+ *   electron/ui/notfound.entry.tsx   ->  electron/ui/dist/notfound.entry.bundle.js + .css   (screen "404")
  *
  * Usage (pwd doesn't matter):
  *   node scripts/build.ts            # one build, exit code 1 when esbuild reports errors
@@ -28,7 +29,11 @@ const ui = path.join(root, "electron", "ui");
 const watch = process.argv.includes("--watch");
 
 const options: esbuild.BuildOptions = {
-  entryPoints: [path.join(ui, "agents_md.entry.tsx"), path.join(ui, "settings.entry.tsx")],
+  entryPoints: [
+    path.join(ui, "agents_md.entry.tsx"),
+    path.join(ui, "settings.entry.tsx"),
+    path.join(ui, "notfound.entry.tsx"),
+  ],
   outdir: path.join(ui, "dist"),
   entryNames: "[name].bundle",
   bundle: true,

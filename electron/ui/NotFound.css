@@ -1,0 +1,44 @@
+/* screen "404" (NotFound.tsx): one narrow white panel in the middle of the shell, like the screen Settings */
+.not_found {
+  max-width: 900px;
+  margin: 16px auto 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  text-align: center;
+
+  .not_found_code {
+    margin: 0;
+    font-size: 64px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: normal;
+    color: #9aa0a6;
+  }
+
+  .not_found_title {
+    margin: 4px 0 16px;
+    font-size: 18px;
+    color: #202124;
+  }
+
+  /* the address which was not found */
+  .not_found_address {
+    display: inline-block;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    background: #f1f3f4;
+    border-radius: 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .not_found_buttons {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+}

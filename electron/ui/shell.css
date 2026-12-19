@@ -4,6 +4,7 @@
  * of "body.layout"). Here it is plain and owned by the app:
  *
  *   <body>
+ *     <div id="app_urlbar"></div>     UrlBar.tsx, fixed to the top edge
  *     <div class="app_shell">          centered column, full width up to --app-shell-max-width, starts from the top
  *       <header class="app_header">    title + buttons of the header
  *       <main> ...
@@ -13,6 +14,7 @@
  */
 :root {
   --app-footer-height: 28px;
+  --app-urlbar-height: 34px;
   --app-shell-max-width: 1800px;
 }
 
@@ -27,6 +29,8 @@ body {
   font-size: 14px;
   color: #202124;
   background: #e8eaed;
+  /* the fixed address bar (UrlBar.tsx) never covers the beginning of the page */
+  padding-top: var(--app-urlbar-height);
   /* the fixed footer never covers the end of the page */
   padding-bottom: var(--app-footer-height);
 }

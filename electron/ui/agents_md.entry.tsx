@@ -53,6 +53,10 @@ import GitChanges, { refreshGitStatus } from "./GitChanges.tsx";
 
 import AppFooter from "./AppFooter.tsx";
 
+import UrlBar from "./UrlBar.tsx";
+
+import NotFound from "./NotFound.tsx";
+
 import { useTabParams, type Tab } from "./urlState.ts";
 
 // main tabs: "vanilla-tabs" skill, React mode (the copy of the project: pages/tabs/)
@@ -166,7 +170,15 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("app")!).render(<App />);
+// ?t=something which is not a tab (address typed into the address bar, an old link): screen "404" in the place of
+// the tabs - without this check the default tab would be shown under an address which doesn't describe it
+const urlTab = new URLSearchParams(window.location.search).get("t");
+
+const knownTab = urlTab === null || TABS.some(({ id }) => id === urlTab);
+
+createRoot(document.getElementById("app")!).render(
+  knownTab ? <App /> : <NotFound reason={`there is no tab "${urlTab}", known: ${TABS.map(({ id }) => id).join(", ")}`} />
+);
 
 // next to the header of index.html: buttons of config.json
 createRoot(document.getElementById("agents_md_header_config")!).render(<ConfigOpen />);
@@ -176,3 +188,6 @@ createRoot(document.getElementById("agents_md_header_git")!).render(<GitChanges 
 
 // footer of the window: version of the app and of prettier
 createRoot(document.getElementById("app_footer")!).render(<AppFooter />);
+
+// address bar of the window: link of the page the window is on
+createRoot(document.getElementById("app_urlbar")!).render(<UrlBar />);

@@ -1,0 +1,163 @@
+# Release
+
+How a version of AgentsMD Studio gets out: commits written as [Conventional Commits](https://www.conventionalcommits.org)
+decide the version number and write the changelog, one merge of a pull request is the decision "release now", and
+GitHub Actions builds the app and attaches it to the release. Nobody types a version number, a tag or a changelog
+by hand.
+
+```
+commits on main ──> release-please keeps PR "chore(main): release x.y.z" up to date
+                                         │
+                                  you merge the PR
+                                         │
+                     tag vx.y.z + GitHub release with the notes
+                                         │
+              job "build": mac app (.dmg + .zip) attached to the release
+```
+
+## Tools
+
+| tool | where | role |
+| --- | --- | --- |
+| Conventional Commits | every commit message | the only input: type of the commit = size of the version bump, subject = line of the changelog |
+| [release-please](https://github.com/googleapis/release-please) (`googleapis/release-please-action@v5`) | `.github/workflows/release.yml`, job `release-please` | reads the commits, keeps the release pull request, after its merge creates the tag and the GitHub release |
+| `release-please-config.json` | root | what is released and which files carry the version |
+| `.release-please-manifest.json` | root | the last released version (`{ ".": "0.5.0" }`), release-please counts from it |
+| GitHub Actions, runner `macos-15` | `.github/workflows/release.yml`, job `build` | type check, tests, compiles the rust matcher, bundles the UI, packages the app |
+| [electron-builder](https://www.electron.build) | `electron-builder.yml` | `.dmg` + `.zip` for mac arm64, ad-hoc signed, into `release/` |
+| `gh release upload` | last step of job `build` | attaches both files to the release |
+| `.github/workflows/ci.yml` | branches other than `main`, pull requests | types + all tests, releases nothing |
+| `commits_manager.sh push` | `AGENTS.md`, section "Commit notes" | the AI agent working on the repository queues a Conventional Commit message after every finished change, the commit gets that message |
+
+No semantic-release, no changesets, no commitlint, no manual `git tag`, no `npm version`.
+
+## Commit message = version bump
+
+release-please looks only at the first line (and at a `BREAKING CHANGE:` footer):
+
+| commit | bump | in the changelog |
+| --- | --- | --- |
+| `feat(scope): ...` | minor `0.4.0 -> 0.5.0` | section "Features" |
+| `fix(scope): ...`, `perf(scope): ...` | patch `0.4.0 -> 0.4.1` | "Bug Fixes" / "Performance Improvements" |
+| any type with `!` (`feat!: ...`) + footer `BREAKING CHANGE: ...` | major | "⚠ BREAKING CHANGES" |
+| `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `style` | none | not listed |
+
+- The biggest bump among the commits since the last release wins: ten `fix` + one `feat` = one minor release.
+- Only commits without a bump since the last release: no release pull request is opened at all.
+- While the version is below `1.0.0` release-please keeps these rules the same here (a `feat` is a minor bump).
+- The rules for writing the messages (imperative lowercase subject, header up to 100 characters, final state
+  instead of the process) are in `AGENTS.md`, "Commit notes".
+
+## What happens, step by step
+
+1. **Push to `main`.** Workflow `release` starts, job `release-please` runs.
+2. **Release pull request.** release-please takes all commits on `main` after the last release tag, and opens (or
+   updates - there is always at most one) the pull request **"chore(main): release x.y.z"** from the branch
+   `release-please--branches--main--components--agentsmd-studio`. The pull request contains exactly one commit
+   which changes:
+
+   | file | change |
+   | --- | --- |
+   | `package.json` | `"version"` |
+   | `electron/matcher/Cargo.toml` | `package.version` (extra file, type `toml`) |
+   | `electron/cli/agentsmd` | line `VERSION="x.y.z" # x-release-please-version` (extra file, type `generic`) |
+   | `.release-please-manifest.json` | the new version |
+   | `CHANGELOG.md` | new section at the top |
+
+   Every next push to `main` rewrites that pull request: the version may grow (a `feat` arrived after only `fix`
+   commits), the changelog gets the new lines. Nothing is released yet, job `build` is skipped.
+3. **Merge of the pull request = the release.** That is the only manual step and the moment of decision. Merge
+   it in GitHub when you want the version out.
+4. **Tag and GitHub release.** The merge is a push to `main`, so the workflow runs again. This time release-please
+   sees its own merged release commit: it creates the tag `vx.y.z` on `main` and the GitHub release with the same
+   notes as the new section of `CHANGELOG.md`. Output `release_created` is `true`.
+5. **Build.** Job `build` (condition: `release_created == 'true'`) checks out that commit on `macos-15` and runs:
+   `pnpm install --frozen-lockfile`, `tsc --noEmit`, `electron/matcher/compile.sh`, `node --test`,
+   `node scripts/build.ts`, `electron-builder --mac --arm64 --publish never`, then
+   `gh release upload vx.y.z release/*.dmg release/*.zip --clobber`.
+6. **Done.** The release page has `AgentsMD-Studio-x.y.z-arm64.dmg` and `.zip`, the link
+   [releases/latest](https://github.com/stopsopa/agentsmd-studio/releases/latest) points to it.
+
+A failing test or type error in step 5 leaves a release without files: fix it on `main` and re-run the job, or
+release the fix as the next patch version.
+
+## How the commit messages end up in the release
+
+The changelog is not written by anybody, it is assembled:
+
+1. release-please lists the commits of `main` between the last release tag and `HEAD`.
+2. Each first line is parsed as `type(scope): subject`. Commits with a type which doesn't bump the version
+   (`docs`, `chore`, `style` ...) and commits which are not Conventional Commits are dropped.
+3. The rest is grouped by type into sections, each line gets the scope in bold and a link to its commit:
+
+   ```md
+   ## [0.5.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+   ### Features
+
+   * **cli:** install agentsmd from settings, next to the settings file ([c25fa31](...))
+   * **ui:** add settings link to the header, link the version to the repository ([9d8725e](...))
+   ```
+
+4. That text goes to two places: the top of `CHANGELOG.md` (through the release pull request) and the body of the
+   GitHub release (after the merge).
+
+So the subject of a `feat` / `fix` commit is read by the users of the app: it is worth writing it as a sentence
+about the app, not about the code. The body of a commit (the list of changes) is not copied, only the header -
+and the text of a `BREAKING CHANGE:` footer.
+
+## Everyday use
+
+```sh
+# is there something to release?  -> the open pull request "chore(main): release x.y.z"
+gh pr list --search "chore(main): release"
+
+# release it
+gh pr merge <number> --merge
+
+# watch the build, then see the files
+gh run watch
+gh release view --web
+```
+
+After the merge `main` has two new commits (the release commit of the bot and the merge commit): `git pull`
+before the next work, otherwise the next push is rejected.
+
+## Why the version is the same everywhere
+
+One number, written by release-please into three files in one commit, read at run time from each:
+
+| place | read by |
+| --- | --- |
+| `package.json` | the app (`app.getVersion()`: footer of the window, `CFBundleShortVersionString` of the bundle), electron-builder (names of the files) |
+| `electron/matcher/Cargo.toml` | the rust matcher |
+| `electron/cli/agentsmd` | `agentsmd --version`, which compares itself with the installed app and exits 1 when they differ |
+
+`electron/cli/agentsmd.test.ts` fails when the script and `package.json` drift apart or when the script is missing
+in `extra-files`.
+
+## One-time setup of a repository
+
+- **Settings > Actions > General > Workflow permissions**: tick **Allow GitHub Actions to create and approve pull
+  requests**. Without it the first run fails with "GitHub Actions is not permitted to create or approve pull
+  requests" - the failed run prints this instruction in its summary. From a terminal:
+
+  ```sh
+  gh api -X PUT repos/stopsopa/agentsmd-studio/actions/permissions/workflow \
+    -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
+  ```
+
+- The workflow itself asks for `contents: write` and `pull-requests: write`, the default `GITHUB_TOKEN` is enough:
+  no secrets, no personal access token.
+- No certificates: the app is ad-hoc signed and not notarized, so after the first download macOS needs
+  `xattr -cr "/Applications/AgentsMD Studio.app"` (README, "Install").
+
+## Good to know
+
+- The release pull request is opened with the `GITHUB_TOKEN`, and GitHub doesn't start workflows for events made
+  with that token: workflow `ci` doesn't run on that pull request (its branches are excluded in `ci.yml` anyway).
+  The checks run in job `build`, after the merge.
+- Force a version: a commit with the footer `Release-As: 1.0.0` makes the next release exactly that.
+- Wrong line in the changelog before the release: edit `CHANGELOG.md` in the release pull request - but the next
+  push to `main` regenerates it. A lasting fix is a correct commit message.
+- Tags live on `main`. The release branch exists only as long as its pull request is open.

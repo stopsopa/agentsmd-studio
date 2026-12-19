@@ -9,10 +9,15 @@
  * What it serves:
  *   /                      ../ui/index.html (the UI). Env vars not ready (./env.ts): redirect to /settings.html
  *   /settings.html         ../ui/settings.html - screen Setup (first run) / Settings
+ *   any other page         404 + ../ui/notfound.html - screen "404" (../ui/NotFound.tsx). Not a page (endpoint,
+ *                          file of /dist or /vendor, request which doesn't accept html): 404 { error }
  *   /dist/...              ../ui/dist - bundles of the UI (xx build)
  *   /vendor/...            ../ui/vendor - css / web components loaded by the html files
  *   /agents_md/...         ../express/index.ts - only when env vars are ready, otherwise 503
- *   GET  /app/info         { version, prettier, ready, env_file } - footer of the window (../ui/AppFooter.tsx)
+ *   GET  /app/info         { version, protocol, prettier, ready, env_file } - footer of the window
+ *                          (../ui/AppFooter.tsx), address bar (../ui/UrlBar.tsx)
+ *   POST /app/navigate     { url } what was typed into the address bar (./deepLink.ts deepLinkToPath: link of the
+ *                          app, address of the window, path) -> { path: "/?t=..." } | 400 { error }
  *   GET  /app/settings     state of the env vars (./env.ts EnvState)
  *   PUT  /app/settings     { values: { AGENTS_MD_WORKDIR: "...", ... } } -> validated and written to the env file.
  *                          200 { saved: true, ...EnvState } | 422 { saved: false, ...EnvState } (nothing written)
@@ -54,11 +59,15 @@ import { loadEnv, saveEnv, type EnvState } from "./env.ts";
 
 import { cliLiveVersion, cliShellRun, cliStatus, installCli } from "./cliInstall.ts";
 
+import { deepLinkToPath } from "./deepLink.ts";
+
 export const TOKEN_COOKIE = "agentsmd_studio_token";
 
 export type ServerOptions = {
   // version of the app (package.json)
   version: string;
+  // protocol of the links of this instance (../lib/appLink.ts): "agentsmd-studio", from the sources "agentsmd-studio-dev"
+  protocol: string;
   // secret of this launch, see "Guard"
   token: string;
   // opens a file with the default application of the system (electron: shell.openPath)
@@ -148,11 +157,25 @@ export async function startServer(options: ServerOptions): Promise<Server> {
   app.get("/app/info", (req, res) => {
     res.json({
       version: options.version,
+      protocol: options.protocol,
       prettier: prettier.version,
       ready: ready(),
       env_file: state.file,
       log_file: options.logFile ?? null,
     });
+  });
+
+  // address bar of the window (../ui/UrlBar.tsx): what was typed there -> page to load
+  app.post("/app/navigate", async (req, res) => {
+    const url = typeof req.body?.url === "string" ? req.body.url : "";
+
+    try {
+      const page = await deepLinkToPath(url);
+
+      res.json({ path: page });
+    } catch (e) {
+      res.status(400).json({ error: (e as Error).message });
+    }
   });
 
   // developer console of the window which asked (footer of the window, ../ui/AppFooter.tsx)
@@ -289,6 +312,20 @@ export async function startServer(options: ServerOptions): Promise<Server> {
   app.use("/dist", express.static(path.join(uiDir, "dist")));
 
   app.use("/vendor", express.static(path.join(uiDir, "vendor")));
+
+  // nothing above answered: no such address. A page (typed into the address bar, an old link) gets the screen
+  // "404", everything else (endpoints, files of the UI, fetch of a script) a short json
+  app.use((req, res) => {
+    const isAsset = ["/app/", "/agents_md/", "/dist/", "/vendor/"].some((prefix) => req.path.startsWith(prefix));
+
+    const isPage = req.method === "GET" && !isAsset && req.accepts(["html", "json"]) === "html";
+
+    if (isPage) {
+      res.status(404).sendFile(path.join(uiDir, "notfound.html"));
+    } else {
+      res.status(404).json({ error: `404: ${req.method} ${req.path} not found` });
+    }
+  });
 
   const server = http.createServer(app);
 

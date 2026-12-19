@@ -234,6 +234,8 @@ xx dist       # release/AgentsMD-Studio-<version>-arm64.dmg + .zip
 
 ## Release
 
+Whole process, tools and how commit messages become the changelog: [RELEASE.md](RELEASE.md). In short:
+
 [Conventional Commits](https://www.conventionalcommits.org) + release-please (`.github/workflows/release.yml`):
 pushes to `main` keep a pull request "release x.y.z" up to date (version bump + `CHANGELOG.md`). Merging it creates
 the tag and the GitHub release, then the mac app is built and attached to it.

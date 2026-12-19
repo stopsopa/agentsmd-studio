@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentsMD Studio - 404</title>
+    <!--
+      Screen "404": answer of ../main/server.ts (with status 404) to every address of a page which doesn't exist -
+      typed into the address bar of the window, or an old link. NotFound.tsx, rendered by notfound.entry.tsx.
+      Paths are absolute (/vendor, /dist): the page is served under any address.
+    -->
+    <link rel="stylesheet" href="/vendor/gcp-css.css" />
+    <link rel="stylesheet" href="/dist/notfound.entry.bundle.css" />
+  </head>
+  <body>
+    <!-- address bar of the window (UrlBar.tsx): shows the address which was not found -->
+    <div id="app_urlbar"></div>
+    <div class="app_shell">
+      <header class="app_header">
+        <h1>AgentsMD Studio</h1>
+      </header>
+      <main id="app"></main>
+    </div>
+    <div id="app_footer"></div>
+    <script src="/dist/notfound.entry.bundle.js"></script>
+  </body>
+</html>

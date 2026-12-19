@@ -27,7 +27,9 @@ import { app, BrowserWindow, dialog, Menu, session, shell, type MenuItemConstruc
 
 import { matcherKill } from "../express/lib/matcherClient.ts";
 
-import { deepLinkToQuery, isDeepLink, PROTOCOL, PROTOCOL_DEV } from "./deepLink.ts";
+import { deepLinkToPath, isDeepLink, PROTOCOL, PROTOCOL_DEV } from "./deepLink.ts";
+
+import { pageOfLink } from "../lib/appLink.ts";
 
 import { quitOnClose } from "./env.ts";
 
@@ -117,15 +119,16 @@ async function openDeepLink(link: string) {
 
   const target = mainWindow();
 
-  // env vars not configured yet: nothing to open a project with, the Setup screen is already there
-  if (!server.ready()) {
+  // env vars not configured yet: nothing to open a project with, the Setup screen is already there.
+  // Addresses of pages (agentsmd-studio://settings ...) need no configuration: the server decides what to show
+  if (pageOfLink(link) === null && !server.ready()) {
     return;
   }
 
   try {
-    const query = await deepLinkToQuery(link);
+    const page = await deepLinkToPath(link);
 
-    await target.loadURL(`${server.origin}/?${query}`);
+    await target.loadURL(`${server.origin}${page}`);
   } catch (e) {
     dialog.showErrorBox("Can't open the link", `${link}\n\n${(e as Error).message}`);
   }
@@ -210,6 +213,7 @@ async function start() {
 
   server = await startServer({
     version: app.getVersion(),
+    protocol,
     token,
     openPath: (file) => shell.openPath(file),
     showInFolder: (file) => shell.showItemInFolder(file),

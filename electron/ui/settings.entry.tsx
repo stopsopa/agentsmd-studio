@@ -11,8 +11,13 @@ import Settings from "./Settings.tsx";
 
 import AppFooter from "./AppFooter.tsx";
 
+import UrlBar from "./UrlBar.tsx";
+
 import "./shell.css";
 
 createRoot(document.getElementById("app")!).render(<Settings />);
 
 createRoot(document.getElementById("app_footer")!).render(<AppFooter />);
+
+// address bar of the window: link of the page the window is on
+createRoot(document.getElementById("app_urlbar")!).render(<UrlBar />);

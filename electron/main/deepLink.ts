@@ -22,6 +22,18 @@
  * open_project: tab "Project" of the name from the git url, registered or not (the tab says "not found" then).
  *
  * Throws Error with a message for the user when the link is not understood.
+ *
+ * Besides those two actions of the cli there are addresses of pages of the window: the address bar
+ * (../ui/UrlBar.tsx) shows and copies them, ../lib/appLink.ts defines them:
+ *
+ *   agentsmd-studio://open?t=project&project=github.com:me__app.git
+ *   agentsmd-studio://settings#advanced
+ *
+ * deepLinkToPath() understands all of the above (and what else the address bar accepts: address of the window,
+ * a path) and returns the page for the window:
+ *
+ *   const page = await deepLinkToPath("agentsmd-studio://settings#advanced");   // "/settings.html#advanced"
+ *   const page = await deepLinkToPath("agentsmd-studio://open_project?git=..."); // "/?t=project&project=..."
  */
 import path from "node:path";
 
@@ -31,10 +43,10 @@ import { matcherRequest } from "../express/lib/matcherClient.ts";
 
 import { getWorkdir } from "../express/lib/projectFile.ts";
 
-export const PROTOCOL = "agentsmd-studio";
+import { pageOfLink, PROTOCOL, PROTOCOL_DEV } from "../lib/appLink.ts";
 
-// the instance started from the sources (xx dev) answers to its own protocol, not to the one of the installed app
-export const PROTOCOL_DEV = "agentsmd-studio-dev";
+// defined in ../lib/appLink.ts (the UI needs them too), exported from here as before
+export { PROTOCOL, PROTOCOL_DEV };
 
 const th = (msg: string) => new Error(`deepLink.ts error: ${msg}`);
 
@@ -122,4 +134,25 @@ export async function deepLinkToQuery(link: string): Promise<string> {
   }
 
   throw th(`unknown action >${action}< of the link >${link}<, known: new_project, open_project`);
+}
+
+// any link / address the app understands -> page of the window: "/?t=..." or "/settings.html#..."
+export async function deepLinkToPath(link: string): Promise<string> {
+  const text = link.trim();
+
+  const page = pageOfLink(text);
+
+  if (page !== null) {
+    return page;
+  }
+
+  if (!isDeepLink(text)) {
+    throw th(
+      `>${link}< is not an address of this app, expected: ${PROTOCOL}://open?..., ${PROTOCOL}://settings, address of the window (http://127.0.0.1:...) or a path (/?t=...)`
+    );
+  }
+
+  const query = await deepLinkToQuery(text);
+
+  return `/?${query}`;
 }
