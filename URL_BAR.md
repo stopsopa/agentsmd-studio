@@ -8,6 +8,7 @@ and goes there on Enter - the way the address bar of a browser does.
 ┌────────────────────────────────────────────────────────────────────────────────────────────┬────┐
 │ agentsmd-studio://open?t=project&project=github.com:me__app.git                            │ ⧉  │
 └────────────────────────────────────────────────────────────────────────────────────────────┴────┘
+  ^ on the left of the input: [←][→] back / forward
   AgentsMD Studio  [copy] [open in IDE]  git  ● matcher                                    settings
 ```
 
@@ -39,6 +40,7 @@ so its links don't open the installed app.
 | action | result |
 | --- | --- |
 | navigating the app (tabs, filters, back / forward, links) | the input changes at once |
+| `←` / `→` buttons on the left | back / forward in the history of the window. Disabled (dimmed) when there is no page in that direction |
 | first click into the input | the whole address is selected |
 | next click | the cursor is placed, the address can be edited |
 | dragging with the mouse on the first click | that selection stays (it is not replaced by "select all") |
@@ -68,7 +70,7 @@ A well formed address of something which doesn't exist is not refused: see "404"
 | `electron/lib/appLink.ts` | pure functions `linkOfPage()` (page -> link) and `pageOfLink()` (link -> page), names of both protocols. Used by the UI (bundled by esbuild) and by the main process. Tests: `appLink.test.ts` |
 | `electron/ui/UrlBar.tsx` + `UrlBar.css` | the component and its look |
 | `electron/ui/Icons.tsx` | `CopyIcon` (two sheets), the same one the path lines of the UI use (`FileLine.tsx`) |
-| `electron/ui/shell.css` | `--app-urlbar-height: 34px` and `padding-top` of `body`, so the fixed bar covers nothing |
+| `electron/ui/shell.css` | `--app-urlbar-height: 38px` and `padding-top` of `body`, so the fixed bar covers nothing |
 | `electron/ui/index.html`, `settings.html` | `<div id="app_urlbar"></div>`, first element of `<body>` |
 | `electron/ui/agents_md.entry.tsx`, `settings.entry.tsx` | `createRoot(document.getElementById("app_urlbar")!).render(<UrlBar />)` - a React root of its own, next to the ones of the app and of the footer |
 | `electron/main/deepLink.ts` | `deepLinkToPath()`: any accepted address -> page. Used by the endpoint below and by links coming from the system |
@@ -84,6 +86,35 @@ A well formed address of something which doesn't exist is not refused: see "404"
 `<button>` keeps its size. "Glued" is two details: the input has no right border and only its left corners round
 (`border-radius: 4px 0 0 4px`), the button has the opposite ones (`0 4px 4px 0`). Plain CSS of the component, not
 a gcp-css field (those have a floating label and a bigger height).
+
+### Back and forward
+
+Two buttons before the input, in the markup of gcp-css: a `button-group` (segmented look, only the outer corners
+round) of two primary buttons, made smaller with `gcp-small`. Icon only (`ArrowLeftIcon` / `ArrowRightIcon` of
+`Icons.tsx`), names in `aria-label`.
+
+```tsx
+<div className="gcp-css gcp-small button-group app_urlbar_history">
+  <button type="button" disabled={!can.back} onClick={() => window.history.back()} aria-label="back">
+    <ArrowLeftIcon />
+  </button>
+  <button type="button" disabled={!can.forward} onClick={() => window.history.forward()} aria-label="forward">
+    <ArrowRightIcon />
+  </button>
+</div>
+```
+
+- Going: `history.back()` / `history.forward()` - the history of the window itself, the same one `⌘[` / `⌘]`
+  would walk. It holds both kinds of steps: changes of the url without a load (a tab: `pushState`) and full loads
+  (Settings, a 404, Enter in the bar).
+- Knowing whether there is somewhere to go: the History API can't tell (`history.length` counts all entries, not
+  the position). The [Navigation API](https://developer.mozilla.org/en-US/docs/Web/API/Navigation) of Chromium
+  can: `navigation.canGoBack` / `navigation.canGoForward`, read on every change the bar already listens to and on
+  its event `currententrychange`. Without that API both buttons would stay enabled.
+- The look and the size are gcp-css only; `UrlBar.css` adds the position (`align-self: center`, margin to the
+  input) and `svg { height: 1lh }`: a gcp-css button gets its height from `line-height` of a line of text, and an
+  inline svg alone makes no such line, so the svg takes the height of the line itself (the arrow stays 16px wide). The copy button is styled with `.app_urlbar > button`, so those rules don't reach the group.
+- The bar is 38px high (`--app-urlbar-height`) to fit a `gcp-small` button.
 
 ### Following the page
 
@@ -290,6 +321,7 @@ is not running (macOS starts it).
 ## Tested
 
 - `electron/lib/appLink.test.ts`: both directions, round trip, both protocols, refused inputs.
-- In a running instance: bar follows a tab change (`?t=tags`), Enter with `agentsmd-studio://settings#advanced`
+- In a running instance: bar follows a tab change (`?t=tags`), back / forward go there and back and are disabled
+  at the ends of the history, Enter with `agentsmd-studio://settings#advanced`
   loads Settings / Advanced, a foreign url is refused with the red tooltip, `/some/page?x=1` and `/?t=bogus` show
   the screen "404", a missing endpoint and a missing file of `/dist` answer 404 json.

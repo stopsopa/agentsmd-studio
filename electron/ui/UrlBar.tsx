@@ -2,13 +2,16 @@
  * Address bar of the window, the same on every screen (the UI: agents_md.entry.tsx, Setup / Settings:
  * settings.entry.tsx). Always visible at the top edge of the window, on its whole width:
  *
- *   [ agentsmd-studio://open?t=project&project=github.com:me__app.git                                 ][copy]
+ *   [<][>]  [ agentsmd-studio://open?t=project&project=github.com:me__app.git                         ][copy]
  *
  * What it shows: the page the window is on, as a link of the protocol of the app (../lib/appLink.ts) - not the
  * real address of the window (http://127.0.0.1:<random port>/...), which works nowhere else. The link does:
  * terminal (open "agentsmd-studio://..."), another launch of the app, this bar.
  *
  * Behaviour, the one of the address bar of a browser:
+ *   - [<] [>] back / forward in the history of the window (history.back() / forward()): gcp-css "button-group",
+ *     primary, "gcp-small". Disabled when there is nowhere to go: Navigation API of the browser
+ *     (navigation.canGoBack / canGoForward, event "currententrychange")
  *   - follows the page: every change of the url (tabs, filters - history.pushState / replaceState, back / forward,
  *     hash) is in the input at once. Not while it is edited: what is typed stays
  *   - first click selects the whole address, next click puts the cursor (edit). ⌘L: focus + select
@@ -23,7 +26,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { linkOfPage } from "../lib/appLink.ts";
 
-import { CopyIcon } from "./Icons.tsx";
+import { ArrowLeftIcon, ArrowRightIcon, CopyIcon } from "./Icons.tsx";
 
 // placement of the tooltips next to their anchor ("popover-react-tooltip" skill)
 import "../vendor/popover/popover.css";
@@ -45,6 +48,17 @@ for (const method of ["pushState", "replaceState"] as const) {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   };
 }
+
+/**
+ * Navigation API (https://developer.mozilla.org/en-US/docs/Web/API/Navigation): the only way to ask whether the
+ * history of the window has an entry before / after the current one. Newer than the types of the DOM.
+ */
+type NavigationApi = EventTarget & { canGoBack: boolean; canGoForward: boolean };
+
+const navigation = (window as unknown as { navigation?: NavigationApi }).navigation;
+
+// without the Navigation API: both buttons always enabled
+const canGo = () => ({ back: navigation?.canGoBack ?? true, forward: navigation?.canGoForward ?? true });
 
 const pageNow = () => `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
@@ -84,6 +98,9 @@ export default function UrlBar() {
 
   const [copyTip, setCopyTip] = useState("copied");
 
+  // is there a page to go back / forward to
+  const [can, setCan] = useState(canGo);
+
   const input = useRef<HTMLInputElement | null>(null);
 
   const copyTipEl = useRef<HTMLSpanElement | null>(null);
@@ -114,7 +131,11 @@ export default function UrlBar() {
   }, []);
 
   useEffect(() => {
-    const changed = () => setPage(pageNow());
+    const changed = () => {
+      setPage(pageNow());
+
+      setCan(canGo());
+    };
 
     // ⌘L: the shortcut of the address bar of browsers
     const key = (e: KeyboardEvent) => {
@@ -135,7 +156,12 @@ export default function UrlBar() {
 
     window.addEventListener("keydown", key);
 
+    // current entry of the history changed (any navigation, back / forward included)
+    navigation?.addEventListener("currententrychange", changed);
+
     return () => {
+      navigation?.removeEventListener("currententrychange", changed);
+
       window.removeEventListener(CHANGE_EVENT, changed);
 
       window.removeEventListener("popstate", changed);
@@ -216,6 +242,27 @@ export default function UrlBar() {
 
   return (
     <div className="app_urlbar" data-testid="app-urlbar">
+      {/* gcp-css: "button-group" of two primary buttons, "gcp-small". Icon only: the name is in aria-label */}
+      <div className="gcp-css gcp-small button-group app_urlbar_history">
+        <button
+          type="button"
+          disabled={!can.back}
+          onClick={() => window.history.back()}
+          aria-label="back"
+          data-testid="app-urlbar-back"
+        >
+          <ArrowLeftIcon />
+        </button>
+        <button
+          type="button"
+          disabled={!can.forward}
+          onClick={() => window.history.forward()}
+          aria-label="forward"
+          data-testid="app-urlbar-forward"
+        >
+          <ArrowRightIcon />
+        </button>
+      </div>
       <input
         ref={input}
         type="text"

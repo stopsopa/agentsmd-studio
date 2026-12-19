@@ -47,6 +47,37 @@ export function CopyIcon() {
   );
 }
 
+// arrows of the buttons "back" / "forward" of the address bar (UrlBar.tsx): plain arrows drawn by hand
+export function ArrowLeftIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.5"
+        d="M20 12H5m6-7l-7 7l7 7"
+      />
+    </svg>
+  );
+}
+
+export function ArrowRightIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth="2.5"
+        d="M4 12h15m-6-7l7 7l-7 7"
+      />
+    </svg>
+  );
+}
+
 // svg/gg-trash.svg (gg:trash)
 export function TrashIcon() {
   return (
