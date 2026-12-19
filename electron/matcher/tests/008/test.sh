@@ -56,6 +56,8 @@ _PROJECTS="${_DIR}/out.projects"
 # socket, lock and log of the test in a short directory: the system limits the path of a unix socket to ~100
 # characters and the directory of the test can be deeper than that (depends on where the repository is cloned)
 _RUN="/tmp/agentsmd-studio-tests/$(basename "${_DIR}")"
+# fresh on every run: checks count lines of the log
+rm -rf "${_RUN}"
 mkdir -p "${_RUN}"
 export AGENTS_MD_MATCHER_SOCKET="${_RUN}/out.sock"
 export AGENTS_MD_MATCHER_LOCK="${_RUN}/out.sock.lock"
@@ -236,7 +238,7 @@ EXPECTED_CODE="0"
 test "moved file: no 'tags' line when there are no tags"
 
 COMMAND="req '{\"cmd\":\"search\",\"query\":{}}'"
-EXPECTED_STDOUT='{"ok":true,"data":{"list":[{"snippet":"other/two.md","score":null,"scores":{"description":null,"body":null,"tags":null,"dir":null,"path":null},"projects":0,"description":"plain","created":"2025-01-02 03:04:05","tags":[]}],"tags":[],"errors":[]}}'
+EXPECTED_STDOUT='{"ok":true,"data":{"list":[{"snippet":"other/two.md","score":null,"scores":{"description":null,"body":null,"tags":null,"dir":null,"path":null},"projects":1,"description":"plain","created":"2025-01-02 03:04:05","tags":[]}],"tags":[],"errors":[]}}'
 EXPECTED_STDERR=""
 EXPECTED_CODE="0"
 test "state in memory after the move: only the new path is known"

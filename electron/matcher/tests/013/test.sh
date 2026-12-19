@@ -84,6 +84,8 @@ _SNIPPETS="${_DIR}/out.snippets"
 # socket, lock and log of the test in a short directory: the system limits the path of a unix socket to ~100
 # characters and the directory of the test can be deeper than that (depends on where the repository is cloned)
 _RUN="/tmp/agentsmd-studio-tests/$(basename "${_DIR}")"
+# fresh on every run: checks count lines of the log
+rm -rf "${_RUN}"
 mkdir -p "${_RUN}"
 export AGENTS_MD_MATCHER_SOCKET="${_RUN}/out.sock"
 export AGENTS_MD_MATCHER_LOCK="${_RUN}/out.sock.lock"
@@ -137,8 +139,11 @@ RESTORE="req '{\"cmd\":\"project_restore\",\"name\":\"${_NAME}\"}'"
 
 # ---- text of a snippet is still in the md file
 
-t "dry run: snippets which are still in md files" "${DRYRUN}" \
-  "$(answer "\"name\":\"${_NAME}\",\"dryrun\":true,\"deleted\":false,\"remaining\":[{\"md_file\":\"AGENTS.md\",\"snippets\":[\"one.md\"]}]")"
+# in a variable first: bash 3.2 (/bin/bash of macOS) does brace expansion on {...,...} written directly inside of
+# "$(answer "...")" and eats the braces - the expectation would not be valid json. An assignment is not expanded.
+REMAINING="\"name\":\"${_NAME}\",\"dryrun\":true,\"deleted\":false,\"remaining\":[{\"md_file\":\"AGENTS.md\",\"snippets\":[\"one.md\"]}]"
+
+t "dry run: snippets which are still in md files" "${DRYRUN}" "$(answer "${REMAINING}")"
 
 t "delete is refused with 409, the json file is not touched" "${DELETE} && cmp '${_JSON}' '${_DIR}/out.before.json'" \
   "$(answer "\"error\":\"project can't be deleted, text of snippets is still in its md files - AGENTS.md: one.md\",\"status\":409")"

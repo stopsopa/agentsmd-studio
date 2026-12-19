@@ -63,6 +63,8 @@ _SNIPPETS="${S}"
 # socket, lock and log of the test in a short directory: the system limits the path of a unix socket to ~100
 # characters and the directory of the test can be deeper than that (depends on where the repository is cloned)
 _RUN="/tmp/agentsmd-studio-tests/$(basename "${_DIR}")"
+# fresh on every run: checks count lines of the log
+rm -rf "${_RUN}"
 mkdir -p "${_RUN}"
 export AGENTS_MD_MATCHER_SOCKET="${_RUN}/out.sock"
 export AGENTS_MD_MATCHER_LOCK="${_RUN}/out.sock.lock"

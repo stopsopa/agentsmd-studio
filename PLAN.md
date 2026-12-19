@@ -270,8 +270,6 @@ Differences from the plan:
 
 Still open:
 
-- matcher bash tests `008` and `013` fail the same assertions as copied from SPECIAL_web (`013` expects an invalid
-  json `"remaining":["md_file":"AGENTS.md"]`) - expectations look stale, to be decided there
 - `<zero-md>` (jsdelivr) and monaco of `composite-monaco-diff` are still loaded from a CDN: no rendered markdown /
   diff without internet. ace, gcp-css, alert-box, ace web component are local (`electron/ui/vendor`)
 - icon of the app (default electron icon), "new version available" check, README
