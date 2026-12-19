@@ -1,7 +1,29 @@
 # AgentsMD Studio
 
-Mac app (Apple Silicon) keeping a library of snippets for `AGENTS.md` / `CLAUDE.md` files and telling which of
-them are present in the md files of your projects. What the tool does: [docs/CONTEXT.md](docs/CONTEXT.md).
+**Write a rule for your AI agents once. Keep it true in every repository.**
+
+Every project you own has an `AGENTS.md` or a `CLAUDE.md`, and most of what is in them is the same: how you want
+code written, how commits look, which commands are allowed. You copy those paragraphs from repository to
+repository - and from that moment they drift. A rule gets improved in one project and stays old in eleven others,
+and nobody can say which file has which version.
+
+AgentsMD Studio turns those paragraphs into a **library of snippets** and keeps an eye on all your projects at once:
+
+- **One source of truth.** Each rule is a snippet: a plain `*.md` file in a directory of yours (usually its own
+  git repository). No database, no account, no cloud - your instructions stay your files.
+- **Sees what is really in your files.** A fast matcher written in Rust compares the library with the md files of
+  a project and tells which snippets are there, where, and how similar they are - also when somebody reworded a
+  sentence or two.
+- **Shows drift before it hurts.** One list of all your projects, with those whose md files are no longer in sync
+  with the snippets they are supposed to contain.
+- **Change once, update everywhere.** Edit a snippet and carry the change to the projects which use it, with a
+  diff to review and a report of what was changed.
+- **Lives next to your work.** `agentsmd new_project` in the terminal of any repository registers it, "open in
+  IDE" jumps to the exact line, a built in view of git changes shows what is about to be committed.
+- **Light.** A native Mac app (Apple Silicon). The matcher starts when it is needed and stops by itself when it
+  is not.
+
+How it works inside: [docs/CONTEXT.md](docs/CONTEXT.md).
 
 - [Install the app](#install-the-app)
 - [First start: settings](#first-start-settings)
