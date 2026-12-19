@@ -89,8 +89,9 @@ standing in the directory of any git repository. It needs only `git`.
    No `sudo`, nothing outside of that directory is touched.
 
 4. That directory is not in `PATH` of a terminal, so one line has to be added to the startup file of your shell.
-   The same screen has the code doing it in tabs **zsh** / **bash** with a **copy** button (paste it into a
-   terminal), and says whether the file has the line already:
+   The same screen has the code doing it in tabs **zsh** / **bash**: press **run** (the app executes exactly
+   that code) or **copy** it and paste it into a terminal. A badge says whether the file has the line already
+   (**installed** / **not installed**):
 
    | shell | file                                                              |
    | ----- | ----------------------------------------------------------------- |
@@ -110,7 +111,8 @@ standing in the directory of any git repository. It needs only `git`.
    fi
    ```
 
-   It adds the line only once, running it again changes nothing. The app never edits those files itself.
+   It adds the line only once, running it again changes nothing. The app writes to those files only when you
+   press **run**.
 
 5. Open a **new** terminal and check:
 

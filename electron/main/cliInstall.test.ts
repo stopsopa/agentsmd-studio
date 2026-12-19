@@ -14,7 +14,7 @@ import path from "node:path";
 
 import { execFileSync } from "node:child_process";
 
-import { cliLiveVersion, cliStatus, installCli } from "./cliInstall.ts";
+import { cliLiveVersion, cliShellRun, cliStatus, installCli } from "./cliInstall.ts";
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-studio-cli-"));
 
@@ -75,8 +75,15 @@ describe("cliInstall", () => {
 
     assert.strictEqual(
       status.link_code,
-      `mkdir -p ~/.config/agentsmd-studio\n\nln -sf "${status.target}" ~/.config/agentsmd-studio/agentsmd\n`
+      `mkdir -p ~/.config/agentsmd-studio\n\nln -sf \\\n  "${status.target}" \\\n  ~/.config/agentsmd-studio/agentsmd\n`
     );
+
+    // the snippet really does what installCli() does
+    fs.rmSync(status.link);
+
+    execFileSync("/bin/bash", ["-c", status.link_code], { env: { ...process.env, HOME: home } });
+
+    assert.strictEqual(fs.readlinkSync(status.link), status.target);
   });
 
   it("installCli: link pointing somewhere else is replaced", () => {
@@ -128,6 +135,38 @@ describe("cliInstall", () => {
     );
 
     assert.strictEqual(cliStatus(path.join(other, ".config", "agentsmd-studio"), other).shells[0].found, true);
+
+    fs.rmSync(other, { recursive: true, force: true });
+  });
+
+  it("cliShellRun: runs the code of the shell, reports the new state; unknown shell is refused", async () => {
+    const other = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-studio-cli-run-"));
+
+    const otherDir = path.join(other, ".config", "agentsmd-studio");
+
+    const first = await cliShellRun(otherDir, "bash", other);
+
+    assert.strictEqual(first.code, 0);
+
+    assert.strictEqual(first.output, "added to ~/.bash_profile\n");
+
+    assert.deepStrictEqual(
+      first.status.shells.map(({ shell, found }) => [shell, found]),
+      [
+        ["zsh", false],
+        ["bash", true],
+      ]
+    );
+
+    const second = await cliShellRun(otherDir, "bash", other);
+
+    assert.strictEqual(second.output, "already in ~/.bash_profile, nothing added\n");
+
+    const unknown = await cliShellRun(otherDir, "fish", other);
+
+    assert.strictEqual(unknown.code, null);
+
+    assert.strictEqual(fs.existsSync(path.join(other, ".zshrc")), false);
 
     fs.rmSync(other, { recursive: true, force: true });
   });

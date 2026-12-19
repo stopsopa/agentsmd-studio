@@ -24,6 +24,8 @@
  *                              file, does it point to this app, line for the startup files of zsh / bash
  *   POST /app/cli/install      creates / replaces that link -> CliStatus | 500 { error }
  *   POST /app/cli/version      runs "agentsmd --version" in the login shell of the user -> { command, code, output }
+ *   POST /app/cli/shell        { shell: "zsh" | "bash" } runs the code of that shell (adds the PATH line to its
+ *                              startup file, once) -> { code, output, status: CliStatus }
  *
  * Guard: this server can write files and run commands (git, "open in IDE"), so only the window of the app may
  * use it. Every request has to have
@@ -50,7 +52,7 @@ import { matcherKill } from "../express/lib/matcherClient.ts";
 
 import { loadEnv, saveEnv, type EnvState } from "./env.ts";
 
-import { cliLiveVersion, cliStatus, installCli } from "./cliInstall.ts";
+import { cliLiveVersion, cliShellRun, cliStatus, installCli } from "./cliInstall.ts";
 
 export const TOKEN_COOKIE = "agentsmd_studio_token";
 
@@ -246,6 +248,16 @@ export async function startServer(options: ServerOptions): Promise<Server> {
     } catch (e) {
       res.status(500).json({ error: (e as Error).message });
     }
+  });
+
+  app.post("/app/cli/shell", async (req, res) => {
+    const shell = typeof req.body?.shell === "string" ? req.body.shell : "";
+
+    const result = await cliShellRun(path.dirname(state.file), shell);
+
+    console.log(`command line tool, code of shell >${shell}< executed: exit code ${result.code}, ${result.output.trim()}`);
+
+    res.json(result);
   });
 
   app.post("/app/cli/version", async (req, res) => {

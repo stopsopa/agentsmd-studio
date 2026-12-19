@@ -14,8 +14,13 @@
  * version too ("agentsmd --version" compares the two).
  *
  * That directory is in PATH of nobody, so one line has to be added to the startup file of the shell. The app
- * doesn't edit files of the user: it tells the line and whether it is already there (rc files are searched for
- * the directory - PATH of the app itself says nothing, an app started from Finder doesn't have PATH of a shell).
+ * tells the code which adds it (once) and whether the line is already there (rc files are searched for the
+ * directory - PATH of the app itself says nothing, an app started from Finder doesn't have PATH of a shell).
+ * It touches a startup file only when the user presses "run" of that shell: cliShellRun() executes exactly the
+ * code which is shown, nothing else.
+ *
+ *   await cliShellRun(dir, "zsh")
+ *   // { code: 0, output: "added to ~/.zshrc\n", status: { ...CliStatus, shells: [{ shell: "zsh", found: true ... }] } }
  *
  *   const dir = path.dirname(envFilePath());            // ~/.config/agentsmd-studio
  *
@@ -145,10 +150,14 @@ function shellPath(file: string, home: string): string {
 /**
  *   mkdir -p ~/.config/agentsmd-studio
  *
- *   ln -sf "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" ~/.config/agentsmd-studio/agentsmd
+ *   ln -sf \
+ *     "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" \
+ *     ~/.config/agentsmd-studio/agentsmd
+ *
+ * One path per line: both are long, in one line the editor would break them in a random place.
  */
 function linkCode(dir: string, link: string, home: string): string {
-  return `mkdir -p ${shellPath(dir, home)}\n\nln -sf "${target}" ${shellPath(link, home)}\n`;
+  return `mkdir -p ${shellPath(dir, home)}\n\nln -sf \\\n  "${target}" \\\n  ${shellPath(link, home)}\n`;
 }
 
 function mentions(file: string, needles: string[]): boolean {
@@ -268,6 +277,48 @@ export function cliLiveVersion(shell: string = process.env.SHELL || "/bin/zsh"):
 
       // no exit code: the shell was not started or was killed (timeout) - the message of node is all there is
       resolve({ command, code, output: code === null ? [output, error.message].filter(Boolean).join("\n") : output });
+    });
+  });
+}
+
+export type CliShellRun = {
+  // exit code of the code, null when bash couldn't be started / was killed
+  code: number | null;
+  // stdout + stderr: "added to ~/.zshrc" / "already in ~/.zshrc, nothing added" / the error
+  output: string;
+  // state after it: "found" of the shell says whether the line is there now
+  status: CliStatus;
+};
+
+/**
+ * Button "run" of a shell: executes the code of that shell (CliShell.code - the one shown to the user) with
+ * /bin/bash. The only place where the app writes to a startup file of the user, and only on that click.
+ * Never throws: a failure is in "code" / "output".
+ */
+export function cliShellRun(dir: string, shell: string, home: string = os.homedir()): Promise<CliShellRun> {
+  const found = cliStatus(dir, home).shells.find((row) => row.shell === shell);
+
+  if (found === undefined) {
+    return Promise.resolve({ code: null, output: `unknown shell >${shell}<`, status: cliStatus(dir, home) });
+  }
+
+  return new Promise((resolve) => {
+    const options = { timeout: 10000, encoding: "utf8" as const, env: { ...process.env, HOME: home } };
+
+    execFile("/bin/bash", ["-c", found.code], options, (error, stdout, stderr) => {
+      const output = [stdout, stderr].filter((part) => part.trim() !== "").join("\n");
+
+      const status = cliStatus(dir, home);
+
+      if (error === null) {
+        resolve({ code: 0, output, status });
+
+        return;
+      }
+
+      const code = typeof error.code === "number" ? error.code : null;
+
+      resolve({ code, output: code === null ? [output, error.message].filter(Boolean).join("\n") : output, status });
     });
   });
 }

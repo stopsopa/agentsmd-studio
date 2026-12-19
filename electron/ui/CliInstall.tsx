@@ -12,7 +12,9 @@
  * The link lands next to the settings file (~/.config/agentsmd-studio/agentsmd). That directory is not in PATH
  * of a shell, so one line has to be added to its startup file - shown per shell in nested tabs (zsh / bash,
  * "vanilla-tabs" skill) in read only <ace-editor> ("ace-editor-web-component" skill, loaded by settings.html)
- * with "copy". The app never edits those files itself, it only says whether the line is already there.
+ * with "copy" and "run". "run" (POST /app/cli/shell { shell }) executes exactly the shown code on the server -
+ * the only moment the app writes to a startup file. A badge says whether the line is there: per shell in its
+ * tab and in the label of the tab, and for the link next to "Install".
  *
  * Not part of the form of the settings: nothing here is saved with "Save", "Install" works right away.
  *
@@ -85,6 +87,12 @@ export default function CliInstall() {
   // answer of the last "Check live version"
   const [live, setLive] = useState<CliLiveVersion | null>(null);
 
+  // shell whose code is being executed right now ("run"), "" = none
+  const [running, setRunning] = useState("");
+
+  // shell -> answer of its last "run"
+  const [ran, setRan] = useState<Record<string, { code: number | null; output: string }>>({});
+
   async function ask(method: "GET" | "POST", url: string): Promise<boolean> {
     try {
       const res = await fetch(url, { method });
@@ -141,6 +149,36 @@ export default function CliInstall() {
     setChecking(false);
   }
 
+  async function run(shell: string) {
+    setRunning(shell);
+
+    try {
+      const res = await fetch("/app/cli/shell", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shell }),
+      });
+
+      const json = await res.json();
+
+      if (res.ok) {
+        setStatus(json.status);
+
+        setRan((current) => ({ ...current, [shell]: { code: json.code, output: json.output } }));
+      } else {
+        const output = json.error ?? `unexpected answer (status ${res.status})`;
+
+        setRan((current) => ({ ...current, [shell]: { code: null, output } }));
+      }
+    } catch (e) {
+      const output = String((e as Error)?.message || e);
+
+      setRan((current) => ({ ...current, [shell]: { code: null, output } }));
+    }
+
+    setRunning("");
+  }
+
   if (status === null) {
     return (
       <div className="cli_install" data-testid="cli-install">
@@ -178,10 +216,11 @@ export default function CliInstall() {
           {working ? "Installing ..." : status.installed ? "Install again" : "Install"}
         </button>
         <span data-testid="cli-install-state">
-          {status.installed && <span className="cli_install_ok">{done ? "link created" : "installed"}</span>}
-          {!status.installed && status.points_to === null && <span className="cli_install_warn">not installed</span>}
+          {status.installed && <span className="cli_install_badge ok">{done ? "link created" : "installed"}</span>}
+          {!status.installed && <span className="cli_install_badge warn">not installed</span>}
           {!status.installed && status.points_to !== null && (
             <span className="cli_install_warn">
+              {" "}
               the link points somewhere else: <code>{status.points_to}</code> (another copy of the app) - install again
               to point it here
             </span>
@@ -212,24 +251,51 @@ export default function CliInstall() {
       )}
       <p>
         The directory of the link is not in <code>PATH</code> of a terminal by itself: one line has to be added to
-        the startup file of your shell. Copy the code of your shell below and paste it into a terminal - it adds
-        the line only when it is not there yet (safe to run again). Then open a <strong>new</strong> terminal and
-        press "Check live version". The app doesn't change those files for you.
+        the startup file of your shell. The code of each shell below adds it, only when it is not there yet (safe
+        to run again): press <strong>run</strong>, or copy it and paste it into a terminal. Then open a{" "}
+        <strong>new</strong> terminal - or press "Check live version". The app writes to those files only when you
+        press "run".
       </p>
       <Tabs className="cli_install_tabs" data-testid="cli-install-tabs">
         {status.shells.map(({ shell, file, found, code }) => (
-          <Tab label={shell} key={shell} buttonProps={{ "data-testid": `cli-install-tab-${shell}` }}>
+          <Tab
+            label={
+              <>
+                {shell} <span className={`cli_install_dot ${found ? "ok" : "warn"}`}></span>
+              </>
+            }
+            key={shell}
+            buttonProps={{ "data-testid": `cli-install-tab-${shell}` }}
+          >
             <div className="cli_install_shell">
               <div className="cli_install_file">
                 <span>adds to</span>
                 <code data-testid={`cli-install-file-${shell}`}>{file}</code>
-                <CopyButton text={code} testid={`cli-install-copy-${shell}`} />
                 <span
-                  className={found ? "cli_install_ok" : "cli_install_warn"}
+                  className={`cli_install_badge ${found ? "ok" : "warn"}`}
                   data-testid={`cli-install-found-${shell}`}
                 >
-                  {found ? "already there: the file mentions this directory" : "not there yet"}
+                  {found ? "installed" : "not installed"}
                 </span>
+              </div>
+              <div className="cli_install_file">
+                <button
+                  type="button"
+                  onClick={() => run(shell)}
+                  disabled={running !== ""}
+                  data-testid={`cli-install-run-${shell}`}
+                >
+                  {running === shell ? "running ..." : "run"}
+                </button>
+                <CopyButton text={code} testid={`cli-install-copy-${shell}`} />
+                {ran[shell] !== undefined && (
+                  <span
+                    className={ran[shell].code === 0 ? "cli_install_ok" : "cli_install_error"}
+                    data-testid={`cli-install-run-output-${shell}`}
+                  >
+                    {ran[shell].output.trim() || `exit code: ${ran[shell].code}`}
+                  </span>
+                )}
               </div>
               {/* read only <ace-editor>: content through the attribute "value", high as its content.
                   The code comes ready from the server (../main/cliInstall.ts appendCode) */}
