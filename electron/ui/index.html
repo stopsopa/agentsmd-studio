@@ -33,13 +33,17 @@
       <!--
         header + on its right: [copy] [open in IDE] of config.json (ConfigOpen.tsx), "git (n)" - changes of the
         AGENTS_MD_STORAGE repository (GitChanges.tsx), both rendered by agents_md.entry.tsx - and after them the
-        badge of the matcher process (MatcherStatus.tsx, portal from the app)
+        badge of the matcher process (MatcherStatus.tsx, portal from the app).
+        Right edge: link to the screen Settings (settings.html), the same as the one in the footer
       -->
       <header class="app_header agents_md_header">
         <h1>AgentsMD Studio</h1>
         <span id="agents_md_header_config"></span>
         <span id="agents_md_header_git"></span>
         <span id="agents_md_header_matcher"></span>
+        <a class="gcp-css secondary app_header_settings" href="/settings.html" data-testid="app-header-settings"
+          >settings</a
+        >
       </header>
       <!-- endpoints: docs/ENDPOINTS.md -->
       <main id="app"></main>

@@ -52,4 +52,9 @@ body {
     font-weight: 600;
     letter-spacing: normal;
   }
+
+  /* link to the screen Settings: pushed to the right edge of the header */
+  .app_header_settings {
+    margin-left: auto;
+  }
 }
