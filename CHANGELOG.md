@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.4.0...v0.5.0) (2026-12-19)
+
+
+### Features
+
+* **cli:** install agentsmd from settings, next to the settings file ([c25fa31](https://github.com/stopsopa/agentsmd-studio/commit/c25fa316560b0a4329c796eb93deb8fe793646ef))
+* **ui:** add settings link to the header, link the version to the repository ([9d8725e](https://github.com/stopsopa/agentsmd-studio/commit/9d8725e195c7c63eaafac974dc78be6cb61a4922))
+
 ## [0.4.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.3.1...v0.4.0) (2026-12-19)
 
 
