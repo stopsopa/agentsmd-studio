@@ -16,10 +16,13 @@
  *   GET  /app/settings     state of the env vars (./env.ts EnvState)
  *   PUT  /app/settings     { values: { AGENTS_MD_WORKDIR: "...", ... } } -> validated and written to the env file.
  *                          200 { saved: true, ...EnvState } | 422 { saved: false, ...EnvState } (nothing written)
- *   POST /app/settings/open    opens the env file with the default application of the system
+ *   POST /app/settings/reveal  shows the env file in Finder (not there yet: opens its directory)
  *   POST /app/console          opens the developer console of the window (separate window)
  *   POST /app/log/open         opens the log file of the main process (./log.ts, "log_file" of /app/info)
  *   POST /app/settings/pick-directory   { current } -> { directory: "/abs/path" | null } - directory picker of the system
+ *   GET  /app/cli              command line tool "agentsmd" (./cliInstall.ts CliStatus): the link next to the env
+ *                              file, does it point to this app, line for the startup files of zsh / bash
+ *   POST /app/cli/install      creates / replaces that link -> CliStatus | 500 { error }
  *
  * Guard: this server can write files and run commands (git, "open in IDE"), so only the window of the app may
  * use it. Every request has to have
@@ -30,6 +33,7 @@
  *
  * No "electron" import here (what needs it comes as an option): can be started and tested with plain node.
  */
+import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 
@@ -45,6 +49,8 @@ import { matcherKill } from "../express/lib/matcherClient.ts";
 
 import { loadEnv, saveEnv, type EnvState } from "./env.ts";
 
+import { cliStatus, installCli } from "./cliInstall.ts";
+
 export const TOKEN_COOKIE = "agentsmd_studio_token";
 
 export type ServerOptions = {
@@ -54,6 +60,8 @@ export type ServerOptions = {
   token: string;
   // opens a file with the default application of the system (electron: shell.openPath)
   openPath: (file: string) => Promise<unknown> | unknown;
+  // shows a file in the file manager of the system, selected (electron: shell.showItemInFolder)
+  showInFolder: (file: string) => Promise<unknown> | unknown;
   // directory picker of the system, undefined = cancelled (electron: dialog.showOpenDialog)
   pickDirectory: (current: string) => Promise<string | undefined>;
   // opens the developer console of the window (electron: webContents.openDevTools, separate window)
@@ -199,10 +207,19 @@ export async function startServer(options: ServerOptions): Promise<Server> {
     }
   });
 
-  app.post("/app/settings/open", async (req, res) => {
-    await options.openPath(state.file);
+  app.post("/app/settings/reveal", async (req, res) => {
+    if (fs.existsSync(state.file)) {
+      await options.showInFolder(state.file);
 
-    res.json({ opened: state.file });
+      res.json({ revealed: state.file });
+    } else {
+      // before the first save there is no file to select: its directory (when it exists) is all there is
+      const dir = path.dirname(state.file);
+
+      await options.openPath(dir);
+
+      res.json({ revealed: dir });
+    }
   });
 
   app.post("/app/settings/pick-directory", async (req, res) => {
@@ -211,6 +228,23 @@ export async function startServer(options: ServerOptions): Promise<Server> {
     const directory = await options.pickDirectory(current);
 
     res.json({ directory: directory ?? null });
+  });
+
+  // the command line tool lives next to the env file, in the same directory (../ui/CliInstall.tsx)
+  app.get("/app/cli", (req, res) => {
+    res.json(cliStatus(path.dirname(state.file)));
+  });
+
+  app.post("/app/cli/install", (req, res) => {
+    try {
+      const status = installCli(path.dirname(state.file));
+
+      console.log(`command line tool linked: ${status.link} -> ${status.target}`);
+
+      res.json(status);
+    } catch (e) {
+      res.status(500).json({ error: (e as Error).message });
+    }
   });
 
   app.use("/agents_md", (req, res, next) => {

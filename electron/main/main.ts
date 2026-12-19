@@ -27,8 +27,6 @@ import { app, BrowserWindow, dialog, Menu, session, shell, type MenuItemConstruc
 
 import { matcherKill } from "../express/lib/matcherClient.ts";
 
-import { CLI_NAME, installCli } from "./cliInstall.ts";
-
 import { deepLinkToQuery, isDeepLink, PROTOCOL, PROTOCOL_DEV } from "./deepLink.ts";
 
 import { quitOnClose } from "./env.ts";
@@ -156,22 +154,10 @@ function openLogFile() {
   }
 }
 
+// installing of the command line tool is a part of the screen Settings (tab "Advanced", ../ui/CliInstall.tsx):
+// there is room there for what a dialog can't show - the lines for zsh / bash to copy, state of the link
 function installCommandLineTool() {
-  try {
-    const { link, target, inPath } = installCli();
-
-    const hint = inPath
-      ? `Open a new terminal, go to any git repository and type:\n\n${CLI_NAME} new_project\n${CLI_NAME} open_project`
-      : `Directory of the link is not in your PATH. Add this line to ~/.zshrc (or ~/.bashrc) and open a new terminal:\n\nexport PATH="${path.dirname(link)}:$PATH"`;
-
-    dialog.showMessageBox({
-      type: "info",
-      message: `Command "${CLI_NAME}" installed`,
-      detail: `${link}\n-> ${target}\n\n${hint}`,
-    });
-  } catch (e) {
-    dialog.showErrorBox(`Command "${CLI_NAME}" was not installed`, (e as Error).message);
-  }
+  mainWindow().loadURL(`${server!.origin}/settings.html#advanced`);
 }
 
 function buildMenu() {
@@ -226,6 +212,7 @@ async function start() {
     version: app.getVersion(),
     token,
     openPath: (file) => shell.openPath(file),
+    showInFolder: (file) => shell.showItemInFolder(file),
     openConsole,
     logFile: logFilePath(),
     pickDirectory: async (current) => {

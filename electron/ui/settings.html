@@ -10,6 +10,15 @@
     -->
     <link rel="stylesheet" href="/vendor/gcp-css.css" />
     <link rel="stylesheet" href="/dist/settings.entry.bundle.css" />
+    <!--
+      <ace-editor> web component (ace-editor-web-component skill), used by CliInstall.tsx (lines for zsh / bash).
+      data-main-ace: build of ACE the component loads
+    -->
+    <script
+      type="module"
+      src="/vendor/ace-web-component.js"
+      data-main-ace="/vendor/ace/src-min-noconflict/ace.js"
+    ></script>
   </head>
   <body>
     <div class="app_shell">

@@ -78,21 +78,39 @@ standing in the directory of any git repository. It needs only `git`.
 ### From the app (recommended)
 
 1. Start AgentsMD Studio.
-2. Menu **AgentsMD Studio > Install command line tool...**
-3. A dialog says where the command was linked:
-   - `/usr/local/bin/agentsmd` - nothing more to do, or
-   - `~/.local/bin/agentsmd` (when `/usr/local/bin` can't be written) - the dialog then shows a line to add to
-     `~/.zshrc` when that directory is not in your `PATH`:
+2. Menu **AgentsMD Studio > Install command line tool...** - or **settings** (top right corner of the window /
+   footer) and tab **Advanced**.
+3. Press **Install**. The command is linked **next to the settings file**, in the same directory:
 
-     ```sh
-     export PATH="$HOME/.local/bin:$PATH"
-     ```
+   ```
+   ~/.config/agentsmd-studio/agentsmd -> /Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd
+   ```
 
-4. Open a **new** terminal and check:
+   No `sudo`, nothing outside of that directory is touched.
+
+4. That directory is not in `PATH` of a terminal, so add one line to the startup file of your shell. The same
+   screen shows it in tabs **zsh** / **bash** with a **copy** button, and says whether the file has it already:
+
+   | shell | file                                                              |
+   | ----- | ----------------------------------------------------------------- |
+   | zsh   | `~/.zshrc`                                                        |
+   | bash  | `~/.bash_profile` (or `~/.bashrc` when your `~/.bash_profile` loads it) |
 
    ```sh
-   agentsmd --help
+   # AgentsMD Studio: command line tool "agentsmd"
+   export PATH="$HOME/.config/agentsmd-studio:$PATH"
    ```
+
+   The app never edits those files itself.
+
+5. Open a **new** terminal and check:
+
+   ```sh
+   agentsmd --version
+   ```
+
+Versions of the app before 0.5 linked the command to `/usr/local/bin` or `~/.local/bin`. Such a link still works;
+the screen lists it with the command which removes it.
 
 ### Keeping it up to date
 
@@ -122,22 +140,28 @@ When they differ, the command prints an error with the fix and ends with exit co
 | the link points to **another copy** of the app (e.g. in `Downloads`) | `script:` / `app:` show that other, older app       | link it again from the app you really use |
 | the app was **moved / renamed** after linking                        | `agentsmd: command not found` or a dangling link    | link it again                           |
 
-Link it again = menu **AgentsMD Studio > Install command line tool...** of the app you use (it replaces the old
-link), or the command from [By hand](#by-hand).
+Link it again = **Install again** in settings, tab **Advanced**, of the app you use (it replaces the old link), or
+the command from [By hand](#by-hand).
 
 ### By hand
 
-The same thing the menu does:
+The same thing the button does:
 
 ```sh
-sudo ln -sf "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" /usr/local/bin/agentsmd
+mkdir -p ~/.config/agentsmd-studio
+
+ln -sf "/Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd" ~/.config/agentsmd-studio/agentsmd
+
+echo 'export PATH="$HOME/.config/agentsmd-studio:$PATH"' >> ~/.zshrc
 ```
 
 ### Uninstall
 
 ```sh
-rm -f /usr/local/bin/agentsmd ~/.local/bin/agentsmd
+rm -f ~/.config/agentsmd-studio/agentsmd /usr/local/bin/agentsmd ~/.local/bin/agentsmd
 ```
+
+and remove the `PATH` line from the startup file of the shell.
 
 ## Using `agentsmd`
 
@@ -163,7 +187,7 @@ Troubleshooting:
 
 | problem                                     | fix                                                                                   |
 | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `command not found: agentsmd`               | open a new terminal; `~/.local/bin` install: add the `PATH` line above to `~/.zshrc`  |
+| `command not found: agentsmd`               | add the `PATH` line (settings, tab **Advanced**) to `~/.zshrc` / `~/.bash_profile`, open a new terminal |
 | `no url of remote 'origin'`                 | you are not in a git repository, or it has no remote `origin`                         |
 | `'open' failed`                             | the app is not installed, or was never started (macOS learns the link on first start) |
 | app opens the Setup screen instead          | settings are missing / wrong - save them first, then run the command again            |

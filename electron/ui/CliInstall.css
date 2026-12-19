@@ -1,0 +1,74 @@
+/* installing the command line tool (CliInstall.tsx), tab "Advanced" of the screen Settings */
+.cli_install {
+  margin: 8px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid #dadce0;
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  .cli_install_state {
+    margin: 8px 0 12px;
+    border-collapse: collapse;
+
+    td {
+      padding: 3px 12px 3px 0;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    td:first-child {
+      color: #5f6368;
+      white-space: nowrap;
+    }
+  }
+
+  .cli_install_buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+  }
+
+  .cli_install_ok {
+    color: #188038;
+  }
+
+  .cli_install_warn {
+    color: #b06000;
+  }
+
+  .cli_install_error {
+    margin: 0 0 12px;
+    color: #c62828;
+    overflow-wrap: anywhere;
+  }
+
+  .cli_install_tabs [data-tabs] > * {
+    padding-top: 10px;
+  }
+
+  /* file the lines go to + copy + is the line already there */
+  .cli_install_file {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 13px;
+  }
+
+  ace-editor {
+    display: block;
+  }
+
+  .cli_install_old {
+    margin: 16px 0 0;
+  }
+}

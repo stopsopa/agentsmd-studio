@@ -8,7 +8,7 @@
  *   ~/.config/agentsmd-studio/.env
  *
  * and this screen says so all the time: the full path of the file is above the form (with [copy] and
- * [open in editor]) and again in the confirmation after a save.
+ * [open in finder]) and again in the confirmation after a save.
  *
  * Flow (endpoints of ../main/server.ts, logic of ../main/env.ts):
  *   1. GET /app/settings: values + where each came from + problems. Fields are filled, problems listed
@@ -28,12 +28,15 @@
  *   Settings - what the tool needs to work (directories, matcher process)
  *   Advanced - behaviour of the app itself, all with good defaults (checkboxes: kind "boolean", "true" / "false")
  * A problem of a field in the tab which is not open would not be seen: the label of such tab gets " (!)".
+ * "Advanced" has also the installer of the command line tool (CliInstall.tsx) - not a field, not saved with "Save".
  */
 import React, { useEffect, useState } from "react";
 
 import { Tabs, Tab } from "../vendor/tabs/Tabs.tsx";
 
 import "../vendor/tabs/vanilla-tabs.css";
+
+import CliInstall from "./CliInstall.tsx";
 
 import "./Settings.css";
 
@@ -80,7 +83,7 @@ function EnvFile({ file }: { file: string }) {
   }
 
   async function open() {
-    await fetch("/app/settings/open", { method: "POST" });
+    await fetch("/app/settings/reveal", { method: "POST" });
   }
 
   return (
@@ -89,8 +92,8 @@ function EnvFile({ file }: { file: string }) {
       <button type="button" className="secondary" onClick={copy} data-testid="settings-file-copy">
         {copied ? "copied" : "copy"}
       </button>
-      <button type="button" className="secondary" onClick={open} data-testid="settings-file-open">
-        open in editor
+      <button type="button" className="secondary" onClick={open} data-testid="settings-file-reveal">
+        open in finder
       </button>
     </div>
   );
@@ -116,6 +119,22 @@ export default function Settings() {
 
   // was the app usable when this screen was opened: false = "Setup", true = "Settings"
   const [wasReady, setWasReady] = useState(false);
+
+  // opened tab: 0 "Settings", 1 "Advanced". #advanced in the url opens the second one - also when the hash comes
+  // while the screen is already open (the menu loads the same page with the hash: no reload, only "hashchange")
+  const [tab, setTab] = useState(location.hash === "#advanced" ? 1 : 0);
+
+  useEffect(() => {
+    function onHash() {
+      if (location.hash === "#advanced") {
+        setTab(1);
+      }
+    }
+
+    window.addEventListener("hashchange", onHash);
+
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   function fill(json: EnvState) {
     setState(json);
@@ -392,12 +411,14 @@ export default function Settings() {
         <EnvFile file={state.file} />
       </div>
       {error !== "" && <div className="settings_error">{error}</div>}
-      <Tabs className="settings_tabs" data-testid="settings-tabs">
+      {/* #advanced in the url (menu "Install command line tool..." of ../main/main.ts): the second tab is open */}
+      <Tabs className="settings_tabs" index={tab} onChange={setTab} data-testid="settings-tabs">
         <Tab label={tabLabel("Settings", "general")} buttonProps={{ "data-testid": "settings-tab-general" }}>
           {state.vars.filter(({ group }) => group === "general").map(field)}
         </Tab>
         <Tab label={tabLabel("Advanced", "advanced")} buttonProps={{ "data-testid": "settings-tab-advanced" }}>
           {state.vars.filter(({ group }) => group === "advanced").map(field)}
+          <CliInstall />
         </Tab>
       </Tabs>
       {/*

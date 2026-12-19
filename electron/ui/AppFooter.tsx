@@ -63,7 +63,16 @@ export default function AppFooter() {
       {error !== "" && <span className="app_footer_error">{error}</span>}
       {info !== null && (
         <>
-          <span data-testid="app-footer-version">AgentsMD Studio v{info.version}</span>
+          {/* repository of the project: opened in the browser of the system (main.ts sends foreign urls there) */}
+          <a
+            className="app_footer_version"
+            href="https://github.com/stopsopa/agentsmd-studio"
+            target="_blank"
+            rel="noreferrer"
+            data-testid="app-footer-version"
+          >
+            AgentsMD Studio v{info.version}
+          </a>
           <span className="app_footer_sep">·</span>
           <span data-testid="app-footer-prettier">prettier v{info.prettier}</span>
           <span className="app_footer_sep">·</span>

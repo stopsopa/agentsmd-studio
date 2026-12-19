@@ -1,0 +1,225 @@
+/**
+ * Tab "Advanced" of the screen Settings: installing the command line tool "agentsmd" (../cli/agentsmd) and what
+ * to add to the startup file of the shell so it is found. Logic: ../main/cliInstall.ts, endpoints of
+ * ../main/server.ts:
+ *
+ *   GET  /app/cli           state: where the link is / would be, does it point to this app, is the line in rc files
+ *   POST /app/cli/install   creates / replaces the link, answers with the new state (500 { error } when it can't)
+ *
+ * The link lands next to the settings file (~/.config/agentsmd-studio/agentsmd). That directory is not in PATH
+ * of a shell, so one line has to be added to its startup file - shown per shell in nested tabs (zsh / bash,
+ * "vanilla-tabs" skill) in read only <ace-editor> ("ace-editor-web-component" skill, loaded by settings.html)
+ * with "copy". The app never edits those files itself, it only says whether the line is already there.
+ *
+ * Not part of the form of the settings: nothing here is saved with "Save", "Install" works right away.
+ *
+ *   <CliInstall />
+ */
+import React, { useEffect, useState } from "react";
+
+import { Tabs, Tab } from "../vendor/tabs/Tabs.tsx";
+
+import "./CliInstall.css";
+
+type CliShell = {
+  shell: "zsh" | "bash";
+  file: string;
+  found: boolean;
+};
+
+type CliStatus = {
+  link: string;
+  target: string;
+  installed: boolean;
+  points_to: string | null;
+  line: string;
+  shells: CliShell[];
+  old_links: string[];
+};
+
+// what goes to the startup file: the line with a comment saying who wanted it
+function snippet(line: string): string {
+  return `# AgentsMD Studio: command line tool "agentsmd"\n${line}\n`;
+}
+
+function CopyButton({ text, testid }: { text: string; testid: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+
+      setCopied(true);
+
+      setTimeout(() => setCopied(false), 1500);
+    } catch (e) {}
+  }
+
+  return (
+    <button type="button" className="secondary" onClick={copy} data-testid={testid}>
+      {copied ? "copied" : "copy"}
+    </button>
+  );
+}
+
+export default function CliInstall() {
+  const [status, setStatus] = useState<CliStatus | null>(null);
+
+  const [error, setError] = useState("");
+
+  const [working, setWorking] = useState(false);
+
+  // "Install" was pressed and worked: says so until the screen is left
+  const [done, setDone] = useState(false);
+
+  async function ask(method: "GET" | "POST", url: string): Promise<boolean> {
+    try {
+      const res = await fetch(url, { method });
+
+      const json = await res.json();
+
+      if (res.ok) {
+        setStatus(json);
+
+        setError("");
+
+        return true;
+      }
+
+      setError(json.error ?? `unexpected answer (status ${res.status})`);
+    } catch (e) {
+      setError(String((e as Error)?.message || e));
+    }
+
+    return false;
+  }
+
+  useEffect(() => {
+    ask("GET", "/app/cli");
+  }, []);
+
+  async function install() {
+    setWorking(true);
+
+    const ok = await ask("POST", "/app/cli/install");
+
+    setDone(ok);
+
+    setWorking(false);
+  }
+
+  if (status === null) {
+    return (
+      <div className="cli_install" data-testid="cli-install">
+        <h2>Command line tool "agentsmd"</h2>
+        {error === "" ? "loading ..." : <div className="cli_install_error">{error}</div>}
+      </div>
+    );
+  }
+
+  const text = snippet(status.line);
+
+  return (
+    <div className="cli_install" data-testid="cli-install">
+      <h2>Command line tool "agentsmd"</h2>
+      <p>
+        Registers / opens a project from the terminal, in the directory of any git repository (<code>agentsmd new_project</code>,{" "}
+        <code>agentsmd open_project</code>). It is installed as a link next to the settings file, pointing into this
+        app - an update of the app updates the command (<code>agentsmd --version</code> compares the two).
+      </p>
+      <table className="cli_install_state">
+        <tbody>
+          <tr>
+            <td>link</td>
+            <td>
+              <code data-testid="cli-install-link">{status.link}</code>
+            </td>
+          </tr>
+          <tr>
+            <td>points to</td>
+            <td>
+              <code data-testid="cli-install-target">{status.target}</code>
+            </td>
+          </tr>
+          <tr>
+            <td>state</td>
+            <td data-testid="cli-install-state">
+              {status.installed && <span className="cli_install_ok">installed</span>}
+              {!status.installed && status.points_to === null && <span className="cli_install_warn">not installed</span>}
+              {!status.installed && status.points_to !== null && (
+                <span className="cli_install_warn">
+                  the link points somewhere else: <code>{status.points_to}</code> (another copy of the app) - install
+                  again to point it here
+                </span>
+              )}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="cli_install_buttons">
+        <button type="button" onClick={install} disabled={working} data-testid="cli-install-button">
+          {working ? "Installing ..." : status.installed ? "Install again" : "Install"}
+        </button>
+        {done && <span className="cli_install_ok">link created</span>}
+      </div>
+      {error !== "" && (
+        <div className="cli_install_error" data-testid="cli-install-error">
+          {error}
+        </div>
+      )}
+      <p>
+        The directory of the link is not in <code>PATH</code> of a terminal by itself. Add the lines below to the
+        startup file of your shell (once), then open a <strong>new</strong> terminal and try{" "}
+        <code>agentsmd --version</code>. The app doesn't change those files for you.
+      </p>
+      <Tabs className="cli_install_tabs" data-testid="cli-install-tabs">
+        {status.shells.map(({ shell, file, found }) => (
+          <Tab label={shell} key={shell} buttonProps={{ "data-testid": `cli-install-tab-${shell}` }}>
+            <div className="cli_install_shell">
+              <div className="cli_install_file">
+                <span>add to</span>
+                <code data-testid={`cli-install-file-${shell}`}>{file}</code>
+                <CopyButton text={text} testid={`cli-install-copy-${shell}`} />
+                <span
+                  className={found ? "cli_install_ok" : "cli_install_warn"}
+                  data-testid={`cli-install-found-${shell}`}
+                >
+                  {found ? "already there: the file mentions this directory" : "not there yet"}
+                </span>
+              </div>
+              {/* read only <ace-editor>: content through the attribute "value", high as its content */}
+              {React.createElement("ace-editor", {
+                value: text.trimEnd(),
+                lang: "sh",
+                readonly: "",
+                "min-height-lines": "2",
+                "data-testid": `cli-install-code-${shell}`,
+              })}
+              {shell === "bash" && (
+                <p>
+                  Terminal of macOS starts bash as a login shell: it reads <code>~/.bash_profile</code>, and{" "}
+                  <code>~/.bashrc</code> only when that file loads it. Either of the two is fine when it is read.
+                </p>
+              )}
+            </div>
+          </Tab>
+        ))}
+      </Tabs>
+      {status.old_links.length > 0 && (
+        <div className="cli_install_old" data-testid="cli-install-old">
+          <p>
+            Links made by older versions of the app were found. They still work, but they are not managed here any
+            more - remove them so only one <code>agentsmd</code> is left:
+          </p>
+          <div className="cli_install_file">
+            <code>rm -f {status.old_links.map((link) => `"${link}"`).join(" ")}</code>
+            <CopyButton
+              text={`rm -f ${status.old_links.map((link) => `"${link}"`).join(" ")}`}
+              testid="cli-install-old-copy"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

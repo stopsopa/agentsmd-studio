@@ -21,6 +21,17 @@
     color: #9aa0a6;
   }
 
+  /* version: link to the repository of the project */
+  .app_footer_version {
+    flex-shrink: 0;
+    color: #1a73e8;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .app_footer_settings {
     margin-left: auto;
     color: #1a73e8;
