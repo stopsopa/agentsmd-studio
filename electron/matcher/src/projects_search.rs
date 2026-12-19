@@ -1,6 +1,6 @@
 /*
  * cmd "projects_search": ranks projects (json files of AGENTS_MD_STORAGE/projects kept in memory, projects.rs)
- * against a query. Full spec: MATCHER.md "Search of projects".
+ * against a query. Full spec: docs/MATCHER.md "Search of projects".
  *
  * Why here and not in express: all projects are already parsed in memory of this process (and follow the disk
  * through the watcher), so the search touches no file at all - fast enough to run on every key typed in the UI.

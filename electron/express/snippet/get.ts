@@ -8,7 +8,7 @@
  *
  *   {"cmd": "get", "file": "typescript/tsconfig.md"}
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

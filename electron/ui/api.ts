@@ -1,5 +1,5 @@
 /**
- * Calls of the /agents_md/... endpoints of the local dev server (see ../express/ENDPOINTS.md) and types of
+ * Calls of the /agents_md/... endpoints of the local dev server (see docs/ENDPOINTS.md) and types of
  * their responses, shared by all tabs of the UI.
  *
  *   const { list, tags } = await api<SearchResponse>("POST", "/snippet/search", { tags: ["css"] });
@@ -11,7 +11,7 @@
  *   try { ... } catch (e) { const { status, json } = e as ApiError; }
  *
  * Every response of an endpoint which talks to matcher has "left_sec" (seconds to the idle stop of the matcher
- * process, ../express/ENDPOINTS.md). api() passes it to whoever listens - MatcherStatus.tsx counts down from it:
+ * process, docs/ENDPOINTS.md). api() passes it to whoever listens - MatcherStatus.tsx counts down from it:
  *
  *   const off = onLeftSec((left_sec) => console.log(`matcher stops in ${left_sec} sec`));
  *   off(); // stop listening
@@ -49,7 +49,7 @@ export type SnippetSyncRow = {
 
 /**
  * Added to every element of a list of snippets asked with ?sync=1 (/snippet/search, /matcher -
- * ../express/ENDPOINTS.md "?sync=1"), drawn by SnippetSync.tsx.
+ * docs/ENDPOINTS.md "?sync=1"), drawn by SnippetSync.tsx.
  */
 export type SnippetSync = {
   // true: the same in every md file which lists it (or listed nowhere), false: differs somewhere, null: unknown
@@ -145,7 +145,7 @@ export type PropagateMdFile = {
 };
 
 /**
- * Response of PUT /agents_md/snippet with "propagate" (../express/ENDPOINTS.md):
+ * Response of PUT /agents_md/snippet with "propagate" (docs/ENDPOINTS.md):
  *   "dryrun" - nothing was written, md_files say what would happen (no "meta" / "body" in the response)
  *   true     - the snippet was saved (response has it, as usual) and md files were updated
  */
@@ -170,7 +170,7 @@ export type PropagateResponse = Partial<Snippet> & {
 };
 
 /**
- * Response of DELETE /agents_md/snippet with "propagate" (../express/ENDPOINTS.md):
+ * Response of DELETE /agents_md/snippet with "propagate" (docs/ENDPOINTS.md):
  *   "dryrun" - nothing was written. projects: the ones which list the snippet (with project_dir_abs, md_files)
  *   true     - the snippet was deleted. projects: the ones whose json file was rewritten (error: write failed)
  */

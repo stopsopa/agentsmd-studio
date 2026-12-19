@@ -1,6 +1,6 @@
 # 012 - changed body of a snippet -> md files of projects
 
-`../../../CHANGE_SNIPPET_CONTENT.md`: cmd `update_from_snippet` and cmd `update` with `propagate`.
+`docs/CHANGE_SNIPPET_CONTENT.md`: cmd `update_from_snippet` and cmd `update` with `propagate`.
 
 Generated before the first request (all `out.*`):
 

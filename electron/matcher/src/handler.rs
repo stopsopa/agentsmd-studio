@@ -1,5 +1,5 @@
 /*
- * One request ("data" of the line received on the socket) -> json of the answer. Full spec: MATCHER.md "Requests".
+ * One request ("data" of the line received on the socket) -> json of the answer. Full spec: docs/MATCHER.md "Requests".
  *
  *   {"cmd":"tags"}                                   -> {"tags":[...],"errors":[...]}
  *   {"cmd":"match","file":"/abs/AGENTS.md"}          -> {"md_file":"...","list":[...],"tags":[...],"errors":[...]}
@@ -177,7 +177,7 @@ fn compare_texts(data: &Json) -> Result<String, Failure> {
  *  "old":"/abs/reports/2026-12-13_10-15-02_css__nesting/old.md","new":"/abs/.../new.md","dryrun":true}
  *
  * One md file of one project: the body of a snippet from the file "old" is replaced there with the body from the
- * file "new" (propagate::update_md_file(), ../../CHANGE_SNIPPET_CONTENT.md). Called by update.sh of a report
+ * file "new" (propagate::update_md_file(), docs/CHANGE_SNIPPET_CONTENT.md). Called by update.sh of a report
  * through cli/matcher.sh, which makes "old" / "new" absolute.
  *
  *   snippet, project, md_file - as the json file of the project names them, all required
@@ -378,7 +378,7 @@ fn project_name(data: &Json) -> Result<String, Failure> {
  *   "name":..,"dryrun":true,"deleted":false,"remaining":[{"md_file":"AGENTS.md","snippets":["css/a.md"]}]
  *
  * "remaining": md files which still have text of any snippet of the library. Not empty: the real run is refused
- * with 409 - the text has to be removed first (the UI does it one by one, ../../ui/UI.md "Delete mode").
+ * with 409 - the text has to be removed first (the UI does it one by one, docs/UI.md "Delete mode").
  * Already deleted: answered as deleted, nothing is written (the same request can be delivered twice).
  * 400 no name, 404 no such json file, 422 invalid json file.
  */
@@ -503,7 +503,7 @@ fn project_status(state: &mut State, data: &Json) -> Result<String, Failure> {
 
 /**
  * {"cmd":"snippets"} - every valid snippet of the library: is it exactly the same (similarity 100) in every md
- * file of every project which lists it in "snippets" (projects.rs snippets_status(), MATCHER.md "Snippets in sync").
+ * file of every project which lists it in "snippets" (projects.rs snippets_status(), docs/MATCHER.md "Snippets in sync").
  * 500 when AGENTS_MD_STORAGE/projects was not set on start.
  */
 fn snippets_status(state: &State) -> Result<String, Failure> {
@@ -537,7 +537,7 @@ fn search_snippets(state: &State, data: &Json) -> Result<String, Failure> {
 /**
  * {"cmd":"projects_search","query":{"name":"play app","snippets":"grug","priority":["snippets"]}} - ranks projects
  * kept in memory (projects.rs) against a fuzzy query, nothing is read from the disk (projects_search.rs,
- * MATCHER.md "Search of projects"). No "query" is the same as {}: all projects.
+ * docs/MATCHER.md "Search of projects"). No "query" is the same as {}: all projects.
  * 400 wrong query, 500 when AGENTS_MD_STORAGE/projects was not set on start.
  */
 fn search_projects(state: &State, data: &Json) -> Result<String, Failure> {

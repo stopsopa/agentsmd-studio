@@ -1,5 +1,5 @@
 /**
- * Env vars of the tool (AGENTS_MD_*, ../CONTEXT.md "Env vars") for the app: where they come from, are they good,
+ * Env vars of the tool (AGENTS_MD_*, docs/CONTEXT.md "Env vars") for the app: where they come from, are they good,
  * and saving them.
  *
  * Why: express (../express), the matcher binary and the shell scripts (../cli/matcher.sh, ../matcher/request.sh)

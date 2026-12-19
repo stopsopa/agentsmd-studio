@@ -1,12 +1,12 @@
 /**
- * Tab "Matcher": UI for the /agents_md/matcher endpoint (see ../express/ENDPOINTS.md).
+ * Tab "Matcher": UI for the /agents_md/matcher endpoint (see docs/ENDPOINTS.md).
  *
  * 1. enter absolute path to *.md file (AGENTS.md, CLAUDE.md, ...) - remembered in localStorage
  * 2. "Run matcher" calls POST /agents_md/matcher and loads ../config.json (config.ts - live, not bundled,
  *    so the file can be edited between runs)
  * 3. table of all snippets: matching / not matching, similarity, line ranges, description, created.
  *    Matching (green row, "yes"): similarity >= "similarity_threshold_percentage" of the config
- *    (../CONTEXT.md "config.json"). Position found by matcher but similarity below it: not matching,
+ *    (docs/CONTEXT.md "config.json"). Position found by matcher but similarity below it: not matching,
  *    the row can still be clicked to see what was found.
  * 4. click on a row highlights its match (similarity_start-end) in the content of the md file and scrolls to it
  *

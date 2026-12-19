@@ -2,7 +2,7 @@
  * Check of the env vars of agents_md, done once when the server starts: ../index.ts calls it when that module
  * is loaded (imported by ../../../../../../server.ts) and throws with the problems.
  * EVERY env var with the prefix AGENTS_MD_ has to exist and has to make sense, otherwise the server doesn't start
- * (../../CHANGE_SNIPPET_CONTENT.md "Env vars"). The matcher binary (../../matcher/src/main.rs) and the shell
+ * (docs/CHANGE_SNIPPET_CONTENT.md "Env vars"). The matcher binary (../../matcher/src/main.rs) and the shell
  * scripts (../../matcher/request.sh, ../../cli/matcher.sh) check the same list on their own.
  *
  * Why on start and not when a request comes: a missing variable used to fail only single requests (500),

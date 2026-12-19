@@ -77,7 +77,7 @@ export function searchBody({ description, body, path, dir, tags, priority }: Que
 }
 
 /**
- * How the binary builds the score for the given order (../matcher/MATCHER.md "Score"), as text:
+ * How the binary builds the score for the given order (docs/MATCHER.md "Score"), as text:
  * only criteria which have something to search for count, weight halves with every position.
  *
  *   formula(["tags", "description", "dir", "body"], ["description", "tags", "dir"])

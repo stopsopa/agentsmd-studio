@@ -1,7 +1,7 @@
 /**
  * Modal ("popover-react-modal-dialog" skill) which deletes a snippet from the library - and from the projects
  * which use it. Opened by "delete" of a row of the tab "Snippets" (SearchTab.tsx), it is also the confirmation.
- * Design: ../CHANGE_SNIPPET_CONTENT.md "Delete of a snippet", endpoint: ../express/ENDPOINTS.md "DELETE".
+ * Design: docs/CHANGE_SNIPPET_CONTENT.md "Delete of a snippet", endpoint: docs/ENDPOINTS.md "DELETE".
  *
  *   <SnippetDelete
  *     file={removing}                    // path of the snippet, null: closed

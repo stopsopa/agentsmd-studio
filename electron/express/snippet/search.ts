@@ -11,7 +11,7 @@
  *     "priority": ["tags", "description"]
  *   }
  *
- * Every key is optional. Searching itself is done by the matcher process (../../matcher/MATCHER.md "Search"),
+ * Every key is optional. Searching itself is done by the matcher process (docs/MATCHER.md "Search"),
  * asked through the socket (see ../lib/matcherClient.ts):
  *
  *   {"cmd": "search", "query": <body of the request>}
@@ -24,7 +24,7 @@
  * project which lists it: "in_sync" + "md_files" in every element of "list", top level "sync_error"
  * (withSnippetsSync() of ../lib/snippetsSync.ts, described there).
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

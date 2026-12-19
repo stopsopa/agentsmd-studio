@@ -1,6 +1,6 @@
 /*
  * Watches AGENTS_MD_STORAGE/snippets (recursively) and keeps the state in sync with changes made outside of this
- * process: editor, git checkout, mv, rm -rf ... Full picture: MATCHER.md "Watcher".
+ * process: editor, git checkout, mv, rm -rf ... Full picture: docs/MATCHER.md "Watcher".
  *
  * Crate `notify` delivers events of the system (FSEvents on macOS, inotify on Linux). What exactly an event
  * means differs between systems (rename can be one event or two, a moved directory gives no events for files

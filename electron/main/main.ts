@@ -2,7 +2,7 @@
  * Main process of AgentsMD Studio (entry of electron, "main" of package.json). Executed by electron directly as
  * TypeScript (native type stripping of its node), nothing is compiled / bundled for this process.
  *
- * The app is a window around what used to be a page of a dev server (../CONTEXT.md): ./server.ts serves ../ui
+ * The app is a window around what used to be a page of a dev server (docs/CONTEXT.md): ./server.ts serves ../ui
  * and the /agents_md endpoints of ../express on a random port of 127.0.0.1, the window loads it.
  *
  * Steps:

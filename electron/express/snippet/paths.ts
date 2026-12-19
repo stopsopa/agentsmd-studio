@@ -16,7 +16,7 @@
  * Done in node only, no matcher binary. Directory which doesn't exist (yet) is not an error: empty list -
  * the user is just typing a new directory.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import fs from "node:fs/promises";
 import path from "node:path";

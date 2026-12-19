@@ -1,6 +1,6 @@
 /**
  * What the save of a snippet does / did with md files of projects which list it - the list returned by
- * PUT /agents_md/snippet with "propagate" (../express/ENDPOINTS.md, ../CHANGE_SNIPPET_CONTENT.md).
+ * PUT /agents_md/snippet with "propagate" (docs/ENDPOINTS.md, docs/CHANGE_SNIPPET_CONTENT.md).
  * Shown by the form of a snippet (SnippetEditor.tsx) in both steps of the save:
  *
  *   <SnippetPropagate data={plan} />     "propagate": "dryrun" - what WOULD happen, nothing was written yet

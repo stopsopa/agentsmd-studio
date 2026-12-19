@@ -57,7 +57,7 @@
  *   7. Commands which use the network can't ask for a password (GIT_TERMINAL_PROMPT=0) and are killed after
  *      NETWORK_TIMEOUT_MS.
  *
- * Details: ../ENDPOINTS.md "Git of AGENTS_MD_STORAGE"
+ * Details: docs/ENDPOINTS.md "Git of AGENTS_MD_STORAGE"
  */
 import fs from "node:fs";
 

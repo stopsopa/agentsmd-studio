@@ -1,6 +1,6 @@
 # 011 - cmd `compare`
 
-How much a text changed: `old` vs `new`, scored by the algorithm of cmd `match` (MATCHER.md "compare"). Nothing is
+How much a text changed: `old` vs `new`, scored by the algorithm of cmd `match` (docs/MATCHER.md "compare"). Nothing is
 read from the disk, the library of snippets is empty (`out.snippets`).
 
 Answer: `similarity` (the lower of the two), `new_in_old` (new text looked for in the old one), `old_in_new`.

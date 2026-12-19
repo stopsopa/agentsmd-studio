@@ -1,5 +1,5 @@
 #
-# Sends one request to the matcher process and prints its response (one line of json). See MATCHER.md "Requests".
+# Sends one request to the matcher process and prints its response (one line of json). See docs/MATCHER.md "Requests".
 # The process is started when it is not running - done by the generic bridge
 # bash/socket/socket_on_demand/onDemandSocket.sh (shell equivalent of onDemandSocket.ts), this script only
 # knows where the matcher binary is.
@@ -26,7 +26,7 @@
 #   # stop the process now (e.g. after "xx compile", to not wait for AGENTS_MD_MATCHER_KEEP_ALIVE_SEC with the old binary)
 #   echo '{"cmd":"stop"}' | /bin/bash pages/ai/xx/agents_md/matcher/request.sh
 #
-# Env vars - every AGENTS_MD_* one is required, there are no defaults (../CHANGE_SNIPPET_CONTENT.md "Env vars").
+# Env vars - every AGENTS_MD_* one is required, there are no defaults (docs/CHANGE_SNIPPET_CONTENT.md "Env vars").
 # Checked here before anything is sent, all missing ones are listed together:
 #   AGENTS_MD_MATCHER_SOCKET         - unix socket of the process
 #   AGENTS_MD_STORAGE            - data directory of agents_md (config.json, snippets/, projects/ - json files of

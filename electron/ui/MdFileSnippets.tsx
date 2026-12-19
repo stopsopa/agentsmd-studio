@@ -31,7 +31,7 @@
  *      The user makes both sides the same.
  *   4. "Apply" (active when both sides are the same):
  *        - resolved text without the context differs from the body of the snippet: the snippet is saved the same
- *          way the form of a snippet saves it (SnippetEditor.tsx, ../CHANGE_SNIPPET_CONTENT.md "Save in two steps"),
+ *          way the form of a snippet saves it (SnippetEditor.tsx, docs/CHANGE_SNIPPET_CONTENT.md "Save in two steps"),
  *          description and tags kept:
  *            a. dry run (PUT /agents_md/snippet, "propagate": "dryrun"), nothing is written
  *            b. always: the diff is replaced with the list of md files of projects which list the snippet
@@ -1196,7 +1196,7 @@ export default function MdFileSnippets({
         }
       >
         {/*
-          steps of the save of a changed snippet (CHANGE_SNIPPET_CONTENT.md): md files of projects which list it,
+          steps of the save of a changed snippet (docs/CHANGE_SNIPPET_CONTENT.md): md files of projects which list it,
           shown instead of the diff. plan - what would happen (nothing written yet), done - what happened
         */}
         {step === "plan" && (

@@ -9,14 +9,14 @@
  *
  *   {"cmd": "create", "file": ..., "meta": ..., "body": ...}
  *
- * Steps in matcher (../../matcher/MATCHER.md "create"):
+ * Steps in matcher (docs/MATCHER.md "create"):
  *   1. validate "file" (can't exist yet -> 409) and payload (meta.description and body are mandatory,
  *      meta.tags optional)
  *   2. create missing directories of "file"
  *   3. write the file, "created" in metadata is generated there (anything sent in meta.created is ignored)
  *   4. respond with the snippet (the same form as GET) -> 201 here
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

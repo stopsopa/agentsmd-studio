@@ -1,5 +1,5 @@
 /**
- * Runs the matcher binary (../../matcher/target/release/matcher, spec: ../../matcher/MATCHER.md) directly
+ * Runs the matcher binary (../../matcher/target/release/matcher, spec: docs/MATCHER.md) directly
  * from node, without a shell script in between - for its modes which don't need an md file:
  *
  *   find "${AGENTS_MD_STORAGE}/snippets" -type f -name '*.md' | matcher --search <(echo "${JSON}")

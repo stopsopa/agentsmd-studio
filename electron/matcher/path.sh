@@ -12,7 +12,7 @@
 #   pwd = tests/001 of this directory    ->  ../../target/release/matcher
 #
 #   # typical use
-#   # the binary is a process behind a unix socket (see MATCHER.md), normally started by request.sh / express.
+#   # the binary is a process behind a unix socket (see docs/MATCHER.md), normally started by request.sh / express.
 #   # By hand, for debugging:
 #   MATCHER="$(/bin/bash pages/ai/xx/agents_md/matcher/path.sh)"
 #   AGENTS_MD_MATCHER_SOCKET=var/agents_md_matcher.sock AGENTS_MD_STORAGE=/abs/agents_md_data "${MATCHER}"

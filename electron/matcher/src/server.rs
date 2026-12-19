@@ -2,7 +2,7 @@
  * The process behind a unix socket: rust implementation of the process side of
  * bash/socket/socket_on_demand/onDemandSocket.ts (lifecycle and protocol of its serve(), described at the top
  * of that file and in SERVER_AND_PROCESS.md next to it). createClient() from there and onDemandSocket.sh
- * work with it as it is. Matcher specific description: MATCHER.md "Process".
+ * work with it as it is. Matcher specific description: docs/MATCHER.md "Process".
  *
  * Protocol (lines of json, "\n" terminated):
  *   request:    client connects, sends {"type":"request","data":...}

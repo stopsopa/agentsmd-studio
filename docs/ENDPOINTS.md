@@ -1,7 +1,10 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/express/` of the repository - the document lived there before it was moved to `docs/`.
+
 # agents_md endpoints
 
 Endpoints of the local dev server (`server.ts`) for the snippet matcher
-(`../matcher/MATCHER.md`). They exist only on the dev server, not on GitHub Pages.
+(`MATCHER.md`). They exist only on the dev server, not on GitHub Pages.
 
 ## How it is wired
 
@@ -43,7 +46,7 @@ Directory with snippets used by **all** endpoints (usually `pages/ai/xx/agents_m
 
 - absolute path or relative to `AGENTS_MD_WORKDIR`, has to exist and be a directory
 - **all `AGENTS_MD_*` env vars are required and checked when `server.ts` starts**: `index.ts` does it when the
-  module is loaded (`lib/envCheck.ts`, `../CONTEXT.md` "Env vars") - importing the router is enough. With
+  module is loaded (`lib/envCheck.ts`, `CONTEXT.md` "Env vars") - importing the router is enough. With
   a missing / wrong one it throws, the server doesn't start and lists all the problems.
   Exception: CI (env var `CI`) - the problems are only printed, the endpoints answer `500` there.
 - still read on every request too
@@ -57,7 +60,7 @@ Directory with snippets used by **all** endpoints (usually `pages/ai/xx/agents_m
 Handlers don't execute any command. They send json to the **matcher process** over a unix socket
 (`lib/matcherClient.ts`, built on `createClient()` of `/bash/socket/socket_on_demand/onDemandSocket.ts`)
 and return its answer. Matcher keeps all snippets parsed in memory, in sync with the disk
-(`../matcher/MATCHER.md` "State in memory"), so nothing is read again on every request.
+(`MATCHER.md` "State in memory"), so nothing is read again on every request.
 
 - nobody starts the process by hand: the first request starts the binary `../matcher/target/release/matcher`
   (has to be compiled: `xx compile` in `../matcher`, otherwise `500` with that hint), it stops itself after
@@ -94,7 +97,7 @@ and return its answer. Matcher keeps all snippets parsed in memory, in sync with
 
 - **matcher is the one who writes snippets** (`POST` / `PUT` / `DELETE /agents_md/snippet` only forward),
   and it watches the directory for changes made by hand
-- endpoint -> request sent to matcher (`cmd`, described in `../matcher/MATCHER.md` "Requests"):
+- endpoint -> request sent to matcher (`cmd`, described in `MATCHER.md` "Requests"):
 
   | endpoint                         | `cmd`                                  |
   | -------------------------------- | -------------------------------------- |
@@ -122,12 +125,12 @@ Every response of an endpoint which talks to matcher (all except `/snippet/paths
 process. The request just restarted the countdown of the process, so it is the whole
 `AGENTS_MD_MATCHER_KEEP_ALIVE_SEC` (`60` when not set). Added by `matcherRequest()` of `lib/matcherClient.ts`.
 
-The UI counts down from the last `left_sec` it received (`../ui/UI.md`) instead of polling `/matcher/status`.
+The UI counts down from the last `left_sec` it received (`UI.md`) instead of polling `/matcher/status`.
 
 ## `tags` and `errors` in every response
 
 Snippets can have tags (`tags` in the metadata section, which is yaml: a sequence or one line `tags: a, b`,
-see `../matcher/MATCHER.md` "Tags"). `POST` / `PUT /agents_md/snippet` always write the one line form, with values
+see `MATCHER.md` "Tags"). `POST` / `PUT /agents_md/snippet` always write the one line form, with values
 quoted when needed (`description: "Rule: use css"`), so snippets saved through the api are always valid yaml.
 
 Every answer of matcher ends with two fields and endpoints pass them through, **also in error responses
@@ -135,7 +138,7 @@ Every answer of matcher ends with two fields and endpoints pass them through, **
 
 - `tags` - all tags of all valid snippets: distinct, sorted, lowercase
 - `errors` - `string[]`, one message per invalid snippet of the library (no metadata section, invalid yaml, empty
-  file ... see `../matcher/MATCHER.md` "Errors"). Invalid snippets don't break anything: they are skipped by
+  file ... see `MATCHER.md` "Errors"). Invalid snippets don't break anything: they are skipped by
   `/matcher`, `/snippet/search` and `/snippet/tags`, and listed here (and in the log of the process) until fixed.
 
 UI should replace its list of tags (to choose from) with `tags` of every response - it is always the full,
@@ -188,7 +191,7 @@ curl -X POST "http://localhost:${NODE_API_PORT}/agents_md/matcher" \
 
 ### Response 200
 
-All fields of matcher (see `../matcher/MATCHER.md` "match": positions + `description`, `created`, `tags` of every
+All fields of matcher (see `MATCHER.md` "match": positions + `description`, `created`, `tags` of every
 snippet, top level `tags` and `errors`) + `md_content`:
 
 ```json
@@ -273,9 +276,9 @@ curl "http://localhost:${NODE_API_PORT}/agents_md/matcher/status" | jq
 - `left_sec` - seconds to the idle stop of the process (every request to matcher sets it back to `keep_alive_sec`),
   `null` when not running
 - `pid` - of the process, `null` when not running
-- the check connects to the socket directly and sends `{"type":"status"}` (`../matcher/MATCHER.md` "Protocol"):
+- the check connects to the socket directly and sends `{"type":"status"}` (`MATCHER.md` "Protocol"):
   the only message which doesn't restart the countdown. So it **never starts the process and doesn't prolong its
-  life**. The UI calls it once, when the page is opened (`../ui/UI.md`)
+  life**. The UI calls it once, when the page is opened (`UI.md`)
 - no `tags` / `errors` (matcher is not asked)
 
 | status | when                                  |
@@ -295,7 +298,7 @@ curl -X POST "http://localhost:${NODE_API_PORT}/agents_md/matcher/stop" | jq
 { "stopped": true, "pid": 4242 }
 ```
 
-- connects to the socket directly and sends `{"type":"kill"}` (`../matcher/MATCHER.md` "Protocol"): the process
+- connects to the socket directly and sends `{"type":"kill"}` (`MATCHER.md` "Protocol"): the process
   answers, finishes responses in progress, removes its socket file and lock, and ends with **exit 1**
   (idle stop and cmd `stop` end with `0`)
 - never starts the process: not running -> `{ "stopped": false, "pid": null }`, not an error
@@ -309,7 +312,7 @@ curl -X POST "http://localhost:${NODE_API_PORT}/agents_md/matcher/stop" | jq
 ## POST /agents_md/matcher/compare
 
 How much a text changed: the old and the new version scored by the algorithm matcher uses to find snippets in md
-files (cmd `compare`, `../matcher/MATCHER.md` "compare"). Module `matcherCompare.ts`. Nothing is read from the disk.
+files (cmd `compare`, `MATCHER.md` "compare"). Module `matcherCompare.ts`. Nothing is read from the disk.
 
 Used by the form of a snippet (`../ui/SnippetEditor.tsx`): the browser keeps the body as it was loaded and sends it
 with the edited one while the user types (debounced), the score is shown on the left of "Save changes".
@@ -443,7 +446,7 @@ So nothing outside of `AGENTS_MD_STORAGE/snippets` can be read / written / delet
 }
 ```
 
-- metadata section is parsed by matcher as regular yaml (`../matcher/MATCHER.md` "Metadata section of a snippet")
+- metadata section is parsed by matcher as regular yaml (`MATCHER.md` "Metadata section of a snippet")
 - `meta.description` / `meta.created` - `null` when missing (`descripton` typo is accepted as `description`)
 - `meta.tags` - tags of the snippet: lowercase, distinct, `[]` when the snippet has none (`tag` key is read too)
 - `meta.relative_path` - path relative to `AGENTS_MD_STORAGE/snippets`
@@ -515,7 +518,7 @@ Json body: `file` (has to exist), `meta.description`, `body` - all mandatory, th
   Not sent, empty or the same as `file` - no move.
   **Projects follow the move**: matcher replaces the old path with the new one in `snippets` of every md file of
   every project which lists the snippet - in its memory and in the json files of `AGENTS_MD_STORAGE/projects`
-  (`../matcher/MATCHER.md` "update"). Only then the response has `projects`: projects which listed the snippet,
+  (`MATCHER.md` "update"). Only then the response has `projects`: projects which listed the snippet,
   `[{ "name": "github.com:a__b.git", "error": null }]` (`error`: json file of that project couldn't be written).
 
   ```bash
@@ -525,7 +528,7 @@ Json body: `file` (has to exist), `meta.description`, `body` - all mandatory, th
   ```
 
 - `propagate` (optional) - **a changed body is written also to md files of projects which list the snippet**
-  (`../CHANGE_SNIPPET_CONTENT.md`, matcher: `../matcher/MATCHER.md` "update", "update_from_snippet").
+  (`CHANGE_SNIPPET_CONTENT.md`, matcher: `MATCHER.md` "update", "update_from_snippet").
   The form of a snippet in the UI saves in two steps:
 
   ```bash
@@ -610,7 +613,7 @@ Response `200`:
 ```
 
 `propagate` (optional, json body or query: `dryrun` / `true`) - **the snippet is also removed from projects which
-list it** (`../CHANGE_SNIPPET_CONTENT.md` "Delete of a snippet", matcher: `../matcher/MATCHER.md` "delete").
+list it** (`CHANGE_SNIPPET_CONTENT.md` "Delete of a snippet", matcher: `MATCHER.md` "delete").
 The UI (`../ui/SnippetDelete.tsx`) always deletes in these two steps:
 
 ```bash
@@ -645,7 +648,7 @@ curl -X DELETE "http://localhost:${NODE_API_PORT}/agents_md/snippet?file=css/nes
 
 - with `propagate` (here and in `PUT`): before matcher is asked the server runs
   `[AGENTS_MD_STORAGE]/reports/../scripts/coordinate.sh` (`dryrun`: no arguments, `true`: `--force`) - waiting reports of
-  older changes first (`lib/coordinate.ts`, `../CHANGE_SNIPPET_CONTENT.md`). Response gets
+  older changes first (`lib/coordinate.ts`, `CHANGE_SNIPPET_CONTENT.md`). Response gets
   `"coordinate": { "script", "args", "code", "output", "error" }`. It never fails the request
 - `projects` of the dry run: projects which list the snippet. Of the real run: `[{ "name", "error" }]` - projects
   whose json file was rewritten (the snippet taken off their `snippets`)
@@ -672,7 +675,7 @@ curl -X POST "http://localhost:${NODE_API_PORT}/agents_md/snippet/search" \
 ```
 
 **The search itself is done by the matcher process**, the endpoint only passes the query and returns the answer.
-Everything about how it searches is documented in `../matcher/MATCHER.md` "Search": fuzzy and counting rules,
+Everything about how it searches is documented in `MATCHER.md` "Search": fuzzy and counting rules,
 how `priority` builds the final `score`, format of the answer. The endpoint sends (see "Matcher process"):
 
 ```json
@@ -733,7 +736,7 @@ Answer of matcher as it is (+ top level `errors`, see "`tags` and `errors` in ev
 
 ### `?sync=1`: snippets in sync with md files of projects
 
-`POST /agents_md/snippet/search?sync=1` - also asks matcher cmd `snippets` (`../matcher/MATCHER.md`
+`POST /agents_md/snippet/search?sync=1` - also asks matcher cmd `snippets` (`MATCHER.md`
 "Snippets in sync"): is every snippet **exactly** the same (similarity `100`) in every md file of every project which
 lists it in `snippets`. Used by the list of the tab "Snippets".
 
@@ -776,7 +779,7 @@ curl "http://localhost:${NODE_API_PORT}/agents_md/snippet/tags" | jq
 { "tags": ["config", "css", "node", "typescript"], "errors": [] }
 ```
 
-Answered by the matcher process (`../matcher/MATCHER.md` "Tags"), request `{"cmd":"tags"}`.
+Answered by the matcher process (`MATCHER.md` "Tags"), request `{"cmd":"tags"}`.
 
 The same `tags` (and `errors`) come with every response of the other endpoints which talk to matcher
 (see "`tags` and `errors` in every response"), so this endpoint is needed only when none of them was just called.
@@ -795,7 +798,7 @@ Used by the field "Dir" of the tab "Snippets" in the UI (suggestions while typin
 curl "http://localhost:${NODE_API_PORT}/agents_md/snippet/dirs?q=no" | jq
 ```
 
-Answered by the matcher process (`../matcher/MATCHER.md` "Dirs"), request `{"cmd":"dirs","query":"no"}`.
+Answered by the matcher process (`MATCHER.md` "Dirs"), request `{"cmd":"dirs","query":"no"}`.
 
 Parameter `q` (query) - the phrase, optional (missing / empty = all directories).
 
@@ -870,7 +873,7 @@ Parameter `q` (query) - what the user typed so far, optional (missing / empty = 
 One snippet added to many md files of projects at once (`snippet/addToProjects.ts`, button "add to projects" of the tab
 "Snippets"): its body is appended at the end of every md file and its path put on `snippets` of that md file in the
 json file of the project. Bridge only: forwarded to matcher as cmd `add_snippet` - rules of every md file and the
-answer: `../matcher/MATCHER.md` "add_snippet".
+answer: `MATCHER.md` "add_snippet".
 
 ```bash
 curl -X POST "http://localhost:${NODE_API_PORT}/agents_md/snippet/add_to_projects" \
@@ -888,7 +891,7 @@ One snippet detached from many md files of projects at once (`snippet/removeFrom
 projects" of the tab "Snippets"): its body is cut out of every md file and its path taken off `snippets` of that md
 file in the json file of the project. **The snippet itself stays in the library** (`DELETE /agents_md/snippet` with
 `propagate` removes it too). Bridge only: forwarded to matcher as cmd `remove_snippet` - rules of every md file and
-the answer: `../matcher/MATCHER.md` "remove_snippet".
+the answer: `MATCHER.md` "remove_snippet".
 
 ```bash
 curl -X POST "http://localhost:${NODE_API_PORT}/agents_md/snippet/remove_from_projects" \
@@ -1005,9 +1008,9 @@ Response of `GET`, `POST`, `PUT /project` (and every element of `list` of `/proj
 - `GET /project/list`: `{ "list": [...], "errors": [] }` - sorted by `name`, `errors`: one message per invalid json
   file. Files whose name is not a name of a project are skipped.
 - `GET /project/list?sync=1`: also sync of md files with their `snippets` (cmd `projects` of matcher,
-  `../matcher/MATCHER.md` "Projects"). Every element of `list` gets `in_sync` (`true` / `false` / `null` = matcher
+  `MATCHER.md` "Projects"). Every element of `list` gets `in_sync` (`true` / `false` / `null` = matcher
   didn't answer) and `sync` (`[{ md_file, md_file_abs, exists, in_sync, missing, extra, conflicts, error }]` / `null`;
-  `conflicts` and what is left out of `extra`: ../matcher/MATCHER.md "Overlapping snippets"), top level
+  `conflicts` and what is left out of `extra`: MATCHER.md "Overlapping snippets"), top level
   gets `threshold` and `sync_error` (message / `null`). Matcher failing doesn't fail the list.
   Matcher gets `AGENTS_MD_STORAGE/projects` + `AGENTS_MD_WORKDIR` (resolved) when express starts it.
 
@@ -1028,7 +1031,7 @@ Response of `GET`, `POST`, `PUT /project` (and every element of `list` of `/proj
   `snippets` = paths of snippets listed by md files of the project), `snippets_list` (string[], exact paths of
   snippets - part of the score of `snippets`: percent of them the project lists) and `priority` (string[], names of these keys,
   the first is the most important). **The search itself is done by the matcher process** (cmd `projects_search`,
-  `../matcher/MATCHER.md` "Search of projects"): it already keeps all json files of projects in memory and in sync
+  `MATCHER.md` "Search of projects"): it already keeps all json files of projects in memory and in sync
   with the disk, so no file is read and express keeps no list of its own. The body is forwarded as `query`, the
   answer passed through: `{ "list": [{ name, score, scores: { name, project_dir, md_files, snippets }, project_dir,
 md_files, error }], "tags", "errors", "left_sec" }`.
@@ -1134,7 +1137,7 @@ written as in a terminal - quotes, `\` + new line to continue:
 ### Md file of a project: /agents_md/project/md_file
 
 Content of one md file of a project, read and saved where it really is: `project_dir_abs / md_file`.
-Used by the editor under the table of the tab "Project" (`../ui/UI.md`).
+Used by the editor under the table of the tab "Project" (`UI.md`).
 
 | verb  | action | module                 | success |
 | ----- | ------ | ---------------------- | ------- |
@@ -1161,7 +1164,7 @@ curl -X PUT "http://localhost:${NODE_API_PORT}/agents_md/project/md_file" \
   **Only when the md file itself was written** (`200`) - never on `409`. Not sent: the json is not touched.
 - size of the `PUT` body is limited by `express.json()` of `server.ts` (default 100kb)
 
-- `PUT ...?delete=true`: **delete mode** (`../ui/UI.md` "Delete mode") - `content` is the md file without the text of a
+- `PUT ...?delete=true`: **delete mode** (`UI.md` "Delete mode") - `content` is the md file without the text of a
   snippet, the json of the project is not touched, also when `snippets` is sent. The md file and the list don't agree
   then, on purpose: the list is kept for a restore. The save sequence is the same.
 
@@ -1222,7 +1225,7 @@ to save over a different one until the user approves it.
    in the browser.** It switches the protection off, so never send it from anywhere else (no "force save" button,
    no scripts) - a save which didn't go through the diff always sends the md5 it has.
 
-In the UI: `../ui/MdFileEditor.tsx` (`../ui/UI.md` "Save sequence").
+In the UI: `../ui/MdFileEditor.tsx` (`UI.md` "Save sequence").
 
 | status | when                                                                                    |
 | ------ | --------------------------------------------------------------------------------------- |

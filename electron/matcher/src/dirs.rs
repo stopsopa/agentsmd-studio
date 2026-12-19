@@ -1,5 +1,5 @@
 /*
- * cmd "dirs": directories of the library which match a typed phrase. Full spec: MATCHER.md "Dirs".
+ * cmd "dirs": directories of the library which match a typed phrase. Full spec: docs/MATCHER.md "Dirs".
  * Made for the field "dir" of the search in the UI: suggestions while typing.
  *
  *   echo '{"cmd":"dirs","query":"no"}' | /bin/bash request.sh

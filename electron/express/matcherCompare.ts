@@ -1,7 +1,7 @@
 /**
  * Express handler: how much a text changed - asks the matcher process (cmd "compare", see lib/matcherClient.ts)
  * to score the old and the new version of a text with the very same algorithm which finds snippets in md files
- * (exact substring = 100, otherwise Sellers on lines, ../matcher/MATCHER.md "compare").
+ * (exact substring = 100, otherwise Sellers on lines, docs/MATCHER.md "compare").
  *
  * Created for the form of a snippet (../ui/SnippetEditor.tsx): the browser keeps the body as it was loaded and
  * sends it together with the edited one while the user types (debounced), the score is shown next to "Save changes".
@@ -17,7 +17,7 @@
  *
  * Both texts are compared like bodies of snippets: empty lines at the beginning and at the end don't count.
  *
- * Details: ENDPOINTS.md
+ * Details: docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

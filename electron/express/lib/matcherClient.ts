@@ -1,5 +1,5 @@
 /**
- * The only way express talks to matcher (../../matcher/MATCHER.md): json over a unix socket to the matcher
+ * The only way express talks to matcher (docs/MATCHER.md): json over a unix socket to the matcher
  * process, through createClient() of /bash/socket/socket_on_demand/onDemandSocket.ts.
  *
  * Why: matcher keeps all snippets of AGENTS_MD_STORAGE/snippets parsed in memory (and in sync with the disk),
@@ -180,7 +180,7 @@ function getClient(): Client {
  * Is the matcher process running in the background right now? Used by GET /agents_md/matcher/status.
  *
  * Connects to the socket directly (not through createClient()) and sends {"type":"status"}
- * (../../matcher/MATCHER.md "Protocol"). So unlike matcherRequest():
+ * (docs/MATCHER.md "Protocol"). So unlike matcherRequest():
  *   - it never starts the process
  *   - it doesn't restart the AGENTS_MD_MATCHER_KEEP_ALIVE_SEC countdown ("status" is the only message
  *     which doesn't), so asking about the status doesn't keep the process alive
@@ -276,7 +276,7 @@ export function matcherStatus(): Promise<MatcherStatus> {
  * Stops the matcher process now, it ends with exit 1. Used by POST /agents_md/matcher/stop ("stop" in the UI).
  *
  * Like matcherStatus() it connects to the socket directly and sends {"type":"kill"}
- * (../../matcher/MATCHER.md "Protocol"), so it never starts the process only to stop it.
+ * (docs/MATCHER.md "Protocol"), so it never starts the process only to stop it.
  *
  *   const { stopped, pid } = await matcherKill();
  *

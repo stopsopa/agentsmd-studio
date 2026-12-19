@@ -1,7 +1,7 @@
 /**
  * Shows in the table of snippets (SearchTab.tsx, SnippetPicker.tsx) WHY a row was found: the parts of the text
  * which gave the score are wrapped in <mark class="agents_md_hit agents_md_hit_KIND">. The search itself is done by the matcher - it returns only numbers,
- * so its rules (../matcher/MATCHER.md "Fuzzy", "Counting") are repeated here, only to find what to mark.
+ * so its rules (docs/MATCHER.md "Fuzzy", "Counting") are repeated here, only to find what to mark.
  * Keep both in sync when the rules of the matcher change.
  *
  * Every criterion has its own look (Highlight.css), so it is visible which filter matched which part.

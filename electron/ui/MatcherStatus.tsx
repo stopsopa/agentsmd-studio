@@ -1,8 +1,8 @@
 /**
- * Badge: is the matcher process running in the background right now (see UI.md "Status of the matcher process").
+ * Badge: is the matcher process running in the background right now (see docs/UI.md "Status of the matcher process").
  *
  * No polling. Every response of an endpoint which talks to matcher carries "left_sec" (seconds to the idle stop
- * of the process, ../express/ENDPOINTS.md), api.ts passes it here (onLeftSec):
+ * of the process, docs/ENDPOINTS.md), api.ts passes it here (onLeftSec):
  *   - the last "left_sec" restarts the countdown ("running, stops in 4 min 12 sec"), counted down every second
  *   - countdown reached 0 -> "stopped". The next request of any tab starts the process and the countdown again.
  * GET /agents_md/matcher/status is NOT asked when the page is opened: until the first response with "left_sec"

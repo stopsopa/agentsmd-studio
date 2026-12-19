@@ -1,6 +1,6 @@
 /**
  * Field "file" of the snippet form with suggestions: list of existing directories / files under the field,
- * matching what was typed so far (GET /agents_md/snippet/paths, see ../express/ENDPOINTS.md).
+ * matching what was typed so far (GET /agents_md/snippet/paths, see docs/ENDPOINTS.md).
  *
  *   <FileField id="x" value={path} onChange={setPath} disabled={false} current={null} onConflict={setConflict} />
  *       new snippet (also a clone): value can't be a path of an existing snippet

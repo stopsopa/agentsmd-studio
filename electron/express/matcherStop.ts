@@ -8,7 +8,7 @@
  * Never starts the process (see matcherKill() in lib/matcherClient.ts). The next request of any other
  * endpoint starts a new one as usual. Used by the "stop" button of the UI (../ui/MatcherStatus.tsx).
  *
- * Details: ENDPOINTS.md
+ * Details: docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

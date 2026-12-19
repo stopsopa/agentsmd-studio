@@ -1,7 +1,7 @@
 # AgentsMD Studio
 
 Mac app (Apple Silicon) keeping a library of snippets for `AGENTS.md` / `CLAUDE.md` files and telling which of
-them are present in the md files of your projects. What the tool does: [electron/CONTEXT.md](electron/CONTEXT.md).
+them are present in the md files of your projects. What the tool does: [docs/CONTEXT.md](docs/CONTEXT.md).
 
 - [Install the app](#install-the-app)
 - [First start: settings](#first-start-settings)
@@ -141,7 +141,7 @@ xx dist       # release/AgentsMD-Studio-<version>-arm64.dmg + .zip
 
 - TypeScript of the main process is executed directly by electron (native type stripping), only the UI is bundled
   (`scripts/build.ts`).
-- Layout of the code: [electron/CONTEXT.md](electron/CONTEXT.md), plan and status of the migration: [PLAN.md](PLAN.md).
+- Layout of the code: [docs/CONTEXT.md](docs/CONTEXT.md), plan and status of the migration: [PLAN.md](PLAN.md).
 
 ## Release
 

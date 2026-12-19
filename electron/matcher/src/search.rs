@@ -1,5 +1,5 @@
 /*
- * cmd "search": ranks snippets against a query. Full spec: MATCHER.md "Search".
+ * cmd "search": ranks snippets against a query. Full spec: docs/MATCHER.md "Search".
  *
  *   echo '{"cmd":"search","query":{"tags":["css"]}}' | /bin/bash request.sh
  *

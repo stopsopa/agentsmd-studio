@@ -1,3 +1,6 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/` of the repository - the document lived there before it was moved to `docs/`.
+
 # Finding a section inside a bigger \*.md file (fuzzy substring search)
 
 ## Problem

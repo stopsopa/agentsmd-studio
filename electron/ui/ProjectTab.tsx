@@ -2,7 +2,7 @@
  * Tab "Project": one project, the one named in the url (?t=project&project=github.com:owner__repo.git).
  * Opened by a click on the name of a project in the tab "Projects" (ProjectsTab.tsx).
  *
- * Loaded with GET /agents_md/project?name=... on every change of the param (see ../express/ENDPOINTS.md "Projects").
+ * Loaded with GET /agents_md/project?name=... on every change of the param (see docs/ENDPOINTS.md "Projects").
  * Without the param: only a hint to choose a project in "Projects".
  *
  * Column "md file": links. Click puts the file in the url (&md=AGENTS.md) and MdFileEditor.tsx (tabs with the
@@ -279,7 +279,7 @@ export default function ProjectTab() {
         </div>
       )}
 
-      {/* name of the project and, under it, where it is on the disk: <FileLine> (../CONTEXT.md "Presenting files") */}
+      {/* name of the project and, under it, where it is on the disk: <FileLine> (docs/CONTEXT.md "Presenting files") */}
       <div className="agents_md_project_head">
         <h3 data-testid="agents-md-project-name">{name}</h3>
 

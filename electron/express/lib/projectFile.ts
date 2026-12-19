@@ -55,7 +55,7 @@ export const WORKDIR_ENV = "AGENTS_MD_WORKDIR";
 export const CONFIG_FILE_NAME = "config.json";
 export const SNIPPETS_DIR_NAME = "snippets";
 export const PROJECTS_DIR_NAME = "projects";
-// reports of changed snippets (matcher writes them, ../../CHANGE_SNIPPET_CONTENT.md) and journal.json
+// reports of changed snippets (matcher writes them, docs/CHANGE_SNIPPET_CONTENT.md) and journal.json
 export const REPORTS_DIR_NAME = "reports";
 
 export type MdFile = {
@@ -315,7 +315,7 @@ export async function writeMdFileSnippets(projectsDir: string, name: unknown, md
 
 /**
  * md5 (hex) of a content - the "version" of an md file in GET / PUT /agents_md/project/md_file
- * (../ENDPOINTS.md "Save sequence").
+ * (docs/ENDPOINTS.md "Save sequence").
  *
  *   md5("abc")                        // "900150983cd24fb0d6963f7d28e17f72"
  *   md5(await fs.readFile(file))      // Buffer: of the bytes on the disk

@@ -21,7 +21,7 @@
  *
  * Config is read on every request (useCache: false): a change of the config file works without restart.
  *
- * Details: ENDPOINTS.md "POST /agents_md/prettier"
+ * Details: docs/ENDPOINTS.md "POST /agents_md/prettier"
  */
 import path from "node:path";
 

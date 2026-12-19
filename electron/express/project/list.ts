@@ -7,7 +7,7 @@
  * invalid json files are listed in "errors". Deleted projects ("deleted": true) are skipped.
  *
  * GET /agents_md/project/list?sync=1 - also: is every md file of every project in sync with its "snippets" list
- * (cmd "projects" of the matcher process, which keeps json files of projects in memory - ../../matcher/MATCHER.md
+ * (cmd "projects" of the matcher process, which keeps json files of projects in memory - docs/MATCHER.md
  * "Projects"). Added to every project of "list":
  *
  *   in_sync - true: all md files in sync, false: something to correct, null: matcher didn't say (see sync_error)
@@ -16,7 +16,7 @@
  * and at the top level: "threshold" (similarity_threshold_percentage used) and "sync_error" (message | null) -
  * the list is returned also when matcher fails.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import fs from "node:fs/promises";
 

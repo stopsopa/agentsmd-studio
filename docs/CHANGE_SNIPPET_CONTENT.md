@@ -1,10 +1,13 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/` of the repository - the document lived there before it was moved to `docs/`.
+
 # Change of the content of a snippet -> md files of projects
 
 Status: **implemented** (matcher: `matcher/src/propagate.rs`, `matcher/src/journal.rs`, `matcher/src/crud.rs`
 "update"; tests: `matcher/tests/012`; shell: `cli/matcher.sh`; express: `express/snippet/put.ts`,
 `express/lib/envCheck.ts`; UI: `ui/SnippetEditor.tsx`, `ui/SnippetPropagate.tsx`). Differences between this design
-and the code are listed at the end ("Implementation notes"). Context: [CONTEXT.md](CONTEXT.md), [matcher/MATCHER.md](matcher/MATCHER.md),
-[express/ENDPOINTS.md](express/ENDPOINTS.md), [ui/UI.md](ui/UI.md).
+and the code are listed at the end ("Implementation notes"). Context: [CONTEXT.md](CONTEXT.md), [MATCHER.md](MATCHER.md),
+[ENDPOINTS.md](ENDPOINTS.md), [UI.md](UI.md).
 
 A snippet saved with a changed body leaves every md file which contains it out of sync (flag "not in sync" in the
 UI, cmd `snippets` of matcher). The save of a snippet updates those md files itself, and leaves a report which can

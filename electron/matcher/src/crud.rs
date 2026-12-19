@@ -1,6 +1,6 @@
 /*
  * cmd "get", "create", "update", "delete": the only place which writes to AGENTS_MD_STORAGE/snippets.
- * Full spec: MATCHER.md "Requests".
+ * Full spec: docs/MATCHER.md "Requests".
  * cmd "update" can also update md files of projects which list the snippet ("propagate", see update() below
  * and propagate.rs).
  *
@@ -377,7 +377,7 @@ pub fn create(state: &mut State, data: &Json) -> Result<String, Failure> {
  *     one more key: "projects":[{"name":"github.com:a__b.git","error":null}] - projects which listed it
  *
  * "propagate" (optional) - a changed body goes also to every md file of every project which lists the snippet
- * (propagate.rs, ../../CHANGE_SNIPPET_CONTENT.md):
+ * (propagate.rs, docs/CHANGE_SNIPPET_CONTENT.md):
  *
  *   not sent / null / false - as above: only the snippet is saved
  *   "dryrun"                - NOTHING is written (not the snippet, not md files, no report, no journal). Answer:
@@ -688,7 +688,7 @@ fn update_dryrun(state: &mut State, rel: &str, data: &Json) -> Result<String, Fa
 }
 
 /**
- * cmd "update" with "propagate": true - the real run (../../CHANGE_SNIPPET_CONTENT.md):
+ * cmd "update" with "propagate": true - the real run (docs/CHANGE_SNIPPET_CONTENT.md):
  *
  *   1. journal (journal.rs): the newest entry of the snippet has the key of this request?
  *        done     -> nothing is executed, the stored answer is returned
@@ -853,7 +853,7 @@ fn update_propagate(state: &mut State, rel: &str, data: &Json) -> Result<String,
  * {"cmd":"delete","file":"a/b.md"} - parent directories left empty are removed too.
  *
  * "propagate" (optional) - the deleted snippet is also removed from md files of projects which list it
- * (propagate.rs "Remove mode", ../../CHANGE_SNIPPET_CONTENT.md "Delete of a snippet"):
+ * (propagate.rs "Remove mode", docs/CHANGE_SNIPPET_CONTENT.md "Delete of a snippet"):
  *
  *   not given / null / false - only the snippet file is removed, as before. Projects are not touched
  *   "dryrun"                 - NOTHING is written. Answer: "dryrun":true,"remove":true,"threshold":77,"report":null,
@@ -985,7 +985,7 @@ fn delete_dryrun(state: &mut State, rel: &str) -> Result<String, Failure> {
 }
 
 /**
- * cmd "delete" with "propagate": true - the real run (../../CHANGE_SNIPPET_CONTENT.md "Delete of a snippet"):
+ * cmd "delete" with "propagate": true - the real run (docs/CHANGE_SNIPPET_CONTENT.md "Delete of a snippet"):
  *
  *   1. journal (journal.rs, key: "delete" + path): the newest entry of the snippet is this delete?
  *        done and the snippet is gone -> the same delete delivered again: the stored answer is returned

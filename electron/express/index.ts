@@ -5,9 +5,9 @@
  *
  * All endpoints work on snippets from env var AGENTS_MD_STORAGE/snippets (see lib/snippetsDir.ts).
  *
- * Endpoints are documented in ENDPOINTS.md
+ * Endpoints are documented in docs/ENDPOINTS.md
  *
- * Env vars: every AGENTS_MD_* has to exist and make sense (lib/envCheck.ts, ../CONTEXT.md "Env vars"). This module
+ * Env vars: every AGENTS_MD_* has to exist and make sense (lib/envCheck.ts, docs/CONTEXT.md "Env vars"). This module
  * doesn't load nor check them - the main process of the app does it before this router is mounted
  * (../main/env.ts: env file ~/.config/agentsmd-studio/.env, written by the Setup / Settings screen). With problems
  * the router is not mounted at all and the window shows the Setup screen instead of the UI.

@@ -1,5 +1,5 @@
 /*
- * One snippet file <-> structure in memory. Full spec: MATCHER.md "Metadata section of a snippet", "Tags".
+ * One snippet file <-> structure in memory. Full spec: docs/MATCHER.md "Metadata section of a snippet", "Tags".
  *
  *   snippet::load(dir, "css/nesting.md")  -> None                  file doesn't exist / is not a file
  *                                         -> Some(Ok(Snippet))     parsed: metadata + body + words for search
@@ -299,7 +299,7 @@ fn quote(value: &str) -> String {
 
 /**
  * (key, value) pairs of the metadata + body -> content of a snippet file.
- * Always the form with the leading separator (prettier safe, see MATCHER.md WARNING), one empty line after
+ * Always the form with the leading separator (prettier safe, see docs/MATCHER.md WARNING), one empty line after
  * the closing separator, body without empty lines around, new line at the end of the file.
  * The caller makes sure there is at least one entry and no new line in keys / values.
  */

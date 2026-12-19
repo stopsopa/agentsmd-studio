@@ -52,7 +52,7 @@ export AGENTS_MD_MATCHER_LOG="${_RUN}/out.sock.log"
 _CONFIG="${_DIR}/../config.json"
 export AGENTS_MD_MATCHER_KEEP_ALIVE_SEC="3"
 
-# every AGENTS_MD_* env var is required by matcher and request.sh (../../../CHANGE_SNIPPET_CONTENT.md "Env vars").
+# every AGENTS_MD_* env var is required by matcher and request.sh (docs/CHANGE_SNIPPET_CONTENT.md "Env vars").
 # AGENTS_MD_WORKDIR: root of the repository - the working directory of the process (request.sh starts it there)
 export AGENTS_MD_WORKDIR="$(cd "${_ROOT}/.." && pwd)"
 _PROJECTS="${_DIR}/out.projects"

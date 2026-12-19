@@ -1,5 +1,5 @@
 /**
- * config.json of the agents_md tool (described in ../CONTEXT.md "config.json") in the browser.
+ * config.json of the agents_md tool (described in docs/CONTEXT.md "config.json") in the browser.
  *
  * Which file: ${AGENTS_MD_STORAGE}/config.json of the server (the directory is relative to AGENTS_MD_WORKDIR
  * or absolute, it can live in another repository) - the same file matcher and express read. The

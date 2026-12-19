@@ -1,7 +1,7 @@
 # 007 - tags
 
 `tags` line of the metadata section of a snippet and the list of all tags matcher prints in every mode
-(MATCHER.md "Tags").
+(docs/MATCHER.md "Tags").
 
 `AGENTS_MD_STORAGE/snippets` = `snippets/` of this directory:
 

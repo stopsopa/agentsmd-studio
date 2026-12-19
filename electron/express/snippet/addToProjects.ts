@@ -14,10 +14,10 @@
  * Why not done here: matcher keeps the library parsed in memory and finds the body in every md file with its
  * algorithm (already there = nothing appended), fast also for many md files. Only a bridge: the body is forwarded
  * as {"cmd": "add_snippet", ...} (../lib/matcherClient.ts), the answer passed through.
- * Rules of every md file: ../../matcher/src/add_snippet.rs, ../../matcher/MATCHER.md "add_snippet".
+ * Rules of every md file: ../../matcher/src/add_snippet.rs, docs/MATCHER.md "add_snippet".
  * Wrong request (no snippet, no targets ...) is refused by matcher itself -> 400 with its message.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

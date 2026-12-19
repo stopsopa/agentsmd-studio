@@ -1,6 +1,6 @@
 /*
  * cmd "match": finds snippets in an md file (AGENTS.md, CLAUDE.md ...): how similar the found text is and where
- * it is. Full spec: MATCHER.md "Similarity", algorithms: ../TOOLS.md
+ * it is. Full spec: docs/MATCHER.md "Similarity", algorithms: docs/TOOLS.md
  *
  *   matching::run(&snippets, &md_content, 50, &mut state.line_costs())
  *     -> {"snippet":"css.md","similarity":100,"similarity_start":5,"similarity_end":8,
@@ -159,7 +159,7 @@ fn line_cost(a: &[char], b: &[char], prev: &mut Vec<usize>, cur: &mut Vec<usize>
  * Meant to live for one request (one per call of Projects::status(), one per md file elsewhere): it is never
  * invalidated, only dropped, so it can't return anything else than line_cost() would.
  *
- * Since OPTIMISE.md "second look": cmd "projects", "project", "snippets", "match" and the check of cmd
+ * Since docs/OPTIMISE.md "second look": cmd "projects", "project", "snippets", "match" and the check of cmd
  * "project_delete" don't create their own anymore, they all use the one kept in State (State::line_costs()), so it
  * lives as long as the process and a repeated request finds all its pairs computed. Still nothing to invalidate:
  * the cost is a pure function of the two texts, a changed md file / snippet = other lines = other pairs. The only
@@ -412,7 +412,7 @@ pub fn run(snippets: &[&Snippet], md_content: &str, min_similarity: usize, costs
     items.join(",")
 }
 
-// default "min_similarity" of cmd "match": below it a match has no position (MATCHER.md "Not found")
+// default "min_similarity" of cmd "match": below it a match has no position (docs/MATCHER.md "Not found")
 pub const DEFAULT_MIN_SIMILARITY: usize = 50;
 
 /**
@@ -423,7 +423,7 @@ pub const DEFAULT_MIN_SIMILARITY: usize = 50;
  *   matching::matching(&state.snippets(), &md_content, 77, &mut costs) -> ["css/nesting.md", "node_js/strip.md"]
  *
  * With the range of lines of each match (1-based, inclusive, similarity_start - similarity_end) - to tell which
- * matching snippets overlap each other (projects.rs, MATCHER.md "Overlapping snippets"):
+ * matching snippets overlap each other (projects.rs, docs/MATCHER.md "Overlapping snippets"):
  *
  *   matching::matching_ranges(&state.snippets(), &md_content, 77, &mut costs) -> [("css/nesting.md", (12, 20)), ...]
  *
@@ -463,7 +463,7 @@ pub fn matching_ranges(
 /**
  * Only the number: similarity (0-100, 100 = exact substring) of every given snippet in the md file, in the given
  * order. No thresholds, no positions - for "is this snippet exactly in that md file" (projects.rs snippets_status(),
- * MATCHER.md "Snippets in sync").
+ * docs/MATCHER.md "Snippets in sync").
  *
  *   matching::similarities(&listed, &md_content, &mut costs) -> [("css/nesting.md", 100), ("node_js/strip.md", 83)]
  */
@@ -504,7 +504,7 @@ fn similarity_in(snippet: &[String], md: &[String]) -> usize {
 /**
  * cmd "compare": how much a text changed, measured with the very same algorithm which finds snippets in md files
  * (find_match() above: exact substring = 100, otherwise Sellers on lines). No snippets, no files - only two texts
- * (body of a snippet when its editor was opened and the body now, MATCHER.md "compare").
+ * (body of a snippet when its editor was opened and the body now, docs/MATCHER.md "compare").
  *
  *   matching::compare("a\nb\nc\nd", "a\nb") -> (50, 100, 50)
  *

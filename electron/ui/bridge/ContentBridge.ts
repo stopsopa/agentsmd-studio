@@ -26,7 +26,7 @@
 
 /**
  * [first, last] line of the content, 1-based, inclusive - exactly the two numbers matcher reports for a match
- * (similarity_start, similarity_end of ../../matcher/MATCHER.md)
+ * (similarity_start, similarity_end of docs/MATCHER.md)
  */
 export type LineRange = [number, number];
 

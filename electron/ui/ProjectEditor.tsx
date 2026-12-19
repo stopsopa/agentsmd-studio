@@ -1,5 +1,5 @@
 /**
- * Modal with the form of a project: create and edit (see ../express/ENDPOINTS.md "Projects").
+ * Modal with the form of a project: create and edit (see docs/ENDPOINTS.md "Projects").
  * Shared by the tab "Projects" (ProjectsTab.tsx: "New Project", "Edit" of a row) and the tab "Project"
  * (ProjectTab.tsx: "Edit" - the way to add / remove md files of the opened project).
  *

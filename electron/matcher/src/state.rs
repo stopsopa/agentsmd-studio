@@ -1,7 +1,7 @@
 /*
  * State of the process: all snippets of AGENTS_MD_STORAGE/snippets parsed and kept in memory.
  * Reading and parsing of the whole directory is the expensive part, so it is done once on start (sync_all())
- * and then only the changed files are read again. Full picture: MATCHER.md "State in memory".
+ * and then only the changed files are read again. Full picture: docs/MATCHER.md "State in memory".
  *
  * One entry per *.md file of the directory (any depth), key = path relative to the directory:
  *
@@ -49,7 +49,7 @@ pub struct State {
     pub reports_dir: PathBuf,
     /*
      * Memo of costs of pairs of lines (matching::LineCosts), kept between requests: without it every cmd
-     * "projects" computed the very same levenshtein of the very same lines again (OPTIMISE.md "second look").
+     * "projects" computed the very same levenshtein of the very same lines again (docs/OPTIMISE.md "second look").
      * Not a cache of results - nothing to invalidate when files change, see the comment of LineCosts.
      * RefCell: handlers which only read the state (&State) have to add pairs to it. Safe: State is behind
      * the mutex of the server, one request at a time. Use it only through line_costs().

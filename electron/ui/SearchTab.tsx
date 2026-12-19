@@ -1,5 +1,5 @@
 /**
- * Tab "Snippets": search in the library of snippets + CRUD (see ../express/ENDPOINTS.md).
+ * Tab "Snippets": search in the library of snippets + CRUD (see docs/ENDPOINTS.md).
  *
  * Points 1 and 2 (the controls + formula) are SnippetFilters.tsx, reused by the popup "add snippet" (SnippetPicker.tsx).
  *
@@ -8,7 +8,7 @@
  *    Every change runs POST /agents_md/snippet/search (debounced). Empty query lists all snippets.
  * 2. priority: order of the four criteria, changed with arrows - the first one matters the most.
  *    Next to it the formula of the score for the current query and order (formula() below)
- *    (how the score is built: ../matcher/MATCHER.md "Score")
+ *    (how the score is built: docs/MATCHER.md "Score")
  * 3. table of results with score of every criterion, the best first. The filters never limit the table:
  *    always all snippets, matching ones (any score above 0) on the top and green, the rest below them.
  *    What gave the score is marked (Highlight.tsx), every criterion with its own look (sample next to its input):
@@ -561,7 +561,7 @@ export default function SearchTab({ allTags, onTags }: Props) {
                 >
                   <SnippetPath path={item.snippet} segments={hitDir} query={hitPath} />
                   {/*
-                    on the right of the path: buttons only (<FileLine input={false}>, ../CONTEXT.md "Presenting
+                    on the right of the path: buttons only (<FileLine input={false}>, docs/CONTEXT.md "Presenting
                     files") - copy the path of the snippet, open it in the IDE (AGENTS_MD_STORAGE as the directory)
                   */}
                   <span className="agents_md_search_snippet_buttons">

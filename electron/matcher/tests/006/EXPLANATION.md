@@ -1,6 +1,6 @@
 # 006 - `--search`
 
-Ranking of snippets against a query (MATCHER.md "Search"). No md file here, only the list of snippets on stdin
+Ranking of snippets against a query (docs/MATCHER.md "Search"). No md file here, only the list of snippets on stdin
 and the json of the query given as a file - mostly through bash process substitution `--search <(printf ...)`,
 once as a regular file (`query.json`).
 

@@ -1,7 +1,7 @@
 /*
  * matcher - process which keeps a library of snippets (directory AGENTS_MD_STORAGE/snippets) in memory and answers
  * requests about it on a unix socket: which snippets are present in a given *.md file (AGENTS.md, CLAUDE.md ...),
- * search, tags, and create / update / delete of snippets. Full spec: MATCHER.md, algorithms: ../TOOLS.md
+ * search, tags, and create / update / delete of snippets. Full spec: docs/MATCHER.md, algorithms: docs/TOOLS.md
  *
  * Why a process and not a command: reading and parsing of the whole library on every call is the expensive part.
  * Here it is done once, then the state in memory is kept in sync with the disk (own writes + filesystem watcher).
@@ -20,7 +20,7 @@
  * For debugging it can be started directly, no arguments, only env vars (the same ones express and request.sh
  * read, so all three agree where the files are). ALL of them are required and have to make sense, there are no
  * defaults - with a missing / wrong one the process doesn't start and lists all the problems
- * (../CHANGE_SNIPPET_CONTENT.md "Env vars"):
+ * (docs/CHANGE_SNIPPET_CONTENT.md "Env vars"):
  *
  *   AGENTS_MD_MATCHER_SOCKET         - path of the unix socket
  *   AGENTS_MD_MATCHER_LOCK           - lock file, taken before the socket is bound
@@ -51,7 +51,7 @@
  *   target/release/matcher --flag matcher85884
  *   ps -axo pid,command | grep '[m]atcher85884'
  *
- * Modules and data flow (details in MATCHER.md "Implementation"):
+ * Modules and data flow (details in docs/MATCHER.md "Implementation"):
  *
  *   main.rs      env vars, log()
  *   server.rs    lock, socket, connections, idle stop           request line -> handler -> response line

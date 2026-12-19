@@ -1,8 +1,11 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/` of the repository - the document lived there before it was moved to `docs/`.
+
 Read files:
 
-- [express/ENDPOINTS.md](express/ENDPOINTS.md)
-- [matcher/MATCHER.md](matcher/MATCHER.md)
-- [ui/UI.md](ui/UI.md)
+- [ENDPOINTS.md](ENDPOINTS.md)
+- [MATCHER.md](MATCHER.md)
+- [UI.md](UI.md)
 - [TEMPLATE_ENGINE.md](TEMPLATE_ENGINE.md) - template engine of matcher (`matcher --template`), scripts generated from template files
 
 # General design
@@ -37,17 +40,17 @@ repository; [config.json](config.json) next to this file is only an example). Ma
 
 | key                               | type            | meaning                                                                                                                                                                                                                                                                              |
 | --------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `similarity_threshold_percentage` | integer 0 - 100 | acceptance threshold: a snippet is accepted as **matching** the md file when its `similarity` (`matcher/MATCHER.md` "Similarity") is equal or higher than this                                                                                                                       |
+| `similarity_threshold_percentage` | integer 0 - 100 | acceptance threshold: a snippet is accepted as **matching** the md file when its `similarity` (`MATCHER.md` "Similarity") is equal or higher than this                                                                                                                       |
 
-| `open_in_ide_command`             | string          | default command which opens a file of a project in an IDE (`express/lib/openCommand.ts`, `express/ENDPOINTS.md` "Open in IDE"): used for every project whose json file has no `open_command`, and the form of a new project starts with it. Has to contain `$ABSOLUTE_PATH_TO_FILE`, `$LINE`, `$COLUMN`; optional `$AGENTS_MD_WORKDIR/$project_dir` = directory of the project. Read by express on every use and by the ui (form of a project) |
+| `open_in_ide_command`             | string          | default command which opens a file of a project in an IDE (`express/lib/openCommand.ts`, `ENDPOINTS.md` "Open in IDE"): used for every project whose json file has no `open_command`, and the form of a new project starts with it. Has to contain `$ABSOLUTE_PATH_TO_FILE`, `$LINE`, `$COLUMN`; optional `$AGENTS_MD_WORKDIR/$project_dir` = directory of the project. Read by express on every use and by the ui (form of a project) |
 
 Who reads it:
 
 - **ui**: loaded live by the browser (`fetch` of `GET /agents_md/config`, `express/config.ts`, not bundled, no
   cache) every time "Run matcher" is pressed in the tab "Matcher" - rows of snippets are marked as matching / not
-  matching by it (`ui/config.ts`, `ui/UI.md` "config.json"). Change of the file works without a build.
+  matching by it (`ui/config.ts`, `UI.md` "config.json"). Change of the file works without a build.
 - **matcher** also reads `similarity_threshold_percentage` (optional for it, required by cmd `projects`: which md
-  files of projects are in sync with their `snippets`, `matcher/MATCHER.md` "Projects") - on every `projects`.
+  files of projects are in sync with their `snippets`, `MATCHER.md` "Projects") - on every `projects`.
 - **matcher**: checks the file (`${AGENTS_MD_STORAGE}/config.json`) on
   start and reads it again on every use - change of the file works without restart.
   `min_similarity` is only in the request of `match` (default 50): below it matcher doesn't report a position at all.
@@ -118,7 +121,7 @@ behaviour everywhere, instead of a plain text / a link / an own "Copy" button in
   (`textarea-resize` skill) instead of the input, e.g. the commands which clone a repository in the tab "Project"
 - line 2, only with `open`: the full command which opens the file in the IDE, ready to paste to a terminal (every
   value in double quotes) + copy + "open in IDE" - the server runs that command
-  (`POST /agents_md/project/open`, `express/ENDPOINTS.md` "Open in IDE")
+  (`POST /agents_md/project/open`, `ENDPOINTS.md` "Open in IDE")
 - `open` says what the server may open: an md file of a project (`{ name, md_file }`) or a file of a report
   (`{ file }`), + optional `line` / `column`. Anything else can only be copied (no `open`).
 - no room for a field (a cell of a table): `input={false}` - only the buttons `[copy] [open in IDE]`, side by side
@@ -138,7 +141,7 @@ the future, has to follow this sequence**: a file on the disk is never overwritt
 
 Now used by the editor of an md file of a project: `ui/MdFileEditor.tsx` (tab "Project"),
 `GET` / `PUT /agents_md/project/md_file` (`express/project/mdFileGet.ts`, `express/project/mdFilePut.ts`).
-Details: `express/ENDPOINTS.md` "Save sequence", `ui/UI.md` "Save sequence".
+Details: `ENDPOINTS.md` "Save sequence", `UI.md` "Save sequence".
 
 1. **load**: `GET` returns `content` + `md5` (hex md5 of the bytes of the file on the disk).
    The browser keeps that `md5` next to the content the user edits - it names the version the user has seen.

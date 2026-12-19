@@ -66,7 +66,7 @@ type Ctx = {
 };
 
 /**
- * Commands of this repository (AgentsMD Studio: electron app + rust matcher, see PLAN.md and electron/CONTEXT.md).
+ * Commands of this repository (AgentsMD Studio: electron app + rust matcher, see PLAN.md and docs/CONTEXT.md).
  * Every command works on the repository of this file (cd to it first), no matter where xx was called.
  *
  * TypeScript is executed directly by node / electron (native type stripping), the only thing which is built
@@ -85,10 +85,10 @@ cat <<EEE
   AgentsMD Studio - electron app (mac arm64) around the agents_md tool: library of snippets for AGENTS.md / CLAUDE.md
 
   plan of the migration:   PLAN.md
-  what the tool is:        electron/CONTEXT.md
-  endpoints:               electron/express/ENDPOINTS.md
-  matcher (rust):          electron/matcher/MATCHER.md
-  ui:                      electron/ui/UI.md
+  what the tool is:        docs/CONTEXT.md
+  endpoints:               docs/ENDPOINTS.md
+  matcher (rust):          docs/MATCHER.md
+  ui:                      docs/UI.md
 
   first time:   xx install && xx doctor && xx dev
   settings of the installed app:   ~/.config/agentsmd-studio/.env   (written by the app, screen Settings)

@@ -1,10 +1,10 @@
 /**
  * GET /agents_md/project/md_file?name=github.com:stopsopa__select-component.git&md_file=AGENTS.md
  * - content of one md file of a project (only files listed in "md_files" of the project) + "md5" of it.
- *   That md5 has to be sent back with PUT (./mdFilePut.ts) - see ../ENDPOINTS.md "Save sequence".
+ *   That md5 has to be sent back with PUT (./mdFilePut.ts) - see docs/ENDPOINTS.md "Save sequence".
  *   File not on the disk (yet): 404 with "missing": true + name, md_file, md_file_abs, snippets.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import fs from "node:fs/promises";
 

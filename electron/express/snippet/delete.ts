@@ -9,14 +9,14 @@
  *
  *   {"cmd": "delete", "file": ...}
  *
- * Steps in matcher (../../matcher/MATCHER.md "delete"):
+ * Steps in matcher (docs/MATCHER.md "delete"):
  *   1. validate "file" (has to exist -> 404)
  *   2. remove the file
  *   3. remove parent directories left empty (never AGENTS_MD_STORAGE/snippets itself) - reverse of what create does
  *   4. respond {"deleted": "directory/another/file.md", "tags": [...], "errors": [...]}
  *
  * "propagate" (optional, body or query - "true" / "dryrun"): the deleted snippet is also removed from projects
- * which list it (../../CHANGE_SNIPPET_CONTENT.md "Delete of a snippet", ../../matcher/MATCHER.md "delete").
+ * which list it (docs/CHANGE_SNIPPET_CONTENT.md "Delete of a snippet", docs/MATCHER.md "delete").
  * The UI (../../ui/SnippetDelete.tsx) deletes in two steps:
  *
  *   DELETE /agents_md/snippet?file=css/a.md&propagate=dryrun
@@ -32,7 +32,7 @@
  * With "propagate", before matcher is asked: [AGENTS_MD_STORAGE]/reports/../scripts/coordinate.sh ("dryrun": no
  * arguments, true: --force), as in ./put.ts (../lib/coordinate.ts). Result: "coordinate" of the response.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

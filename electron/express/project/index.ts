@@ -18,7 +18,7 @@
  *
  * Shared logic: ../lib/projectFile.ts. Only node, except list.ts with ?sync=1, sync.ts, search.ts and delete.ts: they ask the
  * matcher process.
- * Documented in ../ENDPOINTS.md "Projects"
+ * Documented in docs/ENDPOINTS.md "Projects"
  */
 import express from "express";
 

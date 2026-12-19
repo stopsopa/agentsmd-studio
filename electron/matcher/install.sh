@@ -1,5 +1,5 @@
 #
-# Prepares the environment of matcher (rust, see MATCHER.md) on a machine: everything needed before
+# Prepares the environment of matcher (rust, see docs/MATCHER.md) on a machine: everything needed before
 # "xx test" / the express endpoints / ../cli/matcher.sh can work. To be run once after cloning the repository
 # and again after Cargo.toml changed (a new dependency).
 #

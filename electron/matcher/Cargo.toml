@@ -1,6 +1,6 @@
-# matcher - see MATCHER.md. As few dependencies as possible: the standard library + yaml parser
-# (metadata section of a snippet is yaml, see MATCHER.md "Metadata section of a snippet")
-# + filesystem watcher (see MATCHER.md "Watcher") + json (src/json.rs) + template engine (src/render.rs).
+# matcher - see docs/MATCHER.md. As few dependencies as possible: the standard library + yaml parser
+# (metadata section of a snippet is yaml, see docs/MATCHER.md "Metadata section of a snippet")
+# + filesystem watcher (see docs/MATCHER.md "Watcher") + json (src/json.rs) + template engine (src/render.rs).
 [package]
 name = "matcher"
 version = "0.3.0"

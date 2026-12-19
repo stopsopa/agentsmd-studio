@@ -17,10 +17,10 @@
  *
  * Only a bridge, for the same reason as addToProjects.ts: the body is forwarded as {"cmd": "remove_snippet", ...}
  * (../lib/matcherClient.ts), the answer passed through.
- * Rules of every md file: ../../matcher/src/remove_snippet.rs, ../../matcher/MATCHER.md "remove_snippet".
+ * Rules of every md file: ../../matcher/src/remove_snippet.rs, docs/MATCHER.md "remove_snippet".
  * Wrong request (no snippet, no targets ...) is refused by matcher itself -> 400 with its message.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

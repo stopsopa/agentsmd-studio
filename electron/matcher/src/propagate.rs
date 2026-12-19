@@ -1,6 +1,6 @@
 /*
  * A snippet got a new body -> md files of projects which list it get the new body too.
- * Full description: ../../CHANGE_SNIPPET_CONTENT.md, spec of the cmds: MATCHER.md "update_from_snippet", "update".
+ * Full description: docs/CHANGE_SNIPPET_CONTENT.md, spec of the cmds: docs/MATCHER.md "update_from_snippet", "update".
  *
  * Two consumers of the same function update_md_file() (one md file of one project):
  *   - cmd "update" with "propagate" (crud.rs): every md file which lists the saved snippet + the report
@@ -26,7 +26,7 @@
  *                    config.json): its lines are replaced with the new body (dryrun: would be replaced)
  *      "not_found"   it was not
  *
- * Guarantees (CHANGE_SNIPPET_CONTENT.md "Read only without the real run, idempotent with it"):
+ * Guarantees (docs/CHANGE_SNIPPET_CONTENT.md "Read only without the real run, idempotent with it"):
  *   - dryrun: nothing is written anywhere
  *   - real run: "already" doesn't write the md file at all. One body being a part of the other (lines added /
  *     removed at the end) is never replaced twice - see locate()
@@ -41,7 +41,7 @@
  *                                       (rendered from ../../templates/update_sh.tpl, render.rs)
  *   diffs/[project]__[md_file].diff is written by update_md_file() (diffs_dir) when it really replaced something
  *
- * Remove mode (Request.remove, ../../CHANGE_SNIPPET_CONTENT.md "Delete of a snippet"): the snippet was deleted from
+ * Remove mode (Request.remove, docs/CHANGE_SNIPPET_CONTENT.md "Delete of a snippet"): the snippet was deleted from
  * the library - its body (old) is cut out of md files instead of being replaced. Consumers: cmd "delete" with
  * "propagate" (crud.rs) and cmd "update_from_snippet" with "remove": true (update.sh of the report of a delete).
  * The same function, the same checks and results, with these differences:
@@ -901,7 +901,7 @@ fn agents_md_dir() -> PathBuf {
 
 /**
  * update.sh of a report - the way to finish what the save could not do. Rendered from the template
- * [agents_md]/templates/update_sh.tpl (render.rs, ../../TEMPLATE_ENGINE.md): the script itself is a text file read
+ * [agents_md]/templates/update_sh.tpl (render.rs, docs/TEMPLATE_ENGINE.md): the script itself is a text file read
  * on every render, changing it needs no recompilation. Here only the data for it:
  *
  *   { "matcher": "/abs/cli/matcher.sh", "snippet": "css/nesting.md", "when": "2026-12-13 10:15:02",

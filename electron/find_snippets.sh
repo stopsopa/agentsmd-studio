@@ -1,5 +1,5 @@
 # Lists all snippets (*.md files, subdirectories are just groups) from directory ${AGENTS_MD_STORAGE}/snippets,
-# one path per line - input for the matcher (see matcher.sh, matcher/MATCHER.md).
+# one path per line - input for the matcher (see matcher.sh, docs/MATCHER.md).
 # Paths are printed as find gives them (prefixed with ${AGENTS_MD_STORAGE}/snippets),
 # matcher normalises them anyway to paths relative to that directory.
 #

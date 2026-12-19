@@ -15,7 +15,7 @@
  *   POST   /agents_md/snippet/add_to_projects   append to md files of projects + list it (matcher)  addToProjects.ts
  *   POST   /agents_md/snippet/remove_from_projects   cut out of md files of projects + unlist it (matcher)  removeFromProjects.ts
  *
- * Shared logic: ../lib/snippetFile.ts. Documented in ../ENDPOINTS.md
+ * Shared logic: ../lib/snippetFile.ts. Documented in docs/ENDPOINTS.md
  */
 import express from "express";
 

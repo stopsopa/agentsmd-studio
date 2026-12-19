@@ -1,7 +1,7 @@
 /**
  * THE way to present a file (or a command) in the UI of agents_md: its full path in a read only input, a button
  * which copies it, and - for a file the server can open - the command which opens it in the IDE and the button
- * "open in IDE". Use it wherever an absolute path of a file is shown (../CONTEXT.md "Presenting files").
+ * "open in IDE". Use it wherever an absolute path of a file is shown (docs/CONTEXT.md "Presenting files").
  *
  *   // only a text to copy: a path, a command to run in a terminal
  *   <FileLine value={`/bin/bash "${report}"`} label="command which runs the report" testid="agents-md-report-run" />

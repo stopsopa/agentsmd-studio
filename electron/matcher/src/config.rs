@@ -1,5 +1,5 @@
 /*
- * config.json of the agents_md tool (../../config.json, described in ../../CONTEXT.md "config.json") seen by matcher.
+ * config.json of the agents_md tool (../../config.json, described in docs/CONTEXT.md "config.json") seen by matcher.
  * Location: ${AGENTS_MD_STORAGE}/config.json (required), main.rs resolves the directory and passes the path.
  *
  *   AGENTS_MD_STORAGE="/abs/agents_md_data"   ->   /abs/agents_md_data/config.json

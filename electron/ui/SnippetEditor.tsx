@@ -1,5 +1,5 @@
 /**
- * Modal with the form of a snippet (POST / PUT /agents_md/snippet, see ../express/ENDPOINTS.md). Three modes:
+ * Modal with the form of a snippet (POST / PUT /agents_md/snippet, see docs/ENDPOINTS.md). Three modes:
  *
  *   <SnippetEditor open={true} mode="new" file={null} ... />
  *       CREATE: empty form
@@ -47,7 +47,7 @@
  * threshold of ../config.json ("similarity_threshold_percentage", config.ts - loaded on every opening):
  * "similarity 85% / min 77%". Below the threshold the badge is red: after the save the snippet would not be
  * "matching" md files which still have the old text.
- * Save of an edited snippet has two steps (../CHANGE_SNIPPET_CONTENT.md) - a changed body is also written to md
+ * Save of an edited snippet has two steps (docs/CHANGE_SNIPPET_CONTENT.md) - a changed body is also written to md
  * files of projects which list the snippet, and that has to be seen before it happens:
  *   1. "Check changes (dry run)" sends the DRY RUN (PUT with "propagate": "dryrun"): nothing is written.
  *      No md file is involved (body not changed, nobody lists the snippet): saved at once, as before.

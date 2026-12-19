@@ -1,10 +1,10 @@
 /**
  * Flag of a snippet in every list of snippets: black and white "X" (SyncX.tsx) when the snippet is NOT exactly the
- * same in every md file of every project which lists it in "snippets" (../matcher/MATCHER.md "Snippets in sync"),
+ * same in every md file of every project which lists it in "snippets" (docs/MATCHER.md "Snippets in sync"),
  * "?" when matcher didn't say, nothing when in sync - only problems are signalled, as with projects.
  *
  * The data: "in_sync" + "md_files" of every element of a list asked with ?sync=1
- * (/snippet/search?sync=1, /matcher?sync=1 - ../express/ENDPOINTS.md "?sync=1", type SnippetSync of api.ts).
+ * (/snippet/search?sync=1, /matcher?sync=1 - docs/ENDPOINTS.md "?sync=1", type SnippetSync of api.ts).
  *
  *   <td>
  *     <SnippetSyncFlag item={item} testid={`agents-md-search-sync-${item.snippet}`} />

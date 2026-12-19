@@ -4,7 +4,7 @@
  *   decodeSnippet(content) - file content -> { meta, body } (null when there is no valid metadata section)
  *   encodeSnippet(object)  - { meta, body } -> file content
  *
- * File format (rules the same as in matcher: ../../matcher/MATCHER.md "Metadata section of a snippet"):
+ * File format (rules the same as in matcher: docs/MATCHER.md "Metadata section of a snippet"):
  *
  *   ---
  *   description: Some description of this snippet
@@ -32,7 +32,7 @@
  *
  *   encodeSnippet({ meta: { description: "Rule: use css" }, body: "x" }) -> '---\ndescription: "Rule: use css"\n---\n\nx\n'
  *
- * Encoding always writes the form with the leading separator (prettier safe, see MATCHER.md WARNING),
+ * Encoding always writes the form with the leading separator (prettier safe, see docs/MATCHER.md WARNING),
  * one empty line after the closing separator and a new line at the end of the file.
  * Round trip: decodeSnippet(encodeSnippet(x)) gives back x (keys/values trimmed, null/undefined values skipped,
  * body without empty lines around).

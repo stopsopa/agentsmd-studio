@@ -4,7 +4,7 @@
  *   { "name": "github.com:stopsopa__select-component.git", "project_dir": "select-component",
  *     "md_files": [{ "md_file": "AGENTS.md", "snippets": [] }] }
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

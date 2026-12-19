@@ -20,7 +20,7 @@
  *
  * list[].snippet is relative to AGENTS_MD_STORAGE/snippets (see lib/snippetsDir.ts).
  *
- * Details: ENDPOINTS.md, matcher itself: ../matcher/MATCHER.md
+ * Details: docs/ENDPOINTS.md, matcher itself: docs/MATCHER.md
  */
 import path from "path";
 

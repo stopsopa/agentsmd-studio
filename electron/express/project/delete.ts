@@ -12,10 +12,10 @@
  *
  * "remaining": md files which still have text of snippets. Not empty: the real run is refused with 409.
  *
- * Done by matcher (cmd "project_delete", ../../matcher/MATCHER.md): it knows what is in md files and it is the one
+ * Done by matcher (cmd "project_delete", docs/MATCHER.md): it knows what is in md files and it is the one
  * who has to forget the project.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

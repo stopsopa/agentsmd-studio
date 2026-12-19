@@ -1,7 +1,7 @@
 // github edit  : https://github.com/stopsopa/xx/edit/main/templates/xx.ts
 
 /**
- * Commands of matcher (see MATCHER.md). Every command is just a call of the script with the same name
+ * Commands of matcher (see docs/MATCHER.md). Every command is just a call of the script with the same name
  * lying next to this file, so it works the same from any directory:
  *
  *   xx install

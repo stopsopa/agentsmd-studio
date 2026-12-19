@@ -4,7 +4,7 @@
  * what the user did, everything what happens then is in the handlers below.
  *
  * 1. typing in the field asks GET /agents_md/snippet/dirs?q=... (debounced) - directories of the library
- *    matching the phrase, the best first (order: ../matcher/MATCHER.md "Dirs"). Shown in the dropdown as returned.
+ *    matching the phrase, the best first (order: docs/MATCHER.md "Dirs"). Shown in the dropdown as returned.
  * 2. the search counts by segments of the path, not by whole paths (SearchTab.tsx sends "node_js/typescript/"
  *    as ["node_js", "typescript"]), so segments are what is selected here: one tag per segment, in the field
  *    and in the dropdown too (every suggested path is drawn as its segments, the picked ones marked)

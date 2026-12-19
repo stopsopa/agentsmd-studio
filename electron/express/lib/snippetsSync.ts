@@ -1,7 +1,7 @@
 /**
  * "In sync" of snippets for every endpoint which returns a list of snippets (/snippet/search, /matcher):
  * is a snippet exactly the same (similarity 100) in every md file of every project which lists it in "snippets"
- * (cmd "snippets" of the matcher process, ../../matcher/MATCHER.md "Snippets in sync").
+ * (cmd "snippets" of the matcher process, docs/MATCHER.md "Snippets in sync").
  *
  * Switched on with ?sync=1 in the url of the request, without it the answer is returned as it is:
  *
@@ -15,7 +15,7 @@
  *
  * and at the top level: "sync_error" (message | null) - cmd "snippets" failing doesn't fail the request.
  *
- * Documented in ../ENDPOINTS.md "?sync=1"
+ * Documented in docs/ENDPOINTS.md "?sync=1"
  */
 import type { Request } from "express";
 

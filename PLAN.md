@@ -273,6 +273,9 @@ Still open:
 - `<zero-md>` (jsdelivr) and monaco of `composite-monaco-diff` are still loaded from a CDN: no rendered markdown /
   diff without internet. ace, gcp-css, alert-box, ace web component are local (`electron/ui/vendor`)
 - "new version available" check, README
-- docs `electron/express/ENDPOINTS.md`, `electron/ui/UI.md`, `electron/matcher/MATCHER.md` still mention paths of
+- all docs of the tool are in `docs/` (`CONTEXT.md`, `ENDPOINTS.md`, `MATCHER.md`, `UI.md`, `CHANGE_SNIPPET_CONTENT.md`,
+  `TEMPLATE_ENGINE.md`, `TOOLS.md`, `OPTIMISE.md`); code refers to them as `docs/<NAME>.md` from the root of the
+  repository. Inline paths of code inside of them are still relative to where each document lived (note at its top)
+- docs `docs/ENDPOINTS.md`, `docs/UI.md`, `docs/MATCHER.md` still mention paths of
   SPECIAL_web (`pages/ai/xx/agents_md/...`, `server.ts`, `ai agents_md -- new_project`)
 - first real release: push to GitHub, merge the release-please pull request

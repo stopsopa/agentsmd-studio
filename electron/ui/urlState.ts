@@ -48,7 +48,7 @@ import { createUseQueryParams } from "../vendor/queryparams/react/useQueryParams
 
 import type { Field, ProjectField } from "./api.ts";
 
-// default order of the matcher binary (../matcher/MATCHER.md "Score")
+// default order of the matcher binary (docs/MATCHER.md "Score")
 export const DEFAULT_PRIORITY: Field[] = ["description", "path", "tags", "dir", "body"];
 
 // letter of a criterion in the "p" param - the same as its own key in the url
@@ -119,7 +119,7 @@ export const { useQueryParams: useNewProjectParams } = createUseQueryParams({
   },
 });
 
-// default order of cmd "projects_search" of the matcher binary (../matcher/MATCHER.md "Search of projects")
+// default order of cmd "projects_search" of the matcher binary (docs/MATCHER.md "Search of projects")
 export const DEFAULT_PROJECT_PRIORITY: ProjectField[] = ["name", "project_dir", "md_files", "snippets"];
 
 // letter of a criterion of the search of projects in the "pp" param
@@ -433,7 +433,7 @@ export const { useQueryParams: useSearchParams } = createUseQueryParams({
   tags: {
     default: [] as string[],
     key: "g",
-    // a tag can't contain "," (see ../express/ENDPOINTS.md)
+    // a tag can't contain "," (see docs/ENDPOINTS.md)
     encode: (value) => value.join(","),
     decode: (value) => value.split(",").filter(Boolean),
   },

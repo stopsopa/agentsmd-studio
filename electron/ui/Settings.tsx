@@ -1,5 +1,5 @@
 /**
- * Screen Setup / Settings of the app: the form of the env vars of the tool (AGENTS_MD_*, ../CONTEXT.md "Env vars").
+ * Screen Setup / Settings of the app: the form of the env vars of the tool (AGENTS_MD_*, docs/CONTEXT.md "Env vars").
  * The same component for both - it is "Setup" when the app can't work yet (first run, wrong values: the server
  * shows this page instead of the UI), "Settings" when opened later from the menu / the footer.
  *

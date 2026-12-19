@@ -18,7 +18,7 @@ export AGENTS_MD_MATCHER_SOCKET AGENTS_MD_MATCHER_LOCK AGENTS_MD_MATCHER_LOG
 
 # working directory of the matcher process when it has to be started: the same one the app gives it
 cd "${_ROOT}" || {#
-# Shell entry to the matcher process (../matcher/MATCHER.md): calls any of its "endpoints" (cmd of a request)
+# Shell entry to the matcher process (docs/MATCHER.md): calls any of its "endpoints" (cmd of a request)
 # from the terminal, the same way the express server does it through createClient() of
 # bash/socket/socket_on_demand/onDemandSocket.ts - and it talks to the very same process.
 #
@@ -62,7 +62,7 @@ cd "${_ROOT}" || {#
 #   /bin/bash pages/ai/xx/agents_md/cli/matcher.sh get --file css/nesting.md
 #
 #   # 1c. update_from_snippet: one md file of one project gets the new body of a snippet
-#   #     (../CHANGE_SNIPPET_CONTENT.md, used by update.sh of a report). Different than every other cmd:
+#   #     (docs/CHANGE_SNIPPET_CONTENT.md, used by update.sh of a report). Different than every other cmd:
 #   #       - relative --old / --new are relative to pwd of the caller (made absolute here)
 #   #       - the answer is printed for a human: one coloured line with the result. The diff is not printed:
 #   #         under the line there is the path of the file with it and the command which reverts the md file
@@ -86,7 +86,7 @@ cd "${_ROOT}" || {#
 #   #         is expected in, the md file waiting for the update, "git clone ..." to paste. Exit code 1: run the
 #   #         same command again when the repository is there
 #   #         The path of the diff is relative to pwd when --old was given relative (as in update.sh of a report).
-#   #       - --remove instead of --new (report of a DELETED snippet, ../CHANGE_SNIPPET_CONTENT.md "Delete of
+#   #       - --remove instead of --new (report of a DELETED snippet, docs/CHANGE_SNIPPET_CONTENT.md "Delete of
 #   #         a snippet"): the body of --old is removed from the md file. Lines: "would be removed" (dry run),
 #   #         "removed", "already removed" (the body is not in the md file). The rest as above
 #   cd /abs/reports/2026-12-13_10-15-02_css__nesting__deleted
@@ -123,10 +123,10 @@ cd "${_ROOT}" || {#
 #   /bin/bash pages/ai/xx/agents_md/cli/matcher.sh kill
 #       # stops the process now (e.g. after "xx compile" - the running process is still the old binary)
 #
-# List of cmd and their fields: ../matcher/MATCHER.md "Requests".
+# List of cmd and their fields: docs/MATCHER.md "Requests".
 #
 # Env vars - from .env of this repository (a variable already exported in the shell wins).
-# Every AGENTS_MD_* one is required (../CHANGE_SNIPPET_CONTENT.md "Env vars"), checked before anything is sent:
+# Every AGENTS_MD_* one is required (docs/CHANGE_SNIPPET_CONTENT.md "Env vars"), checked before anything is sent:
 #   AGENTS_MD_MATCHER_SOCKET         - unix socket of the process
 #   AGENTS_MD_MATCHER_LOCK           - lock file of the process
 #   AGENTS_MD_MATCHER_LOG            - log file of the process
@@ -229,7 +229,7 @@ cd "${_ROOT}" || {
   exit 1
 }
 
-# "status" / "kill" are not requests (MATCHER.md "Protocol"): straight to the socket, so the process is never
+# "status" / "kill" are not requests (docs/MATCHER.md "Protocol"): straight to the socket, so the process is never
 # started only to answer them
 if [[ "${#}" == "1" && ( "${1}" == "status" || "${1}" == "kill" ) ]]; then
 
@@ -352,7 +352,7 @@ if [[ "${CMD}" != "update_from_snippet" || "${RAW}" == "1" ]]; then
   exit "${?}"
 fi
 
-# ---- update_from_snippet: the answer for a human + exit code (../CHANGE_SNIPPET_CONTENT.md)
+# ---- update_from_snippet: the answer for a human + exit code (docs/CHANGE_SNIPPET_CONTENT.md)
 
 RESPONSE="$(printf '%s\n' "${JSON}" | /bin/bash "${_ROOT}/matcher/request.sh")"
 

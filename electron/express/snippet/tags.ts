@@ -7,11 +7,11 @@
  * agents_md endpoints which talk to matcher (matcher, search, snippet create / read / update / delete),
  * this endpoint is for the moments when none of them is called.
  *
- * Answered by the matcher process (../../matcher/MATCHER.md "Tags"), see ../lib/matcherClient.ts:
+ * Answered by the matcher process (docs/MATCHER.md "Tags"), see ../lib/matcherClient.ts:
  *
  *   {"cmd": "tags"}
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

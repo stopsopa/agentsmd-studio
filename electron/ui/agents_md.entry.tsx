@@ -1,5 +1,5 @@
 /**
- * UI for the /agents_md/... endpoints of the local dev server (see ../express/ENDPOINTS.md). Five tabs:
+ * UI for the /agents_md/... endpoints of the local dev server (see docs/ENDPOINTS.md). Five tabs:
  *
  *   Matcher  (MatcherTab.tsx) - which snippets are present in a given *.md file
  *   Project  (ProjectTab.tsx) - one project, named in the url (?project=...), opened from the list in Projects
@@ -16,7 +16,7 @@
  * reload, shared link and back button restore them.
  *
  * In the header of the window, after "git": MatcherStatus.tsx - badge showing if the matcher process runs in the
- * background (UI.md). Mounted here in <App> (its modal lives here), the badge itself is a portal into the header.
+ * background (docs/UI.md). Mounted here in <App> (its modal lives here), the badge itself is a portal into the header.
  *
  * Only the opened tab is mounted: a tab makes its requests when it is opened (and again every time it is opened),
  * never for a tab which is not visible. State of a tab which is not in the url is lost when leaving it.

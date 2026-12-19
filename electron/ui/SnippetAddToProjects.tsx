@@ -67,13 +67,13 @@ type Props = {
   onAdded: () => void;
 };
 
-// one row of the answer of POST /agents_md/snippet/add_to_projects (../matcher/MATCHER.md "add_snippet")
+// one row of the answer of POST /agents_md/snippet/add_to_projects (docs/MATCHER.md "add_snippet")
 export type AddedMdFile = {
   project: string;
   md_file: string;
   project_dir_abs: string;
   md_file_abs: string;
-  // "added" / "already": add, "removed" / "not_found": detach (../matcher/MATCHER.md "remove_snippet")
+  // "added" / "already": add, "removed" / "not_found": detach (docs/MATCHER.md "remove_snippet")
   result: "added" | "already" | "removed" | "not_found" | "missing" | "error";
   // lines of the body in the md file (1-based, inclusive; detach: before it was removed), null: "missing" / "error"
   start: number | null;
@@ -323,7 +323,7 @@ export default function SnippetAddToProjects({ mode = "add", snippet, onClose, o
             {detach ? "Detach snippet from projects" : "Add snippet to projects"}: {snippet ?? ""}
             {/*
               right after the title (not pushed to the "x"): [copy] [open in IDE] of the snippet (<FileLine
-              input={false}>, ../CONTEXT.md "Presenting files"), AGENTS_MD_STORAGE as the project
+              input={false}>, docs/CONTEXT.md "Presenting files"), AGENTS_MD_STORAGE as the project
             */}
             {snippet !== null && (
               <span className="agents_md_add_to_projects_open">

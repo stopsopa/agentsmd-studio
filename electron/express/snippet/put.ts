@@ -13,7 +13,7 @@
  *
  *   {"cmd": "update", "file": ..., "new_file": ..., "meta": ..., "body": ...}
  *
- * Steps in matcher (../../matcher/MATCHER.md "update"):
+ * Steps in matcher (docs/MATCHER.md "update"):
  *   1. validate "file" (has to exist -> 404) and payload (meta.description and body are mandatory)
  *   2. "created" and other metadata keys of the existing file are kept
  *      ("created" is generated when the file had none, anything sent in meta.created is ignored)
@@ -26,7 +26,7 @@
  *   5. respond with the snippet (the same form as GET)
  *
  * "propagate" (optional): a changed body goes also to every md file of every project which lists the snippet
- * (../../CHANGE_SNIPPET_CONTENT.md, matcher: ../../matcher/src/propagate.rs). The form of a snippet in the UI
+ * (docs/CHANGE_SNIPPET_CONTENT.md, matcher: ../../matcher/src/propagate.rs). The form of a snippet in the UI
  * (../../ui/SnippetEditor.tsx) saves in two steps:
  *
  *   {"file": "css/a.md", "meta": {...}, "body": "...", "propagate": "dryrun"}
@@ -42,7 +42,7 @@
  * arguments, true: --force) - reports of older changes which are still waiting are run first (../lib/coordinate.ts).
  * How it ended is in "coordinate" of the response: { script, args, code, output, error }. It never stops the save.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

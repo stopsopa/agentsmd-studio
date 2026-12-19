@@ -1,5 +1,5 @@
 /**
- * Tab "Projects": list of projects + create / edit / delete (see ../express/ENDPOINTS.md "Projects").
+ * Tab "Projects": list of projects + create / edit / delete (see docs/ENDPOINTS.md "Projects").
  *
  * A project = git repository (its url normalised to the name of the project, ../lib/projectName.ts),
  * directory where it is checked out (relative to AGENTS_MD_WORKDIR or absolute) and list of its md files
@@ -89,7 +89,7 @@ export type Project = {
   open_command_default: boolean;
 };
 
-// sync of one md file, from cmd "projects" of matcher (../matcher/MATCHER.md "Projects")
+// sync of one md file, from cmd "projects" of matcher (docs/MATCHER.md "Projects")
 export type MdFileSync = {
   md_file: string;
   md_file_abs: string;
@@ -100,7 +100,7 @@ export type MdFileSync = {
   missing: string[];
   // matching the md file but not listed in "snippets"
   extra: string[];
-  // listed + matching, but overlapping another listed + matching one (MATCHER.md "Overlapping snippets")
+  // listed + matching, but overlapping another listed + matching one (docs/MATCHER.md "Overlapping snippets")
   conflicts: string[];
   // listed + matching, but the text in the md file is not exactly the body of the snippet (similarity below 100)
   stale: { snippet: string; similarity: number }[];
@@ -681,7 +681,7 @@ export default function ProjectsTab() {
                 </a>
                 {/*
                   on the right of the name: the directory of the project as buttons only (<FileLine input={false}>,
-                  ../CONTEXT.md "Presenting files") - copy its absolute path, open the project in the IDE (its
+                  docs/CONTEXT.md "Presenting files") - copy its absolute path, open the project in the IDE (its
                   directory with its first md file in front; no md files: only copy)
                 */}
                 <span className="agents_md_projects_dir_buttons">

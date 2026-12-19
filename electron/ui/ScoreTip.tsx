@@ -1,8 +1,8 @@
 /**
  * Tooltip of the column "score" of the tables of snippets (SearchTab.tsx, SnippetPicker.tsx) and of projects
- * (ProjectsTab.tsx - criteria name, project_dir, md_files, snippets, ../matcher/MATCHER.md "Search of projects",
+ * (ProjectsTab.tsx - criteria name, project_dir, md_files, snippets, docs/MATCHER.md "Search of projects",
  * the same way of building the score): how the score of
- * the hovered row was built. The matcher returns only numbers (../matcher/MATCHER.md "Score"), so the formula is
+ * the hovered row was built. The matcher returns only numbers (docs/MATCHER.md "Score"), so the formula is
  * rebuilt here from the current priority and the scores of the criteria of that row - the same as formula() of
  * SnippetFilters.tsx, so it follows every change of the priority.
  *

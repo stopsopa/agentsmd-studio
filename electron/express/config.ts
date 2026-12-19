@@ -13,7 +13,7 @@
  * The content of the file as it is + "config_file" (absolute path of the file which was read).
  * Read on every request: a change of the file works without restart of the server.
  *
- * Details: ENDPOINTS.md
+ * Details: docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

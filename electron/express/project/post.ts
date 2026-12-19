@@ -12,7 +12,7 @@
  * "restore": true - then it is replaced with the payload, so the flag is gone. The client sends it only after the
  * form was filled with the data of the deleted project (GET ?deleted=true), otherwise its snippets would be lost.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

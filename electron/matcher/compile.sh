@@ -1,5 +1,5 @@
 #
-# Compiles matcher (rust, see MATCHER.md) in release mode.
+# Compiles matcher (rust, see docs/MATCHER.md) in release mode.
 # Binary lands in target/release/matcher next to this script (directory "target" is gitignored).
 #
 # usage (pwd doesn't matter):

@@ -1,9 +1,9 @@
 /*
  * Journal of saves of snippets which update md files of projects (cmd "update" with "propagate": true, crud.rs):
- * a save delivered twice is executed once. Full description: ../../CHANGE_SNIPPET_CONTENT.md "Journal".
+ * a save delivered twice is executed once. Full description: docs/CHANGE_SNIPPET_CONTENT.md "Journal".
  *
  * Why: the client of matcher sends a request again when no complete answer came (the process died after doing
- * the work, before answering - MATCHER.md "WARNING"). The second delivery comes to a NEW process, which would see
+ * the work, before answering - docs/MATCHER.md "WARNING"). The second delivery comes to a NEW process, which would see
  * the snippet already saved, nothing to update and would answer without the report. So what was started / done
  * is kept on the disk: [AGENTS_MD_STORAGE]/reports/journal.json, a json array, the newest entry last:
  *

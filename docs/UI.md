@@ -1,6 +1,9 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/ui/` of the repository - the document lived there before it was moved to `docs/`.
+
 # agents_md UI
 
-UI for the `/agents_md/...` endpoints of the local dev server (`../express/ENDPOINTS.md`).
+UI for the `/agents_md/...` endpoints of the local dev server (`ENDPOINTS.md`).
 Open `/pages/ai/xx/agents_md/ui/index.html` on the dev server.
 Entry: `agents_md.entry.tsx` (bundled to `/dist/agents_md.entry.bundle.js` + `.css`).
 
@@ -9,7 +12,7 @@ Entry: `agents_md.entry.tsx` (bundled to `/dist/agents_md.entry.bundle.js` + `.c
 Badge in the header of the window, on the right of the button "git" (React portal into `#agents_md_header_matcher`
 of `index.html`; page without that element: above the tabs)
 (`MatcherStatus.tsx` + `MatcherStatus.css`, `data-testid="agents-md-matcher-status"`):
-is the matcher process (`../matcher/MATCHER.md` "Process") running in the background right now.
+is the matcher process (`MATCHER.md` "Process") running in the background right now.
 
 | badge                     | meaning                                                                           |
 | ------------------------- | --------------------------------------------------------------------------------- |
@@ -17,7 +20,7 @@ is the matcher process (`../matcher/MATCHER.md` "Process") running in the backgr
 | grey, `matcher: stopped`  | nobody listens. Not a problem: the next request of any tab starts it (a bit slow) |
 | red, `status unknown`     | endpoint failed (server down, `AGENTS_MD_MATCHER_SOCKET` not set) - see tooltip   |
 
-- no polling: every response of an endpoint which talks to matcher has `left_sec` (`../express/ENDPOINTS.md`),
+- no polling: every response of an endpoint which talks to matcher has `left_sec` (`ENDPOINTS.md`),
   `api.ts` passes it to the badge (`onLeftSec`) and the countdown starts again from it. Countdown at 0 = `stopped`.
 - `GET /agents_md/matcher/status` is asked once, when the page is opened (data for the modal, the first state)
 - that endpoint sends `{"type":"status"}` to the process - the only message which doesn't restart its countdown,
@@ -41,11 +44,11 @@ is the matcher process (`../matcher/MATCHER.md` "Process") running in the backgr
 
 How long the process stays in the background: env var `AGENTS_MD_MATCHER_KEEP_ALIVE_SEC` (seconds, `.env`,
 default `60`). Every request to matcher restarts the countdown. New value needs restart of the server and stop of
-the running process (`../express/ENDPOINTS.md` "Matcher process").
+the running process (`ENDPOINTS.md` "Matcher process").
 
 ## config.json
 
-The config of the tool (`../CONTEXT.md` "config.json": the file env var `AGENTS_MD_STORAGE/config.json` of the server
+The config of the tool (`CONTEXT.md` "config.json": the file env var `AGENTS_MD_STORAGE/config.json` of the server
 points to, it can be outside of this repository) is loaded by the browser live - `config.ts`, `fetch` of
 `GET /agents_md/config` (`../express/config.ts`), not bundled, no cache.
 
@@ -74,7 +77,7 @@ main tab `t=snippets`, sub tab `s`, and the values of the opened sub tab.
   form, closing it removes the param. "New snippet" and "clone" are not in the url.
 - "delete" of a row (`agents-md-search-delete-${snippet}`) opens the modal `SnippetDelete.tsx`
   (`agents-md-snippet-delete`, `popover-react-modal-dialog` skill) - it is also the confirmation
-  (`../CHANGE_SNIPPET_CONTENT.md` "Delete of a snippet"):
+  (`CHANGE_SNIPPET_CONTENT.md` "Delete of a snippet"):
   1. opened: dry run (`DELETE /agents_md/snippet?propagate=dryrun`), nothing is written. Shown: list of projects
      which use the snippet (`agents-md-snippet-delete-projects`, every project a link to the tab "Project" opened
      in another browser tab: `agents-md-snippet-delete-project-${name}`) and under it what would happen with each
@@ -157,7 +160,7 @@ main tab `t=snippets`, sub tab `s`, and the values of the opened sub tab.
   the body rendered as markdown by `<zero-md>` (`agents-md-editor-body-preview`, through ContentBridge, the web component of
   `pages/services/markdown/index.html`, registered by `bridge/MarkdownBridge.ts`). Empty body: "Body is empty"
   (`agents-md-editor-body-preview-empty`). Rendered only while "preview" is open. Every opening of the modal starts on "edit".
-- form of a snippet, **save of an edited snippet in two steps** (`../CHANGE_SNIPPET_CONTENT.md`): a changed body is
+- form of a snippet, **save of an edited snippet in two steps** (`CHANGE_SNIPPET_CONTENT.md`): a changed body is
   also written to md files of projects which list the snippet, and that is shown before it happens.
   1. "Check changes (dry run)" ("Check move and changes (dry run)" when the path was changed; the label says
      that pressing it saves nothing yet) sends the dry run (`PUT /agents_md/snippet` with `"propagate": "dryrun"`): nothing is written.
@@ -189,7 +192,7 @@ main tab `t=snippets`, sub tab `s`, and the values of the opened sub tab.
 ## Snippets in sync: flag in every list of snippets
 
 `SnippetSync.tsx` + `SnippetSync.css`. Every list of snippets is asked with `?sync=1`
-(`../express/ENDPOINTS.md` "`?sync=1`", cmd `snippets` of matcher - `../matcher/MATCHER.md` "Snippets in sync"), so
+(`ENDPOINTS.md` "`?sync=1`", cmd `snippets` of matcher - `MATCHER.md` "Snippets in sync"), so
 every element has `in_sync` + `md_files` (type `SnippetSync` of `api.ts`): is the snippet **exactly** the same
 (similarity `100`) in every md file of every project which lists it in `snippets`.
 
@@ -220,12 +223,12 @@ every element has `in_sync` + `md_files` (type `SnippetSync` of `api.ts`): is th
 
 ## Tab "Projects"
 
-`ProjectsTab.tsx` + `ProjectsTab.css`, endpoints `/agents_md/project...` (`../express/ENDPOINTS.md` "Projects").
+`ProjectsTab.tsx` + `ProjectsTab.css`, endpoints `/agents_md/project...` (`ENDPOINTS.md` "Projects").
 
 - table of all projects (`GET /agents_md/project/list?sync=1`, loaded when the page is opened + button "Refresh"):
   sync flag, name, directory (tooltip: absolute path), md files, buttons "Edit" / "Clone" / "Delete"
 - sync flag, the very left column (`agents-md-projects-sync-${name}`, `data-sync` = `bad` / `unknown`, nothing rendered when in sync):
-  are all md files of the project in sync with their `snippets` (`../matcher/MATCHER.md` "Projects": every listed
+  are all md files of the project in sync with their `snippets` (`MATCHER.md` "Projects": every listed
   snippet is matching the md file, no other snippet is matching it - "matching" as in "Matching snippets").
   in sync - nothing, not in sync - black and white "X" svg (tooltip: per md file what is listed but not in the file, what is in the
   file but not listed), "?" - matcher didn't answer (`agents-md-projects-sync-error` above the table).
@@ -257,7 +260,7 @@ every element has `in_sync` + `md_files` (type `SnippetSync` of `api.ts`): is th
   and go to the search as `snippets_list` - exact, part of the score of the criterion "snippets": percent of the
   selected snippets the project lists, so projects using them are on the top. Every change runs
   `POST /agents_md/project/search` (debounced 250 ms; cmd `projects_search` of matcher, which searches projects it
-  keeps in memory - `../matcher/MATCHER.md` "Search of projects"). The search never limits the table: it orders it
+  keeps in memory - `MATCHER.md` "Search of projects"). The search never limits the table: it orders it
   (found ones - any score above `0` - on the top and green) and fills the columns "score" + one per criterion.
   Matching words are marked in the name, the directory and the md files. Rows themselves still come from
   `/project/list?sync=1`, merged with the answer of the search by name. Empty filters: no request, sorted by name.
@@ -275,7 +278,7 @@ every element has `in_sync` + `md_files` (type `SnippetSync` of `api.ts`): is th
   `$ABSOLUTE_PATH_TO_FILE`, `$LINE` and `$COLUMN` have to be in it - the missing ones are named under the field
   (`agents-md-projects-open-command-missing`) and the save button is disabled until all three are there.
   Used by the buttons "open in IDE" (`POST /agents_md/project/open`) of `<FileLine>`.
-- **`<FileLine>`** (`FileLine.tsx`, `../CONTEXT.md` "Presenting files"): the way every file is presented - line 1:
+- **`<FileLine>`** (`FileLine.tsx`, `CONTEXT.md` "Presenting files"): the way every file is presented - line 1:
   path in a read only input + copy button, line 2 (when the server can open the file): the full command which opens
   it in the IDE + copy + "open in IDE"; dark tooltip "copied" / "opened" / the error above the pressed button.
   `data-testid`: `[testid]`, `[testid]-copy`, `[testid]-command`, `[testid]-command-copy`, `[testid]-open`.
@@ -494,7 +497,7 @@ Purpose: go through the snippets found in the md file and bring the md file and 
     "Cancel" / x / Esc: nothing is changed
 - "Apply":
   1. resolved text without the context differs from the body of the snippet: the snippet is saved as the form of
-     a snippet saves it (`../CHANGE_SNIPPET_CONTENT.md` "Save in two steps", description and tags kept):
+     a snippet saves it (`CHANGE_SNIPPET_CONTENT.md` "Save in two steps", description and tags kept):
      dry run (`PUT /agents_md/snippet`, `"propagate": "dryrun"`). Then always (also when no md file
      of any project lists the snippet) the diff is replaced with the list of those md files (`<SnippetPropagate>`,
      `agents-md-md-file-snippets-diff-plan`): "Back to the diff" (`agents-md-md-file-snippets-diff-back`) or
@@ -570,7 +573,7 @@ Every row has a state (`data-state`, row `agents-md-md-file-snippets-row-${snipp
   so the next "insert" puts its snippet right under the previous one
 - red "not in md file" also: snippets from the json which matcher doesn't find in the md file anymore
 - saving: "Save" of `MdFileEditor.tsx` sends the list as `snippets` of the same `PUT /agents_md/project/md_file` -
-  the server writes it to the json only when the md file itself was saved (`../express/ENDPOINTS.md`).
+  the server writes it to the json only when the md file itself was saved (`ENDPOINTS.md`).
   List different from the json = "not saved": "Save" is active also when the content was not edited
   (e.g. after "add").
 - file loaded / pulled / saved: added and removed are forgotten, the list starts again from the json
@@ -581,7 +584,7 @@ screen, `revealCursor()` of `MdFileEditor.tsx`), 0.2 sec later the snippet is pu
 #### Overlapping snippets
 
 More than one snippet can match the same lines of the md file (versions of a snippet for different projects, a
-bigger snippet and a smaller part of it). Rule: `../matcher/MATCHER.md` "Overlapping snippets" - of two overlapping
+bigger snippet and a smaller part of it). Rule: `MATCHER.md` "Overlapping snippets" - of two overlapping
 snippets only one can be on the list, the other one is excluded and not counted by "in sync".
 
 Matching snippets connected through shared lines (lines of the match, `similarity_start` - `similarity_end`) are
@@ -703,7 +706,7 @@ nothing selected (Ace selects all on assigning).
 ### Button "Prettier": `<PrettierButton>`
 
 `PrettierButton.tsx`: formats the content of an editor with prettier of the repository on the server
-(`POST /agents_md/prettier`, `../express/ENDPOINTS.md`) - the same formatting md files of projects get, so
+(`POST /agents_md/prettier`, `ENDPOINTS.md`) - the same formatting md files of projects get, so
 snippets and md files don't differ in details. Separate button, formatting is never hidden in "Save".
 
 ```tsx
@@ -725,7 +728,7 @@ snippets and md files don't differ in details. Separate button, formatting is ne
 
 ### Save sequence
 
-The server side is described in `../express/ENDPOINTS.md` "Save sequence". **Every future way of saving a file from
+The server side is described in `ENDPOINTS.md` "Save sequence". **Every future way of saving a file from
 this UI has to follow the same logic** - a file on the disk is never overwritten blindly:
 
 1. loading (`GET`) gives `content` + `md5`. The `md5` is kept next to the edited content.

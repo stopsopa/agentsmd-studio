@@ -8,12 +8,12 @@
  *
  * Suggestions for the field "Dir" of the tab "Snippets" in the UI (../../ui/DirSelect.tsx).
  *
- * Answered by the matcher process (../../matcher/MATCHER.md "Dirs": which directories, in what order),
+ * Answered by the matcher process (docs/MATCHER.md "Dirs": which directories, in what order),
  * see ../lib/matcherClient.ts:
  *
  *   {"cmd": "dirs", "query": "no"}
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

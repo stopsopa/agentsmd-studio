@@ -1,6 +1,6 @@
 #
 # Test 012: a changed body of a snippet goes to md files of projects which list it
-# (../../../CHANGE_SNIPPET_CONTENT.md): cmd "update_from_snippet" (one md file of one project) and cmd "update"
+# (docs/CHANGE_SNIPPET_CONTENT.md): cmd "update_from_snippet" (one md file of one project) and cmd "update"
 # with "propagate" ("dryrun" / true) with its report and journal. Then the same for a deleted snippet: cmd "delete"
 # with "propagate" and cmd "update_from_snippet" with "remove". Details: EXPLANATION.md
 #
@@ -383,7 +383,7 @@ EXPECTED_STDERR=""
 EXPECTED_CODE="0"
 test "dry run of a save which doesn't change the body: no md files involved"
 
-# ---- delete with propagate (../../../CHANGE_SNIPPET_CONTENT.md "Delete of a snippet")
+# ---- delete with propagate (docs/CHANGE_SNIPPET_CONTENT.md "Delete of a snippet")
 # state: the snippet has 5 lines, the md file of p1 has them in lines 3-7, p2 is not cloned
 
 # del <propagate: "dryrun"|true> -> the fields of the answer which matter

@@ -2,7 +2,7 @@
  * PUT /agents_md/project/md_file  { name, md_file, content, md5 }
  * - saves content of one md file of a project (only files listed in "md_files" of the project).
  *
- * Never overwrites a file somebody else changed in the meantime (../ENDPOINTS.md "Save sequence"):
+ * Never overwrites a file somebody else changed in the meantime (docs/ENDPOINTS.md "Save sequence"):
  *   1. "md5" of the request = md5 of the file the client has seen (from GET, last PUT or from 409 of this endpoint),
  *      null = "the file doesn't exist"
  *   2. md5 of the file on the disk right now is counted (null when it doesn't exist)
@@ -18,12 +18,12 @@
  *
  *   { name, md_file: "AGENTS.md", content, md5, snippets: ["css/nesting.md"] }
  *
- * ?delete=true - the project is about to be deleted (the page of the project in delete mode, ../../ui/UI.md "Delete
+ * ?delete=true - the project is about to be deleted (the page of the project in delete mode, docs/UI.md "Delete
  * mode"): "content" is the md file without the text of a snippet, and the json of the project is NOT touched - also when
  * "snippets" is sent. The md file and the list don't agree then, on purpose: the list is what the md file can be
  * filled from again when the project is restored. The save sequence above is the same.
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import fs from "node:fs/promises";
 import path from "node:path";

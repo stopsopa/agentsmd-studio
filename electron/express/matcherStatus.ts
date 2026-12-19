@@ -8,7 +8,7 @@
  * Safe to poll (the UI does): the check (see matcherStatus() in lib/matcherClient.ts) never starts the process
  * and doesn't prolong its life.
  *
- * Details: ENDPOINTS.md
+ * Details: docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

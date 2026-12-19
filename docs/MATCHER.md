@@ -1,3 +1,6 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/matcher/` of the repository - the document lived there before it was moved to `docs/`.
+
 # matcher - spec
 
 Process which keeps a library of snippets (directory `AGENTS_MD_STORAGE/snippets`) in memory and answers requests
@@ -18,7 +21,7 @@ Why a process and not a command: reading and parsing of all snippets is the expe
 every call, so it has to do it every time. The process does it once on start and then keeps its state in sync with
 the disk: after its own writes, and with a filesystem watcher for changes made by anybody else.
 
-Algorithm of matching: **Sellers run on lines, with a fuzzy cost per line** - described in [../TOOLS.md](../TOOLS.md).
+Algorithm of matching: **Sellers run on lines, with a fuzzy cost per line** - described in [TOOLS.md](TOOLS.md).
 
 ## Vocabulary
 
@@ -51,14 +54,14 @@ work with it as they are.
 
 The binary takes one optional argument, `--flag <label>`. The value is ignored - it is only a label visible in the
 list of processes. Express and `request.sh` always start it as `matcher --flag matcher85884`, so the process can be
-found by something short, no matter where the binary is (the UI shows such a command, `../ui/UI.md`):
+found by something short, no matter where the binary is (the UI shows such a command, `UI.md`):
 
 ```bash
 ps -axo pid,rss,etime,command | grep '[m]atcher85884'
 ```
 
 Everything else is configured with env vars. **All of them are required, there are no defaults**: with a missing
-or wrong one the process doesn't start and prints all the problems (`../CONTEXT.md` "Env vars"). `request.sh` and
+or wrong one the process doesn't start and prints all the problems (`CONTEXT.md` "Env vars"). `request.sh` and
 `../cli/matcher.sh` check the same list before they send anything.
 
 | env var                            | meaning                                                                                                                                                                                                                                                                                                                                           |
@@ -147,7 +150,7 @@ to be started), `TIMEOUT_SEC` (default `10`, total time for the request), `MATCH
 from `path.sh`). Exit code `0` when the line has `"ok":true`, `1` otherwise.
 
 From node: `createClient()` of `onDemandSocket.ts`, see `../express/lib/matcherClient.ts` (that is how the express
-endpoints talk to matcher, `../express/ENDPOINTS.md`).
+endpoints talk to matcher, `ENDPOINTS.md`).
 
 By hand, without any client (the process has to run already):
 
@@ -521,7 +524,7 @@ So snippets written by matcher always have valid yaml.
   `AGENTS_MD_STORAGE/projects` not set: `[]`. Md files of the projects are not touched (the text of the snippet is the same).
 
 - `propagate` (optional) - **a changed body goes also to md files** of projects which list the snippet. The whole
-  design: `../CHANGE_SNIPPET_CONTENT.md`, code: `src/propagate.rs`, `src/journal.rs`, tests: `tests/012`.
+  design: `CHANGE_SNIPPET_CONTENT.md`, code: `src/propagate.rs`, `src/journal.rs`, tests: `tests/012`.
 
   | `propagate`               | what happens                                                                                   |
   | ------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -567,7 +570,7 @@ So snippets written by matcher always have valid yaml.
 **One md file of one project**: the body of a snippet from the file `old` is replaced there with the body from the
 file `new`. It is what `update.sh` of a report calls (through `../cli/matcher.sh`, which prints the answer for
 a human and turns it into an exit code), and what cmd `update` with `propagate` does for every md file.
-Design: `../CHANGE_SNIPPET_CONTENT.md`, code: `src/propagate.rs`.
+Design: `CHANGE_SNIPPET_CONTENT.md`, code: `src/propagate.rs`.
 
 - `snippet`, `project`, `md_file` - required, named the way the json file of the project names them (never a path
   of an md file: only md files of registered projects can be touched). `old`, `new` - required, absolute paths of
@@ -582,7 +585,7 @@ Design: `../CHANGE_SNIPPET_CONTENT.md`, code: `src/propagate.rs`.
   - the answer has `"remove": true`
 - called through `../cli/matcher.sh` (as `update.sh` of a report does) the result becomes the exit code: `0` only
   for `replaced` and `already`, `1` for everything else (directory of the project / md file doesn't exist, not in
-  sync, not found, any error) - table in `../CHANGE_SNIPPET_CONTENT.md` "update_from_snippet"
+  sync, not found, any error) - table in `CHANGE_SNIPPET_CONTENT.md` "update_from_snippet"
 
 ```json
 {
@@ -754,7 +757,7 @@ Removes the file. Parent directories left empty are removed too (never `AGENTS_M
 Answer: `{"deleted":"directory/another/file.md","tags":[...],"errors":[...]}`. No such file: `404`.
 
 - `propagate` (optional) - **the deleted snippet is also removed from projects which list it**. Design:
-  `../CHANGE_SNIPPET_CONTENT.md` "Delete of a snippet", code: `src/crud.rs` (`delete_dryrun()`,
+  `CHANGE_SNIPPET_CONTENT.md` "Delete of a snippet", code: `src/crud.rs` (`delete_dryrun()`,
   `delete_propagate()`), `src/propagate.rs` "Remove mode", tests: `tests/012`.
 
   | `propagate`               | what happens                                                                                       |
@@ -1062,7 +1065,7 @@ For every snippet (its body, see "Metadata section of a snippet". Everywhere bel
 
 1. **exact check**: the snippet is a substring of the md file -> `similarity: 100`,
    `similarity_start` / `similarity_end` = lines where the substring starts / ends. Done.
-2. otherwise **Sellers on lines** (details in ../TOOLS.md):
+2. otherwise **Sellers on lines** (details in TOOLS.md):
    - lines are compared after trimming trailing whitespace
    - insert / delete of a line costs `1`
    - replace of line A with line B costs `levenshtein(A, B) / max(A.length, B.length)`,

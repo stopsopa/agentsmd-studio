@@ -14,7 +14,7 @@
  *   givenFields(params) -> ["name", "snippets"]
  *
  * All four criteria are fuzzy (typos, parts of words), how the score is built:
- * ../matcher/MATCHER.md "Search of projects".
+ * docs/MATCHER.md "Search of projects".
  *
  * Under them the multi select "Snippets (select)" (TagsField.tsx - "composite-select-react" skill): snippets of the
  * library to choose from (prop allSnippets), typing filters the list. Exact, not fuzzy: "snippets_list" of the

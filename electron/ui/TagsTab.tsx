@@ -2,7 +2,7 @@
  * Tab "Tags": list of all tags used in the library of snippets.
  *
  * The list lives in the parent and is replaced with "tags" of every /matcher and /snippet/search response,
- * so normally it is already up to date. "Refresh" calls GET /agents_md/snippet/tags (see ../express/ENDPOINTS.md).
+ * so normally it is already up to date. "Refresh" calls GET /agents_md/snippet/tags (see docs/ENDPOINTS.md).
  *
  * Click on a tag: opens tab "Snippets" with the search by that tag - both are state in the url (urlState.ts),
  * so it is just setting two params.

@@ -1,6 +1,6 @@
 /**
  * GET /agents_md/project/sync?name=github.com:stopsopa__select-component.git - is every md file of one project in
- * sync with its "snippets" list (cmd "project" of matcher, ../../matcher/MATCHER.md "Projects").
+ * sync with its "snippets" list (cmd "project" of matcher, docs/MATCHER.md "Projects").
  * Matcher reads the json of the project again first, so the answer is current also right after a save.
  *
  *   { "threshold": 77, "project": { name, in_sync, error, md_files: [{ md_file, md_file_abs, exists, in_sync,
@@ -8,7 +8,7 @@
  *
  * 400 no / wrong name, 404 no such project, 500 matcher not configured (AGENTS_MD_STORAGE/projects ...).
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import type { Request, Response } from "express";
 

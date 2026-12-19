@@ -1,7 +1,7 @@
 /*
  * Projects: all *.json files of AGENTS_MD_STORAGE/projects (top level only) parsed and kept in memory, plus cmd
  * "projects" - for every md file of every project: is it in sync with its "snippets" list?
- * Full spec: MATCHER.md "Projects".
+ * Full spec: docs/MATCHER.md "Projects".
  *
  * Why in memory: the list of projects is iterated as a whole (which projects list a given snippet, which are
  * out of sync) - without reading every json file again on every request.

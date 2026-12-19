@@ -19,7 +19,7 @@
  *     -> {"opened": false, "command": [...], "command_text": "..."}
  *
  * Instead of "name" + "md_file": "file" - absolute path of a file of a report (update.sh, old.md ... of
- * ../../CHANGE_SNIPPET_CONTENT.md). It has to exist and to be inside of AGENTS_MD_STORAGE/reports (real paths, so no
+ * docs/CHANGE_SNIPPET_CONTENT.md). It has to exist and to be inside of AGENTS_MD_STORAGE/reports (real paths, so no
  * ".." and no symlink leads out of it). No project is involved: the default command of config.json is used, with
  * the directory of that file as the directory of the "project" ($AGENTS_MD_WORKDIR/$project_dir).
  *
@@ -53,7 +53,7 @@
  * Stopping the server doesn't stop what it started (the IDE). The response is sent when the program has started
  * ("spawn" of node), or 500 when it could not be started (not found, no permission).
  *
- * Documented in ../ENDPOINTS.md
+ * Documented in docs/ENDPOINTS.md
  */
 import fs from "node:fs";
 import path from "node:path";

@@ -17,7 +17,7 @@
  *   // saved / pulled
  *   <MdFileEditor name="..." md_file="AGENTS.md" deleting={{ button: <button>Delete</button>, onChanged: () => { ... } }} />
  *
- * Endpoints (../express/ENDPOINTS.md "Md file of a project"):
+ * Endpoints (docs/ENDPOINTS.md "Md file of a project"):
  *   GET /agents_md/project/md_file?name=...&md_file=...   on every change of name / md_file, and "Pull"
  *   PUT /agents_md/project/md_file { name, md_file, content, md5 }   button "Save"
  *
@@ -29,7 +29,7 @@
  *   - dirty: navigation is locked (beforeunload + Navigation API, see the effect below), padlock on "Save".
  *     Not for another md file of the same project: ProjectTab.tsx keeps one editor per opened md file mounted
  *
- * Save sequence (../express/ENDPOINTS.md "Save sequence" - follow it in every future way of saving a file):
+ * Save sequence (docs/ENDPOINTS.md "Save sequence" - follow it in every future way of saving a file):
  *   1. GET gives content + md5, the md5 is kept here (ref "version")
  *   2. "Save": PUT with the content and that md5
  *   3. 200: saved, md5 of the response is kept for the next save
@@ -117,7 +117,7 @@ const listKey = (snippets: string[]) => [...snippets].sort().join("\n");
 
 /**
  * Value of "md5" of PUT reserved for saving the result of the diff resolved by the user: the server skips the check
- * of the file on the disk (../express/ENDPOINTS.md "Save sequence" point 5). Only saveResolved() sends it.
+ * of the file on the disk (docs/ENDPOINTS.md "Save sequence" point 5). Only saveResolved() sends it.
  */
 const RESOLVED = "resolved";
 

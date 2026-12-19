@@ -1,7 +1,10 @@
+> Paths of code in this document without a directory in front (`express/...`, `ui/...`, `lib/...`, `../x`) are
+> relative to `electron/matcher/` of the repository - the document lived there before it was moved to `docs/`.
+
 # Optimisation of matcher: track of what was measured, changed and why
 
 Notes for future troubleshooting of "it is slow". Algorithm itself: [MATCHER.md](MATCHER.md) "Similarity" and
-[../TOOLS.md](../TOOLS.md). Here only: how to find what is slow, what was already done, what was not and why.
+[TOOLS.md](TOOLS.md). Here only: how to find what is slow, what was already done, what was not and why.
 
 # How to profile
 
@@ -112,7 +115,7 @@ the first time in the request. Hashing of the memo is ~4% of the samples.
   again only to get those numbers for `stale`. Gain close to zero: an exact snippet (100) costs one substring
   search the second time, only a stale one repeats Sellers and its costs of lines are already in the memo.
   Removing it means `md_sync()` returning similarities, which touches `src/propagate.rs` too. Not worth it.
-- **prefilter** from ../TOOLS.md "Performance notes" (snippet with no line present in the md file = "not found"
+- **prefilter** from TOOLS.md "Performance notes" (snippet with no line present in the md file = "not found"
   without Sellers): not tried. Careful: Sellers also gives the similarity number which is shown in the UI, the
   prefilter can only be used where the number doesn't matter (below `min_similarity` / threshold).
 
