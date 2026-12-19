@@ -34,10 +34,21 @@
  *   // }
  *
  *   installCli(dir)                // creates / replaces the link, returns the same shape. Throws when it can't
+ *
+ * "Check live version": what a new terminal of the user would get for "agentsmd --version" - the command is run
+ * through the login shell of the user (interactive, so its startup files are read and PATH is the real one),
+ * not by the path of the link. So it also tells that the PATH line is missing ("command not found"), or that
+ * another, older agentsmd wins in PATH.
+ *
+ *   await cliLiveVersion()
+ *   // { command: "/bin/zsh -lic 'agentsmd --version'", code: 0, output: "agentsmd 0.4.0\n  script: ..." }
+ *   // { command: "...", code: 127, output: "zsh:1: command not found: agentsmd" }
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+
+import { execFile } from "node:child_process";
 
 import { fileURLToPath } from "node:url";
 
@@ -147,4 +158,41 @@ export function installCli(dir: string, home: string = os.homedir()): CliStatus 
   }
 
   return cliStatus(dir, home);
+}
+
+export type CliLiveVersion = {
+  // what was executed, for the user to repeat in a terminal
+  command: string;
+  // exit code, null when the shell didn't end by itself (timeout, couldn't be started)
+  code: number | null;
+  // stdout + stderr, in this order
+  output: string;
+};
+
+/**
+ * Never throws: a command which is not there, exit code 1 of a version mismatch, a shell which can't be started -
+ * all of it is the answer.
+ * shell: only for tests, the login shell of the user ($SHELL, /bin/zsh when not set) otherwise.
+ */
+export function cliLiveVersion(shell: string = process.env.SHELL || "/bin/zsh"): Promise<CliLiveVersion> {
+  const script = `${CLI_NAME} --version`;
+
+  const command = `${shell} -lic '${script}'`;
+
+  return new Promise((resolve) => {
+    execFile(shell, ["-lic", script], { timeout: 10000, encoding: "utf8" }, (error, stdout, stderr) => {
+      const output = [stdout, stderr].filter((part) => part.trim() !== "").join("\n");
+
+      if (error === null) {
+        resolve({ command, code: 0, output });
+
+        return;
+      }
+
+      const code = typeof error.code === "number" ? error.code : null;
+
+      // no exit code: the shell was not started or was killed (timeout) - the message of node is all there is
+      resolve({ command, code, output: code === null ? [output, error.message].filter(Boolean).join("\n") : output });
+    });
+  });
 }

@@ -50,6 +50,18 @@
     overflow-wrap: anywhere;
   }
 
+  /* output of "Check live version" */
+  .cli_install_live {
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    background: #f1f3f4;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .cli_install_tabs [data-tabs] > * {
     padding-top: 10px;
   }
@@ -66,6 +78,7 @@
 
   ace-editor {
     display: block;
+    margin: 0 0 8px;
   }
 
   .cli_install_old {

@@ -12,7 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { cliStatus, installCli } from "./cliInstall.ts";
+import { cliLiveVersion, cliStatus, installCli } from "./cliInstall.ts";
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-studio-cli-"));
 
@@ -85,6 +85,25 @@ describe("cliInstall", () => {
         ["bash", true],
       ]
     );
+  });
+
+  it("cliLiveVersion: output and exit code of the shell, a missing command is an answer too", async () => {
+    // real bash of this machine with its real startup files: agentsmd may be installed there or not
+    const missing = await cliLiveVersion("/bin/bash");
+
+    assert.strictEqual(missing.command, "/bin/bash -lic 'agentsmd --version'");
+
+    if (missing.code !== 0) {
+      assert.strictEqual(missing.code, 127);
+
+      assert.match(missing.output, /not found/);
+    }
+
+    const broken = await cliLiveVersion("/no/such/shell");
+
+    assert.strictEqual(broken.code, null);
+
+    assert.match(broken.output, /ENOENT/);
   });
 
   it("cliStatus: directory outside of home is kept absolute, links of older versions are reported", () => {

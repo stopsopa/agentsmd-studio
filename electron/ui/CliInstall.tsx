@@ -5,6 +5,9 @@
  *
  *   GET  /app/cli           state: where the link is / would be, does it point to this app, is the line in rc files
  *   POST /app/cli/install   creates / replaces the link, answers with the new state (500 { error } when it can't)
+ *   POST /app/cli/version   "Check live version": runs "agentsmd --version" the way a new terminal would (login
+ *                           shell of the user) -> { command, code, output }. Shown as it came, also when the
+ *                           command is not found - that is the answer then
  *
  * The link lands next to the settings file (~/.config/agentsmd-studio/agentsmd). That directory is not in PATH
  * of a shell, so one line has to be added to its startup file - shown per shell in nested tabs (zsh / bash,
@@ -25,6 +28,12 @@ type CliShell = {
   shell: "zsh" | "bash";
   file: string;
   found: boolean;
+};
+
+type CliLiveVersion = {
+  command: string;
+  code: number | null;
+  output: string;
 };
 
 type CliStatus = {
@@ -72,6 +81,11 @@ export default function CliInstall() {
   // "Install" was pressed and worked: says so until the screen is left
   const [done, setDone] = useState(false);
 
+  const [checking, setChecking] = useState(false);
+
+  // answer of the last "Check live version"
+  const [live, setLive] = useState<CliLiveVersion | null>(null);
+
   async function ask(method: "GET" | "POST", url: string): Promise<boolean> {
     try {
       const res = await fetch(url, { method });
@@ -106,6 +120,26 @@ export default function CliInstall() {
     setDone(ok);
 
     setWorking(false);
+  }
+
+  async function check() {
+    setChecking(true);
+
+    try {
+      const res = await fetch("/app/cli/version", { method: "POST" });
+
+      const json = await res.json();
+
+      if (res.ok) {
+        setLive(json);
+      } else {
+        setLive({ command: "agentsmd --version", code: null, output: json.error ?? `unexpected answer (status ${res.status})` });
+      }
+    } catch (e) {
+      setLive({ command: "agentsmd --version", code: null, output: String((e as Error)?.message || e) });
+    }
+
+    setChecking(false);
   }
 
   if (status === null) {
@@ -166,6 +200,23 @@ export default function CliInstall() {
         <div className="cli_install_error" data-testid="cli-install-error">
           {error}
         </div>
+      )}
+      {/* what a new terminal gets for "agentsmd --version": the output as it is, whatever it is */}
+      <div className="cli_install_buttons">
+        <button type="button" className="secondary" onClick={check} disabled={checking} data-testid="cli-install-check">
+          {checking ? "Checking ..." : "Check live version"}
+        </button>
+        {live !== null && (
+          <span className={live.code === 0 ? "cli_install_ok" : "cli_install_warn"} data-testid="cli-install-check-code">
+            exit code: {live.code === null ? "none" : live.code}
+            {live.code === 127 && " - the command is not found in PATH of your shell"}
+          </span>
+        )}
+      </div>
+      {live !== null && (
+        <pre className="cli_install_live" data-testid="cli-install-check-output">
+          {`$ ${live.command}\n${live.output}`}
+        </pre>
       )}
       <p>
         The directory of the link is not in <code>PATH</code> of a terminal by itself. Add the lines below to the
