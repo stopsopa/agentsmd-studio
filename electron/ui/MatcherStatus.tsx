@@ -16,8 +16,9 @@
  * Next to the badge, only while running: button "stop" - POST /agents_md/matcher/stop, the process ends now
  * (exit 1). The next request of any tab starts it again.
  *
- * Where it is rendered: not in the place of the component but in <header> at the very top of the page, on the right
- * of the pipeline badge (portal, see "header" below). Only the modal stays in the tree of the component.
+ * Where it is rendered: not in the place of the component but in the header of the window (index.html), on the
+ * right of the button "git" (GitChanges.tsx) - portal into #agents_md_header_matcher, see "header" below.
+ * Only the modal stays in the tree of the component.
  *
  *   <MatcherStatus />
  */
@@ -140,19 +141,14 @@ export default function MatcherStatus() {
   }, []);
 
   /**
-   * Where the badge + "stop" are rendered: <header> at the very top of the page, on the right of the pipeline badge
-   * (React portal). That header is created by js/github.js (buildHeader()) after this bundle has started, so it is
-   * looked for when github.js says everything is ready (window.allLoaded, AGENTS.md "Page hooks").
-   *   undefined - not ready yet, null - the page has no header (body[nohead]): rendered in place, as before
+   * Where the badge + "stop" are rendered: #agents_md_header_matcher of index.html - in the header of the window,
+   * right after the button "git" (React portal). The element is in the html before this bundle is loaded.
+   *   undefined - not looked for yet, null - the page has no such element: rendered in place, above the tabs
    */
   const [header, setHeader] = useState<Element | null | undefined>(undefined);
 
   useEffect(() => {
-    const w = window as any;
-
-    w.allLoaded = w.allLoaded || [];
-
-    w.allLoaded.push(() => setHeader(document.querySelector("body > header")));
+    setHeader(document.getElementById("agents_md_header_matcher"));
   }, []);
 
   // running = countdown of the last "left_sec" didn't reach 0 yet
@@ -217,7 +213,7 @@ export default function MatcherStatus() {
     setTimeout(() => setCopied(false), 1500);
   }
 
-  // the badge + "stop": rendered into <header> of the page (see the effect with setHeader), not where this component is
+  // the badge + "stop": rendered into the header of the window (see the effect with setHeader), not where this component is
   const bar = (
       <div className="agents_md_matcher_bar no-gcp-css">
         <button

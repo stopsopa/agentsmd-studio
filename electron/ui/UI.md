@@ -6,8 +6,8 @@ Entry: `agents_md.entry.tsx` (bundled to `/dist/agents_md.entry.bundle.js` + `.c
 
 ## Status of the matcher process
 
-Badge in `<header>` at the very top of the page, on the right of the pipeline badge (React portal into the header
-created by `js/github.js`, found when `window.allLoaded` fires; page without the header: above the tabs)
+Badge in the header of the window, on the right of the button "git" (React portal into `#agents_md_header_matcher`
+of `index.html`; page without that element: above the tabs)
 (`MatcherStatus.tsx` + `MatcherStatus.css`, `data-testid="agents-md-matcher-status"`):
 is the matcher process (`../matcher/MATCHER.md` "Process") running in the background right now.
 
@@ -576,8 +576,7 @@ Every row has a state (`data-state`, row `agents-md-md-file-snippets-row-${snipp
 - file loaded / pulled / saved: added and removed are forgotten, the list starts again from the json
 
 "insert" with the checkbox "insert now" (not with the diff modal): the page is first scrolled to the cursor of the editor (middle of the
-screen, `revealCursor()` of `MdFileEditor.tsx`), 0.2 sec later the snippet is put there. Under the main tabs
-there are 200px of empty room (`agents_md_bottom_room`), so also the end of the editor can be brought up.
+screen, `revealCursor()` of `MdFileEditor.tsx`), 0.2 sec later the snippet is put there.
 
 #### Overlapping snippets
 

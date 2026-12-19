@@ -31,13 +31,15 @@
   <body>
     <div class="app_shell">
       <!--
-        header + on its right: [copy] [open in IDE] of config.json (ConfigOpen.tsx) and "git (n)" - changes of the
-        AGENTS_MD_STORAGE repository (GitChanges.tsx), both rendered by agents_md.entry.tsx
+        header + on its right: [copy] [open in IDE] of config.json (ConfigOpen.tsx), "git (n)" - changes of the
+        AGENTS_MD_STORAGE repository (GitChanges.tsx), both rendered by agents_md.entry.tsx - and after them the
+        badge of the matcher process (MatcherStatus.tsx, portal from the app)
       -->
       <header class="app_header agents_md_header">
         <h1>AgentsMD Studio</h1>
         <span id="agents_md_header_config"></span>
         <span id="agents_md_header_git"></span>
+        <span id="agents_md_header_matcher"></span>
       </header>
       <!-- endpoints: ../express/ENDPOINTS.md -->
       <main id="app"></main>

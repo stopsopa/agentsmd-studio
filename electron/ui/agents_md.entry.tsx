@@ -15,7 +15,8 @@
  * Kept in the url (urlState.ts, "queryparams-react" skill): opened tab and the query of the search -
  * reload, shared link and back button restore them.
  *
- * Above the tabs: MatcherStatus.tsx - badge showing if the matcher process runs in the background (UI.md).
+ * In the header of the window, after "git": MatcherStatus.tsx - badge showing if the matcher process runs in the
+ * background (UI.md). Mounted here in <App> (its modal lives here), the badge itself is a portal into the header.
  *
  * Only the opened tab is mounted: a tab makes its requests when it is opened (and again every time it is opened),
  * never for a tab which is not visible. State of a tab which is not in the url is lost when leaving it.
@@ -161,13 +162,6 @@ function App() {
           </TabPanel>
         ))}
       </Tabs>
-
-      {/*
-        200px of empty room under the tabs (outside of them, the same for every tab): the editor of an md file is
-        the last thing of the page, without it its last lines can't be scrolled up from the bottom edge of the window
-        (e.g. to the middle of the screen, where "insert" brings the cursor)
-      */}
-      <div className="agents_md_bottom_room" />
     </div>
   );
 }
