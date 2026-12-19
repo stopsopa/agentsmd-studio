@@ -103,6 +103,12 @@ EEE
 PORT="\${1:-4286}"
 TARGET="${ctx.configDir}"
 
+# port taken by something else (other project with the same default): take the next free one
+while lsof -nP -iTCP:"\${PORT}" -sTCP:LISTEN > /dev/null 2>&1; do
+    echo "port \${PORT} already in use, trying \$((PORT + 1))"
+    PORT="\$((PORT + 1))"
+done
+
 cat <<EEE
 
     serving: \${TARGET}
@@ -126,7 +132,7 @@ else
     exit 1
 fi
 `,
-      description: `simple static http server (python) of the root of the repository. Argument: port, default 4286 -> http://localhost:4286`,
+      description: `simple static http server (python) of the root of the repository. Argument: port, default 4286 -> http://localhost:4286 (port in use: next free one is taken, the url is printed)`,
     },
     [`install`]: {
       command: `
