@@ -162,6 +162,14 @@ node_modules/.bin/tsc --noEmit -p tsconfig.json
 `,
       description: `typescript check of the whole codebase (tsconfig.json: __linked, node_modules, bundles and vendored builds are excluded). Nothing is emitted`,
     },
+    [`icon`]: {
+      command: `
+set -e
+cd "${ctx.configDir}"
+/bin/bash scripts/icon.sh
+`,
+      description: `generate the icon of the app from fav/01-document-match.svg -> electron/resources/icon.icns (packaged app) + icon.png (Dock of xx dev). Only after the svg was changed, results are committed  [scripts/icon.sh]`,
+    },
     [`dist`]: {
       command: `
 set -e

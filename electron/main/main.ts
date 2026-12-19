@@ -21,6 +21,8 @@
 import crypto from "node:crypto";
 import path from "node:path";
 
+import { fileURLToPath } from "node:url";
+
 import { app, BrowserWindow, dialog, Menu, session, shell, type MenuItemConstructorOptions } from "electron";
 
 import { matcherKill } from "../express/lib/matcherClient.ts";
@@ -29,7 +31,13 @@ import { CLI_NAME, installCli } from "./cliInstall.ts";
 
 import { deepLinkToQuery, isDeepLink, PROTOCOL, PROTOCOL_DEV } from "./deepLink.ts";
 
+import { initLog, logFilePath } from "./log.ts";
+
 import { startServer, TOKEN_COOKIE, type Server } from "./server.ts";
+
+// first thing: from here everything printed by the main process (and every crash of it) is also in the log file
+// ~/Library/Logs/<name of the app>/main.log
+initLog(path.join(app.getPath("logs"), "main.log"));
 
 const protocol = app.isPackaged ? PROTOCOL : PROTOCOL_DEV;
 
@@ -127,6 +135,25 @@ function openSettings() {
   mainWindow().loadURL(`${server!.origin}/settings.html`);
 }
 
+/**
+ * Developer console (DevTools of chromium) of the focused window, in a separate window: console of the UI with its
+ * errors, network tab with every request to the server and its answer. Menu View, Alt + Cmd + I, footer of the window.
+ */
+function openConsole() {
+  const target = BrowserWindow.getFocusedWindow() ?? mainWindow();
+
+  target.webContents.openDevTools({ mode: "detach" });
+}
+
+// log of the main process (./log.ts) in the default application of the system for *.log (Console.app)
+function openLogFile() {
+  const file = logFilePath();
+
+  if (file !== undefined) {
+    shell.openPath(file);
+  }
+}
+
 function installCommandLineTool() {
   try {
     const { link, target, inPath } = installCli();
@@ -163,7 +190,22 @@ function buildMenu() {
       ],
     },
     { role: "editMenu" },
-    { role: "viewMenu" },
+    {
+      label: "View",
+      submenu: [
+        { role: "reload" },
+        { role: "forceReload" },
+        { type: "separator" },
+        { label: "Developer console", accelerator: "Alt+CmdOrCtrl+I", click: openConsole },
+        { label: "Open log file", accelerator: "Alt+CmdOrCtrl+L", click: openLogFile },
+        { type: "separator" },
+        { role: "resetZoom" },
+        { role: "zoomIn" },
+        { role: "zoomOut" },
+        { type: "separator" },
+        { role: "togglefullscreen" },
+      ],
+    },
     { role: "windowMenu" },
   ];
 
@@ -171,12 +213,19 @@ function buildMenu() {
 }
 
 async function start() {
+  // started from the sources there is no bundle with icon.icns: the Dock would show the icon of electron
+  if (!app.isPackaged && app.dock !== undefined) {
+    app.dock.setIcon(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "resources", "icon.png"));
+  }
+
   const token = crypto.randomBytes(32).toString("hex");
 
   server = await startServer({
     version: app.getVersion(),
     token,
     openPath: (file) => shell.openPath(file),
+    openConsole,
+    logFile: logFilePath(),
     pickDirectory: async (current) => {
       const result = await dialog.showOpenDialog({
         defaultPath: current === "" ? undefined : current,
@@ -194,6 +243,8 @@ async function start() {
     httpOnly: true,
     sameSite: "strict",
   });
+
+  console.log(`server: ${server.origin}, env vars ready: ${server.ready()}, version: ${app.getVersion()}, packaged: ${app.isPackaged}`);
 
   buildMenu();
 

@@ -26,6 +26,10 @@
  *   3. default - only AGENTS_MD_MATCHER_*: nobody has to invent a path of a socket. Defaults are written to the
  *      file on save too, so the shell scripts (they read only the file) see complete configuration
  *
+ * Paths of socket / lock / log may be relative (the defaults are: var/matcher/matcher.sock ...): relative to the
+ * directory of the env file. The file and the form keep them as typed ("value"), process.env gets the absolute
+ * path ("resolved") - so express and the matcher process never have to know what they are relative to.
+ *
  * The result always lands in process.env: everybody else keeps reading process.env.AGENTS_MD_* as before.
  */
 import fs from "node:fs";
@@ -49,7 +53,10 @@ export type EnvVarSpec = {
 };
 
 export type EnvVarState = EnvVarSpec & {
+  // as it is in the env file / in the form
   value: string;
+  // what the app really uses (process.env): for kind "file" the absolute path, otherwise the same as value
+  resolved: string;
   source: EnvSource;
 };
 
@@ -61,8 +68,8 @@ export type EnvState = {
   problems: string[];
 };
 
-// short on purpose: the system limits the path of a unix socket to ~100 characters
-const runDir = path.join(os.homedir(), ".agentsmd-studio", "run");
+// longest path of a unix socket the system accepts (macOS: sun_path is 104 bytes with the ending zero)
+const SOCKET_PATH_MAX = 103;
 
 export const ENV_VARS: EnvVarSpec[] = [
   {
@@ -82,23 +89,25 @@ export const ENV_VARS: EnvVarSpec[] = [
   {
     name: "AGENTS_MD_MATCHER_SOCKET",
     label: "Matcher socket",
-    description: "Absolute path of the unix socket of the matcher process. Keep it short (limit of the system: ~100 characters).",
+    description:
+      "Path of the unix socket of the matcher process. Relative: from the directory of the settings file. The resolved path has to be shorter than 100 characters (limit of the system).",
     kind: "file",
-    default: path.join(runDir, "matcher.sock"),
+    default: "var/matcher/matcher.sock",
   },
   {
     name: "AGENTS_MD_MATCHER_LOCK",
     label: "Matcher lock file",
-    description: "Absolute path of the lock file of the matcher process.",
+    description: "Path of the lock file of the matcher process. Relative: from the directory of the settings file.",
     kind: "file",
-    default: path.join(runDir, "matcher.lock"),
+    default: "var/matcher/matcher.lock",
   },
   {
     name: "AGENTS_MD_MATCHER_LOG",
     label: "Matcher log file",
-    description: "Absolute path of the log of the matcher process: start / stop, invalid snippets, watcher.",
+    description:
+      "Path of the log of the matcher process (start / stop, invalid snippets, watcher). Relative: from the directory of the settings file.",
     kind: "file",
-    default: path.join(runDir, "matcher.log"),
+    default: "var/matcher/matcher.log",
   },
   {
     name: "AGENTS_MD_MATCHER_KEEP_ALIVE_SEC",
@@ -165,59 +174,77 @@ function readFile(file: string): Record<string, string> {
   return values;
 }
 
-// environment > given values (file / form) > default
-function resolve(values: Record<string, string>): EnvVarState[] {
-  return ENV_VARS.map((spec) => {
-    if (initial[spec.name] !== undefined) {
-      return { ...spec, value: initial[spec.name], source: "environment" };
-    }
+/**
+ * What the app uses for a value: paths of kind "file" (socket, lock, log of matcher) may be relative - then they
+ * are relative to the directory of the env file (~/.config/agentsmd-studio), a place which exists, can be written
+ * and is the same for the app and for the shell scripts (cli/matcher.sh resolves them the same way). Never to the
+ * directory of the app: nothing may be written into an installed bundle.
+ */
+function resolvePath(spec: EnvVarSpec, value: string): string {
+  if (spec.kind !== "file" || value === "") {
+    return value;
+  }
 
-    if (values[spec.name] !== undefined) {
-      return { ...spec, value: values[spec.name], source: "file" };
-    }
-
-    if (spec.default !== undefined) {
-      return { ...spec, value: spec.default, source: "default" };
-    }
-
-    return { ...spec, value: "", source: "missing" };
-  });
+  return path.resolve(path.dirname(envFilePath()), value);
 }
 
-// values -> process.env (a variable without a value is removed from it)
+// environment > given values (file / form) > default
+function resolve(values: Record<string, string>): EnvVarState[] {
+  return ENV_VARS.map((spec) => picked(spec, values)).map((row) => ({ ...row, resolved: resolvePath(row, row.value) }));
+}
+
+function picked(spec: EnvVarSpec, values: Record<string, string>): Omit<EnvVarState, "resolved"> {
+  if (initial[spec.name] !== undefined) {
+    return { ...spec, value: initial[spec.name], source: "environment" };
+  }
+
+  if (values[spec.name] !== undefined) {
+    return { ...spec, value: values[spec.name], source: "file" };
+  }
+
+  if (spec.default !== undefined) {
+    return { ...spec, value: spec.default, source: "default" };
+  }
+
+  return { ...spec, value: "", source: "missing" };
+}
+
+// resolved values -> process.env (a variable without a value is removed from it)
 function apply(vars: EnvVarState[]) {
-  for (const { name, value } of vars) {
-    if (value === "") {
+  for (const { name, resolved } of vars) {
+    if (resolved === "") {
       delete process.env[name];
     } else {
-      process.env[name] = value;
+      process.env[name] = resolved;
     }
   }
 }
 
 /**
  * Problems of the values which are in process.env right now: the ones express would refuse (lib/envCheck.ts) +
- * what only the app demands - absolute paths of socket / lock / log (there is no "root of the repository" to
- * resolve them from, and the shell scripts read the same file from any directory). Their directories are created.
+ * what only the app checks - directories of socket / lock / log are created, the resolved path of the socket
+ * has to fit the limit of the system.
  */
 function problemsOf(vars: EnvVarState[]): string[] {
   const problems = agentsMdEnvProblems("");
 
-  for (const { name, kind, value } of vars) {
+  for (const { name, kind, value, resolved } of vars) {
     if (kind !== "file" || value === "") {
       continue;
     }
 
-    if (path.isAbsolute(value)) {
-      const dir = path.dirname(value);
+    const dir = path.dirname(resolved);
 
-      try {
-        fs.mkdirSync(dir, { recursive: true });
-      } catch (e) {
-        problems.push(`env var ${name}=>${value}<: directory >${dir}< can't be created: ${(e as Error).message}`);
-      }
-    } else {
-      problems.push(`env var ${name}=>${value}< has to be an absolute path`);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+    } catch (e) {
+      problems.push(`env var ${name}=>${value}<: directory >${dir}< can't be created: ${(e as Error).message}`);
+    }
+
+    if (name === "AGENTS_MD_MATCHER_SOCKET" && Buffer.byteLength(resolved) > SOCKET_PATH_MAX) {
+      problems.push(
+        `env var ${name}=>${value}< (resolved: >${resolved}<) is ${Buffer.byteLength(resolved)} characters long, the system allows ${SOCKET_PATH_MAX} for a unix socket`
+      );
     }
   }
 

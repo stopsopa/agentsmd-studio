@@ -70,14 +70,16 @@ and the matcher process read env vars exactly as before; `cli/matcher.sh` loads 
 - another file: env var `AGENTSMD_STUDIO_ENV_FILE` (`xx dev` uses `var/dev.env` of the repository - the dev instance
   has its own matcher process)
 - a variable already in the environment of the app wins with the file and is read only in the form
-- `AGENTS_MD_MATCHER_*` have defaults (`~/.agentsmd-studio/run/matcher.sock` | `.lock` | `.log`, `30`), written to
+- `AGENTS_MD_MATCHER_*` have defaults (`var/matcher/matcher.sock` | `.lock` | `.log`, `30`). Relative paths are
+  resolved from the directory of the env file (`~/.config/agentsmd-studio/var/matcher/...`) by the app
+  (`main/env.ts`) and by `cli/matcher.sh` - the file keeps them as typed. Written to
   the file on save like everything else - the file is always complete
 
 | env var                            | has to be                                                                     |
 | ---------------------------------- | ----------------------------------------------------------------------------- |
 | `AGENTS_MD_WORKDIR`                | absolute path of an existing directory                                        |
 | `AGENTS_MD_STORAGE`            | existing data directory (relative: from `AGENTS_MD_WORKDIR`) with fixed layout: `config.json` (existing, valid), `snippets/` (existing), `projects/` and `reports/` (created when missing; `reports/`: reports of changed snippets + `journal.json`, [CHANGE_SNIPPET_CONTENT.md](CHANGE_SNIPPET_CONTENT.md)) |
-| `AGENTS_MD_MATCHER_SOCKET`         | absolute path of the unix socket of the matcher process (short: limit of the system is ~100 characters) |
+| `AGENTS_MD_MATCHER_SOCKET`         | path of the unix socket of the matcher process (relative: from the directory of the env file; resolved path shorter than ~100 characters) |
 | `AGENTS_MD_MATCHER_LOCK`           | path of its lock file, the same                                               |
 | `AGENTS_MD_MATCHER_LOG`            | path of its log file, the same                                                |
 | `AGENTS_MD_MATCHER_KEEP_ALIVE_SEC` | number > 0: seconds the matcher process lives after the last request          |

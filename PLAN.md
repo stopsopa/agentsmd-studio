@@ -272,7 +272,7 @@ Still open:
 
 - `<zero-md>` (jsdelivr) and monaco of `composite-monaco-diff` are still loaded from a CDN: no rendered markdown /
   diff without internet. ace, gcp-css, alert-box, ace web component are local (`electron/ui/vendor`)
-- icon of the app (default electron icon), "new version available" check, README
+- "new version available" check, README
 - docs `electron/express/ENDPOINTS.md`, `electron/ui/UI.md`, `electron/matcher/MATCHER.md` still mention paths of
   SPECIAL_web (`pages/ai/xx/agents_md/...`, `server.ts`, `ai agents_md -- new_project`)
 - first real release: push to GitHub, merge the release-please pull request

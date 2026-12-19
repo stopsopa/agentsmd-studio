@@ -1,4 +1,23 @@
-#
+# relative paths of socket, lock and log are relative to the directory of the env file - the same rule as
+# ../main/env.ts of the app (there is the place which can be written, never the directory of the app)
+_ENV_DIR="$(cd "$(dirname "${_ENV}")" && pwd)"
+
+if [[ "${AGENTS_MD_MATCHER_SOCKET}" != /* ]]; then
+  AGENTS_MD_MATCHER_SOCKET="${_ENV_DIR}/${AGENTS_MD_MATCHER_SOCKET}"
+fi
+
+if [[ "${AGENTS_MD_MATCHER_LOCK}" != /* ]]; then
+  AGENTS_MD_MATCHER_LOCK="${_ENV_DIR}/${AGENTS_MD_MATCHER_LOCK}"
+fi
+
+if [[ "${AGENTS_MD_MATCHER_LOG}" != /* ]]; then
+  AGENTS_MD_MATCHER_LOG="${_ENV_DIR}/${AGENTS_MD_MATCHER_LOG}"
+fi
+
+export AGENTS_MD_MATCHER_SOCKET AGENTS_MD_MATCHER_LOCK AGENTS_MD_MATCHER_LOG
+
+# working directory of the matcher process when it has to be started: the same one the app gives it
+cd "${_ROOT}" || {#
 # Shell entry to the matcher process (../matcher/MATCHER.md): calls any of its "endpoints" (cmd of a request)
 # from the terminal, the same way the express server does it through createClient() of
 # bash/socket/socket_on_demand/onDemandSocket.ts - and it talks to the very same process.

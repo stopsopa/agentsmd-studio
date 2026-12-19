@@ -37,6 +37,17 @@ The app writes the values to **`~/.config/agentsmd-studio/.env`**, shows that pa
 Nothing has to be exported in `~/.zshrc`. Later: menu **AgentsMD Studio > Settings...** (`Cmd + ,`) or the link in
 the footer of the window - it edits the same file.
 
+Relative paths of the matcher fields (the defaults: `var/matcher/matcher.sock` ...) are relative to the directory of
+that file: `~/.config/agentsmd-studio/var/matcher/`.
+
+### When something doesn't work
+
+| what                          | how to open                                                    | what is there                                                     |
+| ----------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| developer console             | `Alt + Cmd + I`, menu **View**, or **console** in the footer   | errors of the UI, every request to the server with its answer     |
+| log of the app (main process) | `Alt + Cmd + L`, menu **View**, or **log** in the footer       | `~/Library/Logs/AgentsMD Studio/main.log`: start, refused requests, crashes |
+| log of matcher                | the file of field "Matcher log file"                           | start / stop of the matcher process, invalid snippets             |
+
 ## Install the command line tool `agentsmd`
 
 `agentsmd` is a small script shipped inside of the app. It lets you register / open a project from the terminal,

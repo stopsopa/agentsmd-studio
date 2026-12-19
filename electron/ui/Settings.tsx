@@ -34,6 +34,8 @@ type EnvVar = {
   kind: "directory" | "file" | "number";
   default?: string;
   value: string;
+  // absolute path the app really uses when "value" is a relative path (socket, lock, log), otherwise the same
+  resolved: string;
   source: "environment" | "file" | "default" | "missing";
 };
 
@@ -94,6 +96,9 @@ export default function Settings() {
   const [error, setError] = useState("");
 
   const [saving, setSaving] = useState(false);
+
+  // the last "Save" was refused by the server: the box of problems says so
+  const [notSaved, setNotSaved] = useState(false);
 
   // state returned by a successful save: the confirmation is shown instead of the form
   const [saved, setSaved] = useState<EnvState | null>(null);
@@ -170,9 +175,16 @@ export default function Settings() {
       if (json.saved === true) {
         setProblems([]);
 
+        setNotSaved(false);
+
         setSaved(json);
       } else {
         setProblems(json.problems ?? [json.error ?? `unexpected answer (status ${res.status})`]);
+
+        setNotSaved(true);
+
+        // the box of problems is above the form, the button below it
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (e) {
       setError(String((e as Error)?.message || e));
@@ -197,11 +209,12 @@ export default function Settings() {
         <EnvFile file={saved.file} />
         <table className="settings_values">
           <tbody>
-            {saved.vars.map(({ name, value, source }) => (
+            {saved.vars.map(({ name, value, resolved, source }) => (
               <tr key={name}>
                 <td>{name}</td>
                 <td>
                   <code>{value}</code>
+                  {resolved !== value && <span className="settings_note"> = {resolved}</span>}
                   {source === "environment" && (
                     <span className="settings_note"> (from the environment of the app, not written to the file)</span>
                   )}
@@ -224,9 +237,6 @@ export default function Settings() {
     );
   }
 
-  // problems which don't name any variable of the form (e.g. config.json of the storage)
-  const general = problems.filter((problem) => !state.vars.some(({ name }) => problem.includes(name)));
-
   return (
     <form className="settings gcp-css" onSubmit={save} data-testid="settings">
       <h2>{wasReady ? "Settings" : "Setup"}</h2>
@@ -243,12 +253,16 @@ export default function Settings() {
         </p>
         <EnvFile file={state.file} />
       </div>
-      {general.length > 0 && (
-        <ul className="settings_problems" data-testid="settings-problems">
-          {general.map((problem) => (
-            <li key={problem}>{problem}</li>
-          ))}
-        </ul>
+      {/* all problems in one place, loud: a refused save must never look like "nothing happened" */}
+      {problems.length > 0 && (
+        <div className="settings_problems" data-testid="settings-problems">
+          <strong>{notSaved ? "Not saved - nothing was written to the file. Fix these and save again:" : "To fix:"}</strong>
+          <ul>
+            {problems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+        </div>
       )}
       {error !== "" && <div className="settings_error">{error}</div>}
       {state.vars.map((spec) => {
@@ -282,6 +296,9 @@ export default function Settings() {
                     </span>
                   ))}
                   <span>{spec.description}</span>
+                  {spec.kind === "file" && spec.resolved !== (values[spec.name] ?? "") && values[spec.name] === spec.value && (
+                    <span data-testid={`settings-resolved-${spec.name}`}>resolved: {spec.resolved}</span>
+                  )}
                   {fromEnvironment && (
                     <span className="settings_note">
                       Read only: the app got this value from its environment (it was started with {spec.name}{" "}

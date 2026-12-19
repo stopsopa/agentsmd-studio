@@ -32,6 +32,8 @@ protocols:
       - agentsmd-studio
 mac:
   category: public.app-category.developer-tools
+  # generated from fav/01-document-match.svg by scripts/icon.sh (xx icon)
+  icon: electron/resources/icon.icns
   target:
     - target: dmg
       arch: arm64

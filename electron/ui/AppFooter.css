@@ -33,6 +33,19 @@
     }
   }
 
+  /* console / log: look like links of the footer, not like buttons of the forms */
+  button {
+    all: unset;
+    cursor: pointer;
+    color: #1a73e8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .app_footer_error {
     color: #c62828;
   }

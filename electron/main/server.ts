@@ -17,6 +17,8 @@
  *   PUT  /app/settings     { values: { AGENTS_MD_WORKDIR: "...", ... } } -> validated and written to the env file.
  *                          200 { saved: true, ...EnvState } | 422 { saved: false, ...EnvState } (nothing written)
  *   POST /app/settings/open    opens the env file with the default application of the system
+ *   POST /app/console          opens the developer console of the window (separate window)
+ *   POST /app/log/open         opens the log file of the main process (./log.ts, "log_file" of /app/info)
  *   POST /app/settings/pick-directory   { current } -> { directory: "/abs/path" | null } - directory picker of the system
  *
  * Guard: this server can write files and run commands (git, "open in IDE"), so only the window of the app may
@@ -54,6 +56,10 @@ export type ServerOptions = {
   openPath: (file: string) => Promise<unknown> | unknown;
   // directory picker of the system, undefined = cancelled (electron: dialog.showOpenDialog)
   pickDirectory: (current: string) => Promise<string | undefined>;
+  // opens the developer console of the window (electron: webContents.openDevTools, separate window)
+  openConsole: () => Promise<unknown> | unknown;
+  // log file of the main process (./log.ts), undefined when there is none
+  logFile?: string;
 };
 
 export type Server = {
@@ -117,13 +123,44 @@ export async function startServer(options: ServerOptions): Promise<Server> {
 
   app.use(express.json({ limit: "50mb" }));
 
+  // every request which failed goes to the log of the main process (./log.ts): what the window was refused
+  app.use((req, res, next) => {
+    res.on("finish", () => {
+      if (res.statusCode >= 400) {
+        console.warn(`${req.method} ${req.originalUrl} -> ${res.statusCode}`);
+      }
+    });
+
+    next();
+  });
+
   app.get("/app/info", (req, res) => {
     res.json({
       version: options.version,
       prettier: prettier.version,
       ready: ready(),
       env_file: state.file,
+      log_file: options.logFile ?? null,
     });
+  });
+
+  // developer console of the window which asked (footer of the window, ../ui/AppFooter.tsx)
+  app.post("/app/console", async (req, res) => {
+    await options.openConsole();
+
+    res.json({ opened: true });
+  });
+
+  app.post("/app/log/open", async (req, res) => {
+    if (options.logFile === undefined) {
+      res.status(404).json({ error: "the app has no log file" });
+
+      return;
+    }
+
+    await options.openPath(options.logFile);
+
+    res.json({ opened: options.logFile });
   });
 
   app.get("/app/settings", (req, res) => {
@@ -150,9 +187,13 @@ export async function startServer(options: ServerOptions): Promise<Server> {
     if (result.problems.length === 0) {
       state = result;
 
+      console.log(`settings saved to ${result.file}`);
+
       res.json({ saved: true, ...result });
     } else {
       state = loadEnv();
+
+      console.warn(`settings NOT saved, problems:\n  ${result.problems.join("\n  ")}`);
 
       res.status(422).json({ saved: false, ...result });
     }

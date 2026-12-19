@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- AgentsMD Studio icon, variant 1 "document match": md file with one snippet found in it (green block) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b4a8f"/>
+      <stop offset="1" stop-color="#1b2250"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <path d="M330 230 h260 l124 124 v410 a36 36 0 0 1 -36 36 h-348 a36 36 0 0 1 -36 -36 v-498 a36 36 0 0 1 36 -36 z" fill="#ffffff"/>
+    <path d="M590 230 l124 124 h-92 a32 32 0 0 1 -32 -32 z" fill="#c9d1f0"/>
+  </g>
+  <rect x="352" y="400" width="200" height="26" rx="13" fill="#b6bedd"/>
+  <rect x="352" y="452" width="300" height="26" rx="13" fill="#b6bedd"/>
+  <rect x="336" y="506" width="356" height="132" rx="20" fill="#d7f5df" stroke="#22a652" stroke-width="10"/>
+  <rect x="362" y="534" width="250" height="26" rx="13" fill="#22a652"/>
+  <rect x="362" y="586" width="180" height="26" rx="13" fill="#22a652"/>
+  <rect x="352" y="668" width="280" height="26" rx="13" fill="#b6bedd"/>
+  <rect x="352" y="720" width="160" height="26" rx="13" fill="#b6bedd"/>
+</svg>

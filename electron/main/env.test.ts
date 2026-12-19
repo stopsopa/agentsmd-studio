@@ -13,7 +13,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "agentsmd-env-test-"));
+// /tmp and not os.tmpdir() (/var/folders/.../T): relative path of the socket is resolved from here and has to fit
+// the limit of the system (~100 characters)
+const tmp = fs.mkdtempSync("/tmp/agentsmd-env-test-");
 
 const file = path.join(tmp, "config", ".env");
 
@@ -94,12 +96,39 @@ describe("describe_test: electron/main/env.test.ts", () => {
     assert.strictEqual(process.env.AGENTS_MD_WORKDIR, undefined);
   });
 
-  it("saveEnv: relative path of the socket is a problem", () => {
-    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: storage, ...run, AGENTS_MD_MATCHER_SOCKET: "m.sock" });
+  it("saveEnv: too long path of the socket is a problem", () => {
+    const state = saveEnv({
+      AGENTS_MD_WORKDIR: workdir,
+      AGENTS_MD_STORAGE: storage,
+      ...run,
+      AGENTS_MD_MATCHER_SOCKET: `${"x".repeat(120)}/m.sock`,
+    });
 
     assert.ok(state.problems.some((problem) => problem.includes("AGENTS_MD_MATCHER_SOCKET")));
 
     assert.strictEqual(fs.existsSync(file), false);
+  });
+
+  it("loadEnv: defaults of matcher are relative, resolved from the directory of the env file", () => {
+    const socket = loadEnv().vars.find(({ name }) => name === "AGENTS_MD_MATCHER_SOCKET")!;
+
+    assert.strictEqual(socket.value, "var/matcher/matcher.sock");
+
+    assert.strictEqual(socket.resolved, path.join(path.dirname(file), "var/matcher/matcher.sock"));
+
+    assert.strictEqual(process.env.AGENTS_MD_MATCHER_SOCKET, socket.resolved);
+  });
+
+  it("saveEnv: relative path stays relative in the file", () => {
+    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: storage, AGENTS_MD_MATCHER_SOCKET: "var/matcher/matcher.sock" });
+
+    assert.deepStrictEqual(state.problems, []);
+
+    assert.ok(fs.readFileSync(file, "utf8").includes(`AGENTS_MD_MATCHER_SOCKET="var/matcher/matcher.sock"\n`));
+
+    assert.strictEqual(process.env.AGENTS_MD_MATCHER_SOCKET, path.join(path.dirname(file), "var/matcher/matcher.sock"));
+
+    fs.rmSync(file);
   });
 
   it("saveEnv: good values - file written with all variables, process.env filled", () => {
