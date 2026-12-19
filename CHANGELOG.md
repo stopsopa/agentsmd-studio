@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.2.0...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **app:** add icon of the app ([14d7557](https://github.com/stopsopa/agentsmd-studio/commit/14d75575ba971e36b411397a4cef3ebfcc0bcef9))
+
+
+### Bug Fixes
+
+* **settings:** show refused values with gcp-css error states, update gcp-css ([ed3e96d](https://github.com/stopsopa/agentsmd-studio/commit/ed3e96d1aee8dba666317d3d754c9f92e4d3a6cd))
+
 ## [0.2.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.1.0...v0.2.0) (2026-12-19)
 
 
