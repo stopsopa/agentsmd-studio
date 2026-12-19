@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.5.0...v0.6.0) (2026-12-19)
+
+
+### Features
+
+* **cli:** add "Check live version" to the installer in settings ([3f0e240](https://github.com/stopsopa/agentsmd-studio/commit/3f0e240ceb1a6d54d3545dcca0e6d6d09eafec3a))
+* **cli:** add run buttons and status badges to the installer in settings ([d9d5762](https://github.com/stopsopa/agentsmd-studio/commit/d9d5762c4b1f8cbab70c7fd1de5fb55fe10ee824))
+* **cli:** show code which adds the PATH line to the startup file once ([c39dc36](https://github.com/stopsopa/agentsmd-studio/commit/c39dc363f198221ee9707c92749ea71c62fda5c1))
+* **cli:** show the commands creating the link instead of link and target rows ([a6847c0](https://github.com/stopsopa/agentsmd-studio/commit/a6847c031b9be3e896f00efbbdda2b34c3a7bbf3))
+
 ## [0.5.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.4.0...v0.5.0) (2026-12-19)
 
 
