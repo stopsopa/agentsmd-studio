@@ -42,6 +42,11 @@
     margin: 0 0 6px;
   }
 
+  /* tabs "Settings" / "Advanced": room between the row of tabs and the first field (floating label) */
+  .settings_tabs [data-tabs] > * {
+    padding-top: 16px;
+  }
+
   .settings_row {
     display: flex;
     align-items: flex-start;

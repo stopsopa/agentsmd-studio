@@ -22,8 +22,18 @@
  * exported variables) is read only, with a note: saving the file wouldn't change what the app uses.
  *
  * "Browse": directory picker of the system (POST /app/settings/pick-directory) - a page can't read absolute paths.
+ *
+ * Two tabs ("vanilla-tabs" skill, React mode), one form and one "Save" for both - "group" of the variable
+ * (../main/env.ts ENV_VARS) says where it goes:
+ *   Settings - what the tool needs to work (directories, matcher process)
+ *   Advanced - behaviour of the app itself, all with good defaults (checkboxes: kind "boolean", "true" / "false")
+ * A problem of a field in the tab which is not open would not be seen: the label of such tab gets " (!)".
  */
 import React, { useEffect, useState } from "react";
+
+import { Tabs, Tab } from "../vendor/tabs/Tabs.tsx";
+
+import "../vendor/tabs/vanilla-tabs.css";
 
 import "./Settings.css";
 
@@ -31,7 +41,8 @@ type EnvVar = {
   name: string;
   label: string;
   description: string;
-  kind: "directory" | "file" | "number";
+  kind: "directory" | "file" | "number" | "boolean";
+  group: "general" | "advanced";
   default?: string;
   value: string;
   // absolute path the app really uses when "value" is a relative path (socket, lock, log), otherwise the same
@@ -238,6 +249,132 @@ export default function Settings() {
   // problems which don't name any variable of the form: shown under the buttons
   const general = problems.filter((problem) => !state.vars.some(({ name }) => problem.includes(name)));
 
+  const vars = state.vars;
+
+  // label of a tab, marked when a field inside of it has a problem (it may be the tab which is not open)
+  function tabLabel(label: string, group: EnvVar["group"]): string {
+    const wrong = vars.some((spec) => spec.group === group && problemsOf(problems, spec.name).length > 0);
+
+    return wrong ? `${label} (!)` : label;
+  }
+
+  function field(spec: EnvVar) {
+    const own = problemsOf(problems, spec.name);
+
+    const fromEnvironment = spec.source === "environment";
+
+    const environmentNote = fromEnvironment && (
+      <span className="settings_note">
+        Read only: the app got this value from its environment (it was started with {spec.name} exported). It wins
+        with the file, so it can't be changed here.
+      </span>
+    );
+
+    if (spec.kind === "boolean") {
+      // gcp-css "option-row": two divs, the control alone in the first one, texts in the second
+      return (
+        <div className="option-row" key={spec.name} data-error={own.length > 0 ? "" : undefined}>
+          <div>
+            <input
+              type="checkbox"
+              id={`settings-${spec.name}`}
+              checked={values[spec.name] === "true"}
+              onChange={(e) => setValues({ ...values, [spec.name]: e.target.checked ? "true" : "false" })}
+              disabled={saving || fromEnvironment}
+              aria-invalid={own.length > 0 ? true : undefined}
+              aria-describedby={
+                own.length > 0
+                  ? `settings-${spec.name}-helper settings-${spec.name}-error`
+                  : `settings-${spec.name}-helper`
+              }
+              data-testid={`settings-input-${spec.name}`}
+            />
+          </div>
+          <div>
+            <label htmlFor={`settings-${spec.name}`}>
+              {spec.label} ({spec.name})
+            </label>
+            <div className="helper-text" id={`settings-${spec.name}-helper`}>
+              <span>{spec.description}</span> {environmentNote}
+            </div>
+            <div className="error" id={`settings-${spec.name}-error`} data-testid={`settings-problem-${spec.name}`}>
+              {own.map((problem) => (
+                <div key={problem}>{problem}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="settings_field" key={spec.name}>
+        <div className="settings_row">
+          {/*
+            gcp-css: control first, label directly after it, placeholder must not be empty.
+            Error state of gcp-css: data-error on the wrapper shows .error (always in the html, hidden without
+            the attribute) and turns the field red, aria-invalid + the id of the error on the control
+          */}
+          <div className="input-wrapper" data-error={own.length > 0 ? "" : undefined}>
+            <input
+              type="text"
+              id={`settings-${spec.name}`}
+              value={values[spec.name] ?? ""}
+              onChange={(e) => setValues({ ...values, [spec.name]: e.target.value })}
+              placeholder=" "
+              disabled={saving || fromEnvironment}
+              aria-invalid={own.length > 0 ? true : undefined}
+              aria-describedby={
+                own.length > 0
+                  ? `settings-${spec.name}-helper settings-${spec.name}-error`
+                  : `settings-${spec.name}-helper`
+              }
+              spellCheck={false}
+              data-testid={`settings-input-${spec.name}`}
+            />
+            <label htmlFor={`settings-${spec.name}`}>
+              {spec.label} ({spec.name})
+            </label>
+            <div className="error" id={`settings-${spec.name}-error`} data-testid={`settings-problem-${spec.name}`}>
+              {own.map((problem) => (
+                <div key={problem}>{problem}</div>
+              ))}
+            </div>
+            <div className="helper-text" id={`settings-${spec.name}-helper`}>
+              <span>{spec.description}</span>
+              {spec.kind === "file" && spec.resolved !== (values[spec.name] ?? "") && values[spec.name] === spec.value && (
+                <span data-testid={`settings-resolved-${spec.name}`}>resolved: {spec.resolved}</span>
+              )}
+              {environmentNote}
+            </div>
+          </div>
+          {spec.kind === "directory" && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => browse(spec.name)}
+              disabled={saving || fromEnvironment}
+              data-testid={`settings-browse-${spec.name}`}
+            >
+              Browse
+            </button>
+          )}
+          {spec.default !== undefined && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setValues({ ...values, [spec.name]: spec.default as string })}
+              disabled={saving || fromEnvironment || values[spec.name] === spec.default}
+              data-testid={`settings-default-${spec.name}`}
+            >
+              Default
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form className="settings gcp-css" onSubmit={save} data-testid="settings">
       <h2>{wasReady ? "Settings" : "Setup"}</h2>
@@ -255,83 +392,14 @@ export default function Settings() {
         <EnvFile file={state.file} />
       </div>
       {error !== "" && <div className="settings_error">{error}</div>}
-      {state.vars.map((spec) => {
-        const own = problemsOf(problems, spec.name);
-
-        const fromEnvironment = spec.source === "environment";
-
-        return (
-          <div className="settings_field" key={spec.name}>
-            <div className="settings_row">
-              {/*
-                gcp-css: control first, label directly after it, placeholder must not be empty.
-                Error state of gcp-css: data-error on the wrapper shows .error (always in the html, hidden without
-                the attribute) and turns the field red, aria-invalid + the id of the error on the control
-              */}
-              <div className="input-wrapper" data-error={own.length > 0 ? "" : undefined}>
-                <input
-                  type="text"
-                  id={`settings-${spec.name}`}
-                  value={values[spec.name] ?? ""}
-                  onChange={(e) => setValues({ ...values, [spec.name]: e.target.value })}
-                  placeholder=" "
-                  disabled={saving || fromEnvironment}
-                  aria-invalid={own.length > 0 ? true : undefined}
-                  aria-describedby={
-                    own.length > 0
-                      ? `settings-${spec.name}-helper settings-${spec.name}-error`
-                      : `settings-${spec.name}-helper`
-                  }
-                  spellCheck={false}
-                  data-testid={`settings-input-${spec.name}`}
-                />
-                <label htmlFor={`settings-${spec.name}`}>
-                  {spec.label} ({spec.name})
-                </label>
-                <div className="error" id={`settings-${spec.name}-error`} data-testid={`settings-problem-${spec.name}`}>
-                  {own.map((problem) => (
-                    <div key={problem}>{problem}</div>
-                  ))}
-                </div>
-                <div className="helper-text" id={`settings-${spec.name}-helper`}>
-                  <span>{spec.description}</span>
-                  {spec.kind === "file" && spec.resolved !== (values[spec.name] ?? "") && values[spec.name] === spec.value && (
-                    <span data-testid={`settings-resolved-${spec.name}`}>resolved: {spec.resolved}</span>
-                  )}
-                  {fromEnvironment && (
-                    <span className="settings_note">
-                      Read only: the app got this value from its environment (it was started with {spec.name}{" "}
-                      exported). It wins with the file, so it can't be changed here.
-                    </span>
-                  )}
-                </div>
-              </div>
-              {spec.kind === "directory" && (
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={() => browse(spec.name)}
-                  disabled={saving || fromEnvironment}
-                  data-testid={`settings-browse-${spec.name}`}
-                >
-                  Browse
-                </button>
-              )}
-              {spec.default !== undefined && (
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={() => setValues({ ...values, [spec.name]: spec.default as string })}
-                  disabled={saving || fromEnvironment || values[spec.name] === spec.default}
-                  data-testid={`settings-default-${spec.name}`}
-                >
-                  Default
-                </button>
-              )}
-            </div>
-          </div>
-        );
-      })}
+      <Tabs className="settings_tabs" data-testid="settings-tabs">
+        <Tab label={tabLabel("Settings", "general")} buttonProps={{ "data-testid": "settings-tab-general" }}>
+          {state.vars.filter(({ group }) => group === "general").map(field)}
+        </Tab>
+        <Tab label={tabLabel("Advanced", "advanced")} buttonProps={{ "data-testid": "settings-tab-advanced" }}>
+          {state.vars.filter(({ group }) => group === "advanced").map(field)}
+        </Tab>
+      </Tabs>
       {/*
         gcp-css button group as a form field: data-error turns the buttons red and shows .error under them -
         a refused save must never look like "nothing happened". Problems of single fields are under the fields,

@@ -22,6 +22,8 @@
 #   agentsmd new_project --print    # only prints the link (stdout), nothing is opened
 #   agentsmd open_project --print
 #   agentsmd --help
+#   agentsmd --version              # version of this script + version of the app it belongs to, exit code 1 when
+#                                   # they differ (an old copy of the script, see "Version" below)
 #
 #   # links which are built:
 #   agentsmd-studio://new_project?git=git%40github.com%3Ame%2Fapp.git&cwd=%2FUsers%2Fme%2FWorkspace%2Fapp&md_files=AGENTS.md%2CCLAUDE.md
@@ -31,7 +33,18 @@
 # The app started from the sources (xx dev) answers to "agentsmd-studio-dev":
 #   AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev agentsmd new_project
 #
+# Version: VERSION below is the version of the app this file was released with (release-please rewrites the
+# line marked x-release-please-version together with package.json, electron/cli/agentsmd.test.ts guards it).
+# Installed the normal way the command is a symlink into the app, so the two can't differ. They do when this
+# file was copied out of the app, or the link points to another (older) copy of the app - "agentsmd --version"
+# shows both versions and says how to fix it.
+#
 # Exit codes: 0 link printed / opened, 1 any error (message says what and in which directory)
+
+VERSION="0.3.1" # x-release-please-version
+
+# the app the script is compared with when it doesn't live inside of an app bundle (a copy)
+APP_DEFAULT="/Applications/AgentsMD Studio.app"
 
 _PWD="$(pwd)"
 
@@ -48,11 +61,76 @@ Tells AgentsMD Studio about the git repository of the current directory (remote 
 
   agentsmd new_project  [--print]   # register this repository as a project (or open it when it is one already)
   agentsmd open_project [--print]   # open the project of this repository
+  agentsmd --version                # version of this command and of the app, exit code 1 when they differ
   agentsmd --help
 
   --print   only print the link, don't open the app
 
 EEE
+}
+
+# real location of this file: the command in PATH is a symlink (possibly a chain of them)
+function realscript {
+  local FILE="${BASH_SOURCE[0]}"
+  local DIR
+  local TARGET
+
+  while [[ -L "${FILE}" ]]; do
+    DIR="$(cd "$(dirname "${FILE}")" && pwd -P)"
+    TARGET="$(readlink "${FILE}")"
+
+    if [[ "${TARGET}" == /* ]]; then
+      FILE="${TARGET}"
+    else
+      FILE="${DIR}/${TARGET}"
+    fi
+  done
+
+  DIR="$(cd "$(dirname "${FILE}")" && pwd -P)"
+
+  printf '%s' "${DIR}/$(basename "${FILE}")"
+}
+
+# prints both versions, exit code 1 when the script is not the one of the app
+function version {
+  local SCRIPT="$(realscript)"
+  local APP="${APP_DEFAULT}"
+  local APP_VERSION=""
+
+  # inside of a bundle: /path/Some.app/Contents/Resources/app/electron/cli/agentsmd -> /path/Some.app
+  if [[ "${SCRIPT}" == *.app/Contents/* ]]; then
+    APP="${SCRIPT%%.app/Contents/*}.app"
+  fi
+
+  if [[ -f "${APP}/Contents/Info.plist" ]]; then
+    APP_VERSION="$(/usr/bin/defaults read "${APP}/Contents/Info" CFBundleShortVersionString 2> /dev/null)"
+  fi
+
+  cat <<EEE
+agentsmd ${VERSION}
+  script: ${SCRIPT}
+  app:    ${APP_VERSION:-not found} (${APP})
+EEE
+
+  if [[ "${APP_VERSION}" == "" ]]; then
+    # the app from the sources (xx dev) or not installed: nothing to compare with
+    return 0
+  fi
+
+  if [[ "${APP_VERSION}" == "${VERSION}" ]]; then
+    return 0
+  fi
+
+  cat <<EEE >&2
+
+${0} error: this command is version >${VERSION}<, the app is >${APP_VERSION}< - the command is not the one shipped with the app.
+Link it again: menu of the app "AgentsMD Studio > Install command line tool...", or:
+
+  sudo ln -sf "${APP}/Contents/Resources/app/electron/cli/agentsmd" /usr/local/bin/agentsmd
+
+EEE
+
+  return 1
 }
 
 while [[ "${#}" -gt 0 ]]; do
@@ -67,8 +145,12 @@ while [[ "${#}" -gt 0 ]]; do
       help
       exit 0
       ;;
+    --version|-v)
+      version
+      exit "${?}"
+      ;;
     *)
-      echo "${0} error: unknown argument >${1}<, allowed: new_project, open_project, --print, --help" >&2
+      echo "${0} error: unknown argument >${1}<, allowed: new_project, open_project, --print, --version, --help" >&2
       exit 1
       ;;
   esac

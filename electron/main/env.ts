@@ -41,13 +41,17 @@ import { agentsMdEnvProblems } from "../express/lib/envCheck.ts";
 
 export type EnvSource = "environment" | "file" | "default" | "missing";
 
-export type EnvVarKind = "directory" | "file" | "number";
+export type EnvVarKind = "directory" | "file" | "number" | "boolean";
+
+// tab of the screen Settings the variable is shown in (../ui/Settings.tsx)
+export type EnvVarGroup = "general" | "advanced";
 
 export type EnvVarSpec = {
   name: string;
   label: string;
   description: string;
   kind: EnvVarKind;
+  group: EnvVarGroup;
   // undefined: the user has to give it
   default?: string;
 };
@@ -78,6 +82,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     description:
       "Absolute path of the directory where your projects (git repositories) live, e.g. /Users/me/Workspace. Directories of projects are stored relative to it.",
     kind: "directory",
+    group: "general",
   },
   {
     name: "AGENTS_MD_STORAGE",
@@ -85,6 +90,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     description:
       "Data directory of the tool (usually a git repository of its own): config.json and snippets/ have to exist in it, projects/ and reports/ are created when missing. Absolute, or relative to Workdir.",
     kind: "directory",
+    group: "general",
   },
   {
     name: "AGENTS_MD_MATCHER_SOCKET",
@@ -92,6 +98,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     description:
       "Path of the unix socket of the matcher process. Relative: from the directory of the settings file. The resolved path has to be shorter than 100 characters (limit of the system).",
     kind: "file",
+    group: "general",
     default: "var/matcher/matcher.sock",
   },
   {
@@ -99,6 +106,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     label: "Matcher lock file",
     description: "Path of the lock file of the matcher process. Relative: from the directory of the settings file.",
     kind: "file",
+    group: "general",
     default: "var/matcher/matcher.lock",
   },
   {
@@ -107,6 +115,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     description:
       "Path of the log of the matcher process (start / stop, invalid snippets, watcher). Relative: from the directory of the settings file.",
     kind: "file",
+    group: "general",
     default: "var/matcher/matcher.log",
   },
   {
@@ -114,9 +123,25 @@ export const ENV_VARS: EnvVarSpec[] = [
     label: "Matcher keep alive (seconds)",
     description: "How many seconds the matcher process lives after the last request. The next request starts it again.",
     kind: "number",
+    group: "general",
     default: "30",
   },
+  {
+    // only for the app (main.ts "window-all-closed"): express, matcher and the shell scripts don't read it
+    name: "AGENTS_MD_APP_QUIT_ON_CLOSE",
+    label: "Quit the app when its window is closed",
+    description:
+      "Checked: closing the window ends the app (and stops the matcher process). Not checked: the usual behaviour of macOS - the app stays in the Dock, a click on its icon opens the window again.",
+    kind: "boolean",
+    group: "advanced",
+    default: "true",
+  },
 ];
+
+// is closing of the window the end of the app (AGENTS_MD_APP_QUIT_ON_CLOSE, see ENV_VARS): asked by main.ts
+export function quitOnClose(): boolean {
+  return process.env.AGENTS_MD_APP_QUIT_ON_CLOSE !== "false";
+}
 
 // trimmed value, undefined when not set or empty
 function clean(value: string | undefined): string | undefined {
@@ -229,6 +254,10 @@ function problemsOf(vars: EnvVarState[]): string[] {
   const problems = agentsMdEnvProblems("");
 
   for (const { name, kind, value, resolved } of vars) {
+    if (kind === "boolean" && value !== "true" && value !== "false") {
+      problems.push(`env var ${name}=>${value}< should be >true< or >false<`);
+    }
+
     if (kind !== "file" || value === "") {
       continue;
     }

@@ -11,6 +11,10 @@
           "type": "toml",
           "path": "electron/matcher/Cargo.toml",
           "jsonpath": "$.package.version"
+        },
+        {
+          "type": "generic",
+          "path": "electron/cli/agentsmd"
         }
       ]
     }

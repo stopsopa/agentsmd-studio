@@ -86,6 +86,7 @@ and the matcher process read env vars exactly as before; `cli/matcher.sh` loads 
 | `AGENTS_MD_MATCHER_LOCK`           | path of its lock file, the same                                               |
 | `AGENTS_MD_MATCHER_LOG`            | path of its log file, the same                                                |
 | `AGENTS_MD_MATCHER_KEEP_ALIVE_SEC` | number > 0: seconds the matcher process lives after the last request          |
+| `AGENTS_MD_APP_QUIT_ON_CLOSE`      | `true` (default) / `false`: does closing the window end the app. Only the app reads it (`main/main.ts`), tab "Advanced" of Settings - not part of the four checks |
 
 A new `AGENTS_MD_*` variable: add it to this table, to `ENV_VARS` of `main/env.ts` (the form) and to all four checks.
 

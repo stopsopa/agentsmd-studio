@@ -31,6 +31,8 @@ import { CLI_NAME, installCli } from "./cliInstall.ts";
 
 import { deepLinkToQuery, isDeepLink, PROTOCOL, PROTOCOL_DEV } from "./deepLink.ts";
 
+import { quitOnClose } from "./env.ts";
+
 import { initLog, logFilePath } from "./log.ts";
 
 import { startServer, TOKEN_COOKIE, type Server } from "./server.ts";
@@ -293,8 +295,12 @@ if (app.requestSingleInstanceLock()) {
     }
   });
 
+  // closing the window ends the app (also on mac, where apps usually stay in the Dock): nothing of it is
+  // useful without the window, and quitting stops the matcher process and the local server.
+  // Can be switched off: Settings, tab "Advanced" (AGENTS_MD_APP_QUIT_ON_CLOSE of ./env.ts) - then the mac way,
+  // the app stays in the Dock and "activate" above opens the window again
   app.on("window-all-closed", () => {
-    if (process.platform !== "darwin") {
+    if (process.platform !== "darwin" || quitOnClose()) {
       app.quit();
     }
   });

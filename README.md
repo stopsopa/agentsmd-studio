@@ -72,8 +72,36 @@ standing in the directory of any git repository. It needs only `git`.
    agentsmd --help
    ```
 
-It is a symlink into the installed app, so after an update of the app the command is updated too. Repeat the
-menu item only when you move the app to another directory.
+### Keeping it up to date
+
+Nothing to do in the normal case: the command is a **symlink into the installed app**, not a copy. Installing a
+new version of the app (replacing `AgentsMD Studio.app` in Applications) replaces the script too, the link keeps
+pointing to it.
+
+To make sure, ask the command - it knows the version it was released with and compares it with the app:
+
+```sh
+agentsmd --version
+```
+
+```
+agentsmd 0.3.1
+  script: /Applications/AgentsMD Studio.app/Contents/Resources/app/electron/cli/agentsmd
+  app:    0.3.1 (/Applications/AgentsMD Studio.app)
+```
+
+Both versions the same (exit code `0`): up to date. The footer of the window of the app shows the same number.
+
+When they differ, the command prints an error with the fix and ends with exit code `1`. It happens when:
+
+| what happened                                                        | what `--version` shows                              | fix                                     |
+| -------------------------------------------------------------------- | --------------------------------------------------- | --------------------------------------- |
+| the script was **copied** to `PATH` instead of linked                | `script:` is not inside of `AgentsMD Studio.app`    | link it again (below)                   |
+| the link points to **another copy** of the app (e.g. in `Downloads`) | `script:` / `app:` show that other, older app       | link it again from the app you really use |
+| the app was **moved / renamed** after linking                        | `agentsmd: command not found` or a dangling link    | link it again                           |
+
+Link it again = menu **AgentsMD Studio > Install command line tool...** of the app you use (it replaces the old
+link), or the command from [By hand](#by-hand).
 
 ### By hand
 

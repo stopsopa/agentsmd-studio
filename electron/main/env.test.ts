@@ -29,7 +29,7 @@ for (const name of Object.keys(process.env)) {
 }
 
 // imported after the environment is prepared: env.ts remembers AGENTS_MD_* of the process when it is loaded
-const { loadEnv, saveEnv, mergeEnvFile, ENV_VARS } = await import("./env.ts");
+const { loadEnv, saveEnv, mergeEnvFile, quitOnClose, ENV_VARS } = await import("./env.ts");
 
 const workdir = path.join(tmp, "work");
 
@@ -82,8 +82,32 @@ describe("describe_test: electron/main/env.test.ts", () => {
 
     assert.deepStrictEqual(
       state.vars.map(({ source }) => source),
-      ["missing", "missing", "default", "default", "default", "default"]
+      ["missing", "missing", "default", "default", "default", "default", "default"]
     );
+  });
+
+  it("quitOnClose: default true, false after it is saved, other value than true / false is a problem", () => {
+    loadEnv();
+
+    assert.strictEqual(quitOnClose(), true);
+
+    const wrong = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: storage, ...run, AGENTS_MD_APP_QUIT_ON_CLOSE: "yes" });
+
+    assert.ok(wrong.problems.some((problem) => problem.includes("AGENTS_MD_APP_QUIT_ON_CLOSE")));
+
+    assert.strictEqual(fs.existsSync(file), false);
+
+    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: storage, ...run, AGENTS_MD_APP_QUIT_ON_CLOSE: "false" });
+
+    assert.deepStrictEqual(state.problems, []);
+
+    assert.ok(fs.readFileSync(file, "utf8").includes(`AGENTS_MD_APP_QUIT_ON_CLOSE="false"\n`));
+
+    assert.strictEqual(quitOnClose(), false);
+
+    fs.rmSync(file);
+
+    loadEnv();
   });
 
   it("saveEnv: problems - nothing is written", () => {
