@@ -81,6 +81,11 @@
                 checkbox / radio without a row: aria-invalid="true" on the control, or data-error on any parent
                 one button (also secondary, also inside a button-group): class="gcp-error" on the button
 
+   SIZE OF BUTTONS
+     class="gcp-small" on a button, a button-group or any parent: smaller buttons (all kinds, icons, groups)
+     --gcp-css-button-scale: one number for the spaces of buttons: padding, height, icon - text (1 = normal,
+     gcp-small = 0.8). Text and icons keep their size.
+
    ICONS
      <span class="gcp-icon" data-icon="caret-down"></span>  - name from the list in gcp-css-icons.css
      inside <button> / <a class="gcp-css">: before the text = left, after the text = right
@@ -103,8 +108,20 @@
   --gcp-css-field-gap: 19px;
   --gcp-css-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --gcp-css-icon-size: 18px;
-  /* part of the button padding (12px) taken away on the side of the icon: 0.25 = 25% */
-  --gcp-css-icon-padding-cut: 0.25;
+  /* icon in a button: space to the text, space to the border of the button (normal padding is 12px) */
+  --gcp-css-icon-gap: 4px;
+  --gcp-css-icon-edge: 7px;
+  /*
+    size of the buttons: one number scales the spaces of a button, not its text:
+    padding (left / right, and top / bottom = the height of the button) and the distances icon - text / border.
+    Font, icons, corners stay. 1 = normal, class="gcp-small" = 0.8. On a button or any parent, any value: 0.6, 1.2...
+  */
+  --gcp-css-button-scale: 1;
+}
+
+/* smaller buttons: on a button, a button-group or any parent (a whole form, a toolbar...) */
+.gcp-small {
+  --gcp-css-button-scale: 0.8;
 }
 
 /*
@@ -261,10 +278,11 @@
       /* reset for a.gcp-css - no effect on real buttons */
       text-decoration: none;
 
+      /* spaces (padding, height) are multiplied by --gcp-css-button-scale (see :root, class gcp-small), text is not */
       font-family: inherit;
       font-size: 14px;
       font-weight: normal;
-      padding: 0 12px;
+      padding: 0 calc(12px * var(--gcp-css-button-scale));
       border-radius: 4px;
       cursor: pointer;
       transition:
@@ -278,7 +296,16 @@
       box-sizing: border-box;
       background-color: var(--gcp-css-primary);
       color: #fff;
-      line-height: 30px;
+      /*
+        height of the button = line-height (+ border): 18px for the line of text + 12px of space above / below it.
+        Only the space is scaled, the line of text keeps its 18px: any scale, the text never gets cut.
+      */
+      line-height: calc(18px + 12px * var(--gcp-css-button-scale));
+
+      /* "opens in new tab" icon of <a class="gcp-css" target="_blank">: its distance to the text is scaled */
+      &[target="_blank"]::after {
+        margin-left: calc(4px * var(--gcp-css-button-scale));
+      }
 
       /*
         icon in the button: <span class="gcp-icon" data-icon="..."> before the text = icon on the left,
@@ -286,16 +313,18 @@
         and gap separates them. <input> can't have children: use <button type="submit"> for an icon.
       */
       /*
-        Padding on the side of the icon is smaller (--gcp-css-icon-padding-cut), the icon sits closer
-        to the border, which looks balanced. css can't tell on which side the icon is (it does not see
-        text nodes), so: negative margin on BOTH sides of the icon, and the gap bigger by the same amount.
-          side of the border: padding - cut        -> closer
-          side of the text:   gap + cut - cut = 4px -> unchanged
+        On the side of the icon the space to the border is smaller than the padding (--gcp-css-icon-edge),
+        the icon sits closer to the border, which looks balanced with the space to the text (--gcp-css-icon-gap).
+        css can't tell on which side the icon is (it does not see text nodes), so: negative margin on BOTH
+        sides of the icon (cut = padding - edge), and the gap bigger by the same amount.
+          side of the border: 12px padding - cut = icon-edge
+          side of the text:   icon-gap + cut - cut  = icon-gap
         Icon only: centered (padding 0, both margins equal), not affected.
+        Both distances multiplied by --gcp-css-button-scale, the size of the icon is not.
       */
       &:has(> .gcp-icon) {
-        --gcp-css-icon-cut: calc(12px * var(--gcp-css-icon-padding-cut));
-        gap: calc(4px + var(--gcp-css-icon-cut));
+        --gcp-css-icon-cut: calc((12px - var(--gcp-css-icon-edge)) * var(--gcp-css-button-scale));
+        gap: calc(var(--gcp-css-icon-gap) * var(--gcp-css-button-scale) + var(--gcp-css-icon-cut));
 
         > .gcp-icon {
           margin-inline: calc(-1 * var(--gcp-css-icon-cut));
@@ -413,8 +442,11 @@
           border-bottom-right-radius: 4px;
         }
 
-        /* primary buttons: 1px of the background between them is the separator */
-        & + :is(input, button, a.gcp-css) {
+        /*
+          primary buttons: 1px of the background between them is the separator.
+          Only between two primary: next to a secondary its outline is the separator, a gap there looks odd.
+        */
+        &:not(.secondary, .white) + :is(input, button, a.gcp-css):not(.secondary, .white) {
           margin-left: 1px;
         }
 
@@ -526,7 +558,8 @@
       display: grid;
       margin-bottom: var(--gcp-css-field-gap);
 
-      input,
+      /* not button-like inputs: a row of buttons with helper-text below can be a field too, they stay buttons */
+      input:not([type="submit"], [type="button"], [type="reset"]),
       textarea,
       select {
         grid-area: 1 / 1;
