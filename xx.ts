@@ -98,6 +98,36 @@ EEE
 `,
       description: `what this project is, where the docs are`,
     },
+    [`server`]: {
+      command: `
+PORT="\${1:-4286}"
+TARGET="${ctx.configDir}"
+
+cat <<EEE
+
+    serving: \${TARGET}
+    http://localhost:\${PORT}
+
+EEE
+
+# detect python version and run one or another version
+cd "\${TARGET}"
+if python3 -c "import http.server" > /dev/null 2>&1; then
+    echo -e "\\nrunning: python3 -m http.server \${PORT}\\n"
+    python3 -m http.server \${PORT}
+elif python -c "import http.server" > /dev/null 2>&1; then
+    echo -e "\\nrunning: python -m http.server \${PORT}\\n"
+    python -m http.server \${PORT}
+elif python -c "import SimpleHTTPServer" > /dev/null 2>&1; then
+    echo -e "\\nrunning: python -m SimpleHTTPServer \${PORT}\\n"
+    python -m SimpleHTTPServer \${PORT}
+else
+    echo -e "\\nPython http server module not found\\n"
+    exit 1
+fi
+`,
+      description: `simple static http server (python) of the root of the repository. Argument: port, default 4286 -> http://localhost:4286`,
+    },
     [`install`]: {
       command: `
 set -e
@@ -180,36 +210,6 @@ node_modules/.bin/electron-builder --mac --arm64 --publish never
 ls -la release
 `,
       description: `build everything and package the mac app (arm64, ad-hoc signed) -> release/*.dmg + *.zip  [electron-builder.yml]`,
-    },
-    [`server`]: {
-      command: `
-PORT="\${1:-4286}"
-TARGET="${ctx.configDir}"
-
-cat <<EEE
-
-    serving: \${TARGET}
-    http://localhost:\${PORT}
-
-EEE
-
-# detect python version and run one or another version
-cd "\${TARGET}"
-if python3 -c "import http.server" > /dev/null 2>&1; then
-    echo -e "\\nrunning: python3 -m http.server \${PORT}\\n"
-    python3 -m http.server \${PORT}
-elif python -c "import http.server" > /dev/null 2>&1; then
-    echo -e "\\nrunning: python -m http.server \${PORT}\\n"
-    python -m http.server \${PORT}
-elif python -c "import SimpleHTTPServer" > /dev/null 2>&1; then
-    echo -e "\\nrunning: python -m SimpleHTTPServer \${PORT}\\n"
-    python -m SimpleHTTPServer \${PORT}
-else
-    echo -e "\\nPython http server module not found\\n"
-    exit 1
-fi
-`,
-      description: `simple static http server (python) of the root of the repository. Argument: port, default 4286 -> http://localhost:4286`,
     },
     ...setup,
   };
