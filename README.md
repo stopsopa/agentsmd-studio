@@ -137,3 +137,7 @@ xx dist       # release/AgentsMD-Studio-<version>-arm64.dmg + .zip
 [Conventional Commits](https://www.conventionalcommits.org) + release-please (`.github/workflows/release.yml`):
 pushes to `main` keep a pull request "release x.y.z" up to date (version bump + `CHANGELOG.md`). Merging it creates
 the tag and the GitHub release, then the mac app is built and attached to it.
+
+First run in a new repository fails with "GitHub Actions is not permitted to create or approve pull requests":
+repository **Settings > Actions > General > Workflow permissions** > tick **Allow GitHub Actions to create and
+approve pull requests** > Save, then re-run the failed job. The failed run prints the same instruction.
