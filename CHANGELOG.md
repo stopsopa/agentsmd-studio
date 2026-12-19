@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/stopsopa/agentsmd-studio/compare/v0.3.0...v0.3.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ui:** show matcher status in the header after the git button ([4284d5f](https://github.com/stopsopa/agentsmd-studio/commit/4284d5fd035e534fc0e5a5b58ab9be5af0959fbd))
+
 ## [0.3.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.2.0...v0.3.0) (2026-12-19)
 
 
