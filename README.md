@@ -9,8 +9,9 @@ and nobody can say which file has which version.
 
 AgentsMD Studio turns those paragraphs into a **library of snippets** and keeps an eye on all your projects at once:
 
-- **One source of truth.** Each rule is a snippet: a plain `*.md` file in a directory of yours (usually its own
-  git repository). No database, no account, no cloud - your instructions stay your files.
+- **One source of truth.** Each rule is a snippet: a plain `*.md` file in a directory on your disk (usually its own
+  git repository). Nothing to sign up for and nothing is uploaded anywhere: the app only reads and writes those
+  files, so you can open them in any editor, and back them up or share them with git like any other repository.
 - **Sees what is really in your files.** A fast matcher written in Rust compares the library with the md files of
   a project and tells which snippets are there, where, and how similar they are - also when somebody reworded a
   sentence or two.
