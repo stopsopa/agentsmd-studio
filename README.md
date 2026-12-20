@@ -118,6 +118,20 @@ takes the text of the file from the repository, searches it for every snippet of
 it found with the list of `projects/`. The result is exactly the cases above: missing, not declared, different,
 the same. When a snippet is updated in many md files at once, a report of it lands in `reports/`.
 
+Finding a snippet in an md file is two steps:
+
+1. **Exact check**: the snippet is a substring of the md file - similarity 100%, done.
+2. Otherwise **[approximate string matching](https://en.wikipedia.org/wiki/Approximate_string_matching)** with
+   the algorithm of Sellers, run on whole lines in place of single characters: it finds the range of lines of the
+   md file which is the cheapest to turn into the snippet. A line added or removed costs 1. A line replaced with
+   another costs their [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance) divided by the
+   length of the longer one - and when more than half of the line would have to change, the two are treated as
+   different lines and the cost is 1. So a typo fixed in one line costs almost nothing, and a line rewritten from
+   scratch costs as much as a missing one.
+
+The cost divided by the number of lines of the snippet gives the similarity in percent, and the range of lines is
+what the diff of the app shows. Details: [docs/MATCHER.md](docs/MATCHER.md), section "Similarity".
+
 ## demo
 
 [![youtube demo for agentsmd](https://github.com/user-attachments/assets/ff0f0e97-19e1-4f46-ad8d-8a87129620fc)](https://youtu.be/8WI8V0yzmXE)
