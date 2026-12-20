@@ -19,7 +19,8 @@ AgentsMD Studio turns those paragraphs into a **library of snippets** and keeps 
   with the snippets they are supposed to contain.
 - **Change once, update everywhere.** Edit a snippet and carry the change to the projects which use it, with a
   diff to review and a report of what was changed.
-- **Lives next to your work.** `agentsmd new_project` in the terminal of any repository registers it, "open in
+- **Lives next to your work.** `agentsmd` typed in the terminal of any repository opens it in the app (or
+  registers it, when it is new), "open in
   IDE" jumps to the exact line, a built in view of git changes shows what is about to be committed.
 - **Light.** A native Mac app (Apple Silicon). The matcher starts when it is needed and stops by itself when it
   is not.
@@ -181,23 +182,34 @@ and remove the `PATH` line from the startup file of the shell.
 
 ## Using `agentsmd`
 
-Run it inside of a git repository which has remote `origin`. The app is started when it is not running.
+One command, no arguments. Run it anywhere inside of a git repository which has remote `origin`. The app is
+started when it is not running.
 
 ```sh
 cd ~/Workspace/my-project
 
-agentsmd new_project            # not registered: opens the form "New project" filled with the origin url,
-                                #   this directory and AGENTS.md / CLAUDE.md found here
-                                # registered already: opens tab "Project" of it
-                                # deleted before: restores it and opens it
-
-agentsmd open_project           # opens tab "Project" of this repository
-
-agentsmd new_project --print    # only prints the link, opens nothing
-agentsmd --help
+agentsmd
 ```
 
-Nothing is saved by `new_project` until **Create project** is pressed in the form.
+What happens depends on what the app knows about the repository:
+
+| the repository is             | `agentsmd` does                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| a project of the app already  | opens tab "Project" of it                                                                   |
+| a project deleted before      | restores it and opens it                                                                    |
+| not known to the app          | opens the form "New project" filled with the origin url, the directory of the repository and `AGENTS.md` / `CLAUDE.md` found in it |
+
+Nothing is saved until **Create project** is pressed in the form.
+
+The only flags:
+
+```sh
+agentsmd --help       # what it does
+agentsmd --version    # version of the command and of the app, exit code 1 when they differ
+```
+
+Earlier versions had two commands, `agentsmd new_project` and `agentsmd open_project`, and a flag `--print`.
+They are gone: `agentsmd` alone does what both did.
 
 Troubleshooting:
 
@@ -223,10 +235,10 @@ xx dist       # release/AgentsMD-Studio-<version>-arm64.dmg + .zip
 ```
 
 - `xx dev` keeps its settings in `var/dev.env` (not in the file of the installed app) and answers to its own link
-  protocol. To try the command line tool against it:
+  protocol. To try the command line tool against it (while `xx dev` is running):
 
   ```sh
-  xx dev "$(AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev /bin/bash electron/cli/agentsmd new_project --print)"
+  AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev /bin/bash electron/cli/agentsmd
   ```
 
 - TypeScript of the main process is executed directly by electron (native type stripping), only the UI is bundled

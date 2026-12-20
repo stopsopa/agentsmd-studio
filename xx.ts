@@ -178,7 +178,7 @@ mkdir -p var
 export AGENTSMD_STUDIO_ENV_FILE="${ctx.configDir}/var/dev.env"
 node_modules/.bin/electron . "\${@}"
 `,
-      description: `build everything and start the app from the sources for manual testing. Its settings: var/dev.env (not the file of the installed app), protocol agentsmd-studio-dev://. Argument: deep link to open, e.g. "agentsmd-studio-dev://open_project?git=git@github.com:me/app.git"`,
+      description: `build everything and start the app from the sources for manual testing. Its settings: var/dev.env (not the file of the installed app), protocol agentsmd-studio-dev://. Argument: deep link to open, e.g. "agentsmd-studio-dev://project?git=git@github.com:me/app.git&cwd=/Users/me/Workspace/app"`,
     },
     [`test`]: {
       command: `

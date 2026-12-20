@@ -56,7 +56,7 @@ Accepted on Enter:
 | typed | goes to |
 | --- | --- |
 | `agentsmd-studio://open?t=tags`, `agentsmd-studio://settings#advanced` (also `agentsmd-studio-dev://`) | that page |
-| `agentsmd-studio://open_project?git=...`, `agentsmd-studio://new_project?git=...&cwd=...` (links of the cli `agentsmd`) | tab "Project" of that repository / the form "New project" |
+| `agentsmd-studio://project?git=...&cwd=...` (link of the cli `agentsmd`; `new_project` / `open_project` of older versions too) | tab "Project" of that repository, or the form "New project" when it is not a project yet |
 | `http://127.0.0.1:51234/?t=tags`, `http://localhost:...` (address of the window, any port - also of an earlier launch) | `/?t=tags` |
 | `/settings.html#advanced`, `?t=tags` | that path |
 | anything else (`https://github.com/...`, plain text) | refused |
@@ -201,7 +201,7 @@ if (json.path === pageNow()) window.location.reload();
 else window.location.assign(json.path);
 ```
 
-The page doesn't parse the address itself: links of the cli (`new_project`, `open_project`) need the matcher and
+The page doesn't parse the address itself: the link of the cli (`project`) needs the matcher and
 the env vars, which only the main process has. `location.assign()` with a path of the same origin is an ordinary
 navigation inside of the window (when only the hash differs there is no load, just `hashchange`).
 
@@ -236,7 +236,7 @@ app.post("/app/navigate", async (req, res) => {
 
 1. `pageOfLink()` of `appLink.ts`: `open` / `settings` links, address of the window, a path -> the page, no I/O.
 2. Not a link of the app at all: `Error` with the list of accepted forms.
-3. `new_project` / `open_project`: `deepLinkToQuery()` - name of the project from the git url, asks the matcher
+3. `project` (link of the cli): `deepLinkToQuery()` - name of the project from the git url, asks the matcher
    over its unix socket (known project, deleted project to restore) -> `/?t=project&project=...` or the filled
    form "New project".
 

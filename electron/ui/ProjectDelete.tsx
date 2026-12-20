@@ -205,7 +205,7 @@ export function ProjectDeleteModal({ project, open, onClose, onDeleted }: ModalP
           the repository <code>{project.project_dir_abs}</code> and what is left in its md files are not touched
         </li>
         <li>
-          to bring it back: <code>ai agents_md -- new_project</code> in the directory of the repository, or "New Project"
+          to bring it back: <code>agentsmd</code> in the directory of the repository, or "New Project"
           with the same git url. Then "insert" puts the snippets from the kept lists back to the md files
         </li>
       </ul>

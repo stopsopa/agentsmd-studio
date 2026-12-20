@@ -192,8 +192,9 @@ export default function CliInstall() {
     <div className="cli_install" data-testid="cli-install">
       <h2>Command line tool "agentsmd"</h2>
       <p>
-        Registers / opens a project from the terminal, in the directory of any git repository (<code>agentsmd new_project</code>,{" "}
-        <code>agentsmd open_project</code>). It is installed as a link next to the settings file, pointing into this
+        Opens the git repository of the current directory in this app: type <code>agentsmd</code> in the terminal, anywhere
+        inside of a repository, no arguments. A project already: it is opened. Not known yet: the form "New project",
+        filled in. It is installed as a link next to the settings file, pointing into this
         app - an update of the app updates the command (<code>agentsmd --version</code> compares the two).
       </p>
       {/*

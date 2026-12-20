@@ -472,7 +472,7 @@ of React (`e.stopPropagation()`).
 - "Delete" opens a modal (`agents-md-project-delete-modal`) with the list of what will happen. Its "Delete"
   (`agents-md-project-delete-yes`) is the only one which deletes, then the tab "Projects" is opened
 
-Restore: `ai agents_md -- new_project` in the repository (at once, the page of the project is opened), or the form
+Restore: `agentsmd` typed in the repository (at once, the page of the project is opened), or the form
 "New project" with the same git url. Then "insert" of the rows "not in md file" fills the md files again.
 
 ### Matching snippets of the md file

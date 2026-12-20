@@ -16,7 +16,7 @@
  *
  * Started from the sources (xx dev) it is a separate world: protocol agentsmd-studio-dev://, and xx dev gives it
  * its own env file (AGENTSMD_STUDIO_ENV_FILE), so it never shares the socket of matcher with the installed app.
- * A deep link can be given to it also as an argument:  electron . "agentsmd-studio-dev://open_project?git=..."
+ * A deep link can be given to it also as an argument:  electron . "agentsmd-studio-dev://project?git=...&cwd=..."
  */
 import crypto from "node:crypto";
 import path from "node:path";

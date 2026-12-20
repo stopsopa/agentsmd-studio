@@ -15,24 +15,24 @@
 #
 # Usage (from the directory of any git repository with remote "origin"):
 #
-#   agentsmd new_project            # registered already: opens tab "Project" of it
-#                                   # deleted before: restores it and opens it
-#                                   # new: opens the form "New project" filled with origin url, this directory
-#                                   #      and AGENTS.md / CLAUDE.md found here (nothing is saved until "Create project")
-#   agentsmd open_project           # opens tab "Project" of this repository (says "not found" when not registered)
-#   agentsmd new_project --print    # only prints the link (stdout), nothing is opened
-#   agentsmd open_project --print
+#   agentsmd                # one command, no arguments. The app decides what it means for this repository:
+#                           #   a project already: opens tab "Project" of it
+#                           #   deleted before: restores it and opens it
+#                           #   not known: opens the form "New project" filled with origin url, this directory
+#                           #     and AGENTS.md / CLAUDE.md found here (nothing is saved until "Create project")
 #   agentsmd --help
-#   agentsmd --version              # version of this script + version of the app it belongs to, exit code 1 when
-#                                   # they differ (an old copy of the script, see "Version" below)
+#   agentsmd --version      # version of this script + version of the app it belongs to, exit code 1 when
+#                           # they differ (an old copy of the script, see "Version" below)
 #
-#   # links which are built:
-#   agentsmd-studio://new_project?git=git%40github.com%3Ame%2Fapp.git&cwd=%2FUsers%2Fme%2FWorkspace%2Fapp&md_files=AGENTS.md%2CCLAUDE.md
-#   agentsmd-studio://open_project?git=git%40github.com%3Ame%2Fapp.git
+#   # the link which is built (printed before it is opened):
+#   agentsmd-studio://project?git=git%40github.com%3Ame%2Fapp.git&cwd=%2FUsers%2Fme%2FWorkspace%2Fapp&md_files=AGENTS.md%2CCLAUDE.md
+#
+# There were two commands once (new_project, open_project) and a flag --print: gone, the first one did all of
+# what the second did. Called with them the script says so and exits with 1.
 #
 # Env var AGENTSMD_STUDIO_PROTOCOL: protocol of the link, default "agentsmd-studio" (the installed app).
 # The app started from the sources (xx dev) answers to "agentsmd-studio-dev":
-#   AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev agentsmd new_project
+#   AGENTSMD_STUDIO_PROTOCOL=agentsmd-studio-dev agentsmd
 #
 # Version: VERSION below is the version of the app this file was released with (release-please rewrites the
 # line marked x-release-please-version together with package.json, electron/cli/agentsmd.test.ts guards it).
@@ -40,7 +40,7 @@
 # file was copied out of the app, or the link points to another (older) copy of the app - "agentsmd --version"
 # shows both versions and says how to fix it.
 #
-# Exit codes: 0 link printed / opened, 1 any error (message says what and in which directory)
+# Exit codes: 0 link opened, 1 any error (message says what and in which directory)
 
 VERSION="0.8.0" # x-release-please-version
 
@@ -51,21 +51,23 @@ _PWD="$(pwd)"
 
 PROTOCOL="${AGENTSMD_STUDIO_PROTOCOL:-agentsmd-studio}"
 
-ACTION=""
-
-PRINT="0"
-
 function help {
   cat <<EEE
 
-Tells AgentsMD Studio about the git repository of the current directory (remote "origin").
+Opens the git repository of the current directory (remote "origin") in AgentsMD Studio.
+Run it anywhere inside of the repository, without arguments:
 
-  agentsmd new_project  [--print]   # register this repository as a project (or open it when it is one already)
-  agentsmd open_project [--print]   # open the project of this repository
-  agentsmd --version                # version of this command and of the app, exit code 1 when they differ
+  agentsmd
+
+  - the repository is a project of the app already: its tab "Project" is opened
+  - it was a project, deleted since: it is restored and opened
+  - the app doesn't know it: the form "New project" is opened, filled with the url of origin, the directory
+    of the repository and AGENTS.md / CLAUDE.md found in it. Nothing is saved until "Create project" is pressed
+
+The app is started when it is not running.
+
+  agentsmd --version   # version of this command and of the app, exit code 1 when they differ
   agentsmd --help
-
-  --print   only print the link, don't open the app
 
 EEE
 }
@@ -136,12 +138,6 @@ EEE
 
 while [[ "${#}" -gt 0 ]]; do
   case "${1}" in
-    new_project|open_project)
-      ACTION="${1}"
-      ;;
-    --print)
-      PRINT="1"
-      ;;
     --help|-h)
       help
       exit 0
@@ -150,19 +146,17 @@ while [[ "${#}" -gt 0 ]]; do
       version
       exit "${?}"
       ;;
+    new_project|open_project|--print)
+      echo "${0} error: argument >${1}< is gone - call it without arguments, just: agentsmd (see: agentsmd --help)" >&2
+      exit 1
+      ;;
     *)
-      echo "${0} error: unknown argument >${1}<, allowed: new_project, open_project, --print, --version, --help" >&2
+      echo "${0} error: unknown argument >${1}<, allowed: --version, --help - or no arguments at all" >&2
       exit 1
       ;;
   esac
   shift
 done
-
-if [[ "${ACTION}" == "" ]]; then
-  help >&2
-  echo "${0} error: action not given, allowed: new_project, open_project" >&2
-  exit 1
-fi
 
 # percent encoding of every character which is not unreserved (bytes, so utf-8 works too)
 function urlencode {
@@ -195,47 +189,37 @@ if [[ "${GIT_URL}" == "" ]]; then
   exit 1
 fi
 
-LINK="${PROTOCOL}://${ACTION}?git=$(urlencode "${GIT_URL}")"
+# root of the repository, not the subdirectory I might be in
+TOP="$(git rev-parse --show-toplevel 2> /dev/null)"
 
-if [[ "${ACTION}" == "new_project" ]]; then
-
-  # root of the repository, not the subdirectory I might be in
-  TOP="$(git rev-parse --show-toplevel 2> /dev/null)"
-
-  if [[ "${TOP}" == "" ]]; then
-    echo "${0} error: can't find the root of the git repository (called in _PWD=>${_PWD}<)" >&2
-    exit 1
-  fi
-
-  # md files of the project: the two usual ones, each only when it exists
-  MD_FILES=""
-
-  for FILE in AGENTS.md CLAUDE.md; do
-    if [[ -f "${TOP}/${FILE}" ]]; then
-      if [[ "${MD_FILES}" == "" ]]; then
-        MD_FILES="${FILE}"
-      else
-        MD_FILES="${MD_FILES},${FILE}"
-      fi
-    fi
-  done
-
-  LINK="${LINK}&cwd=$(urlencode "${TOP}")"
-
-  if [[ "${MD_FILES}" != "" ]]; then
-    LINK="${LINK}&md_files=$(urlencode "${MD_FILES}")"
-  fi
+if [[ "${TOP}" == "" ]]; then
+  echo "${0} error: can't find the root of the git repository (called in _PWD=>${_PWD}<)" >&2
+  exit 1
 fi
 
-if [[ "${PRINT}" == "1" ]]; then
-  echo "${LINK}"
-  exit 0
+# md files of the project: the two usual ones, each only when it exists
+MD_FILES=""
+
+for FILE in AGENTS.md CLAUDE.md; do
+  if [[ -f "${TOP}/${FILE}" ]]; then
+    if [[ "${MD_FILES}" == "" ]]; then
+      MD_FILES="${FILE}"
+    else
+      MD_FILES="${MD_FILES},${FILE}"
+    fi
+  fi
+done
+
+LINK="${PROTOCOL}://project?git=$(urlencode "${GIT_URL}")&cwd=$(urlencode "${TOP}")"
+
+if [[ "${MD_FILES}" != "" ]]; then
+  LINK="${LINK}&md_files=$(urlencode "${MD_FILES}")"
 fi
 
 cat <<EEE
 
-git url:  ${GIT_URL}
-action:   ${ACTION}
+git url:    ${GIT_URL}
+directory:  ${TOP}
 
 ${LINK}
 

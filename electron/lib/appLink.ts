@@ -18,7 +18,7 @@
  *   pageOfLink("agentsmd-studio://settings#advanced");      // "/settings.html#advanced"
  *   pageOfLink("http://127.0.0.1:51234/?t=tags");           // "/?t=tags"   (address of the window, any port)
  *   pageOfLink("?t=tags");                                  // "/?t=tags"
- *   pageOfLink("agentsmd-studio://open_project?git=...");   // null: not an address of a page, needs
+ *   pageOfLink("agentsmd-studio://project?git=...");        // null: not an address of a page, needs
  *                                                           //       ../main/deepLink.ts (matcher, env vars)
  *
  * Pure functions, nothing of node or of the browser: used by the UI (bundled) and by the main process.

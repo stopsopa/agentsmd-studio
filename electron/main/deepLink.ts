@@ -2,16 +2,15 @@
  * Deep links of the app: how the command line tool (../cli/agentsmd, typed in any git repository) tells the app
  * what to show. The script only describes the repository it stands in:
  *
- *   agentsmd-studio://new_project?git=git@github.com:me/app.git&cwd=/Users/me/Workspace/app&md_files=AGENTS.md,CLAUDE.md
- *   agentsmd-studio://open_project?git=git@github.com:me/app.git
+ *   agentsmd-studio://project?git=git@github.com:me/app.git&cwd=/Users/me/Workspace/app&md_files=AGENTS.md,CLAUDE.md
  *
  * and everything which needs the configuration of the tool (env vars, matcher) is decided here, inside of the
  * app - so the script needs nothing but git. macOS starts the app when it is not running.
  *
- *   const query = await deepLinkToQuery("agentsmd-studio://open_project?git=git@github.com:me/app.git");
+ *   const query = await deepLinkToQuery("agentsmd-studio://project?git=git@github.com:me/app.git&cwd=/Users/me/Workspace/app");
  *   // "t=project&project=github.com%3Ame__app.git"   ->  window loads  <origin>/?<query>
  *
- * new_project (was: cli/new_project.sh of the SPECIAL_web repository):
+ * project - the one link of the cli (was: cli/new_project.sh of the SPECIAL_web repository):
  *   1. name of the project from the git url (../lib/projectName.ts)
  *   2. matcher knows such a project: tab "Project" of it, end
  *   3. there is a deleted one: restored (cmd "project_restore", with the directory from "cwd"), tab "Project", end
@@ -19,11 +18,13 @@
  *      project_dir = "cwd" relative to AGENTS_MD_WORKDIR (outside of it: absolute)
  *   Matcher can't be asked: as in 4 - the UI checks again on its own.
  *
- * open_project: tab "Project" of the name from the git url, registered or not (the tab says "not found" then).
+ * Links of the cli of older versions are still understood (somebody has them in notes, or an old copy of the
+ * script): new_project = project, open_project = tab "Project" of the name from the git url, registered or not
+ * (the tab says "not found" then).
  *
  * Throws Error with a message for the user when the link is not understood.
  *
- * Besides those two actions of the cli there are addresses of pages of the window: the address bar
+ * Besides the link of the cli there are addresses of pages of the window: the address bar
  * (../ui/UrlBar.tsx) shows and copies them, ../lib/appLink.ts defines them:
  *
  *   agentsmd-studio://open?t=project&project=github.com:me__app.git
@@ -33,7 +34,7 @@
  * a path) and returns the page for the window:
  *
  *   const page = await deepLinkToPath("agentsmd-studio://settings#advanced");   // "/settings.html#advanced"
- *   const page = await deepLinkToPath("agentsmd-studio://open_project?git=..."); // "/?t=project&project=..."
+ *   const page = await deepLinkToPath("agentsmd-studio://project?git=...&cwd=..."); // "/?t=project&project=..."
  */
 import path from "node:path";
 
@@ -122,10 +123,10 @@ export async function deepLinkToQuery(link: string): Promise<string> {
     throw th(`not a url: >${link}<`);
   }
 
-  // agentsmd-studio://new_project?...  ->  host "new_project"
+  // agentsmd-studio://project?...  ->  host "project"
   const action = url.host || url.pathname.replace(/^\/+/, "");
 
-  if (action === "new_project") {
+  if (action === "project" || action === "new_project") {
     return newProject(url.searchParams);
   }
 
@@ -133,7 +134,7 @@ export async function deepLinkToQuery(link: string): Promise<string> {
     return projectQuery(normaliseGitUrl(url.searchParams.get("git") ?? ""));
   }
 
-  throw th(`unknown action >${action}< of the link >${link}<, known: new_project, open_project`);
+  throw th(`unknown action >${action}< of the link >${link}<, known: project`);
 }
 
 // any link / address the app understands -> page of the window: "/?t=..." or "/settings.html#..."

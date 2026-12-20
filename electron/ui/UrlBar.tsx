@@ -15,7 +15,7 @@
  *   - follows the page: every change of the url (tabs, filters - history.pushState / replaceState, back / forward,
  *     hash) is in the input at once. Not while it is edited: what is typed stays
  *   - first click selects the whole address, next click puts the cursor (edit). ⌘L: focus + select
- *   - Enter: goes to the typed / pasted address. Accepted: links of the app (also "new_project" / "open_project"
+ *   - Enter: goes to the typed / pasted address. Accepted: links of the app (also the "project" link
  *     of the cli), address of the window, a path ("/?t=tags"). The main process turns it into a page
  *     (POST /app/navigate, ../main/server.ts). Not understood: red input + the reason under it
  *   - Esc, or leaving the input: back to the address of the page

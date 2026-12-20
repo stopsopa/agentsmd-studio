@@ -69,6 +69,8 @@ describe("pageOfLink", () => {
   });
 
   it("not an address of a page", () => {
+    assert.strictEqual(pageOfLink("agentsmd-studio://project?git=x"), null);
+
     assert.strictEqual(pageOfLink("agentsmd-studio://open_project?git=x"), null);
 
     assert.strictEqual(pageOfLink("https://github.com/stopsopa/agentsmd-studio"), null);
