@@ -45,6 +45,78 @@ specific to that one repository, whole sections which exist nowhere else. The ap
 doesn't get in the way. AgentsMD Studio cares about one thing only - the snippets. It checks that every snippet
 an md file should contain is really there, that it is unchanged, and that no snippet is there which shouldn't be.
 
+## How it does that
+
+No database and no server: the source of truth is one directory on your disk, the **storage** (you point the app
+at it in the settings, usually it is a git repository of its own). Three directories in it do the whole job:
+
+```
+storage/
+  snippets/    the library: one *.md file per snippet
+  projects/    one *.json file per project
+  reports/     what was changed in which md file, after every update of a snippet
+```
+
+### `snippets/` - what the rules say
+
+Every snippet is a plain markdown file, directories are free to use for grouping (`git/commit_messages.md`). A
+short header with a description, the date of creation and optional tags, then the text exactly as it should stand
+in an md file:
+
+```md
+---
+description: how commit messages should look
+created: 2026-03-14 09:26:53
+tags: git, style
+---
+
+# Commit messages
+
+Use Conventional Commits: `feat(scope): subject`.
+Subject in imperative mood, lowercase, no period at the end.
+```
+
+This is the source of truth for snippets. The header never goes to an md file, only the text under it.
+
+### `projects/` - where the rules should be
+
+One json file per project, named after the git url of the repository
+(`github.com:me__my-app.git.json`). It says where the repository is, which md files it has, and for each of them
+the list of snippets which are supposed to be in it, in order:
+
+```json
+{
+  "project_dir": "my-app",
+  "md_files": [
+    {
+      "md_file": "AGENTS.md",
+      "snippets": ["style/general.md", "git/commit_messages.md"]
+    },
+    {
+      "md_file": "CLAUDE.md",
+      "snippets": ["claude.md"]
+    }
+  ]
+}
+```
+
+| field         | what it is                                                                     |
+| ------------- | ------------------------------------------------------------------------------ |
+| `project_dir` | directory of the repository, relative to the Workdir of the settings           |
+| `md_files`    | md files of that repository the app keeps an eye on                            |
+| `md_file`     | path of the md file inside of the repository                                   |
+| `snippets`    | snippets this md file should contain: paths of files of `snippets/`            |
+
+You don't write these files by hand: the app creates and edits them (form "New project", picking snippets for an
+md file). They are plain files only so they can be read, diffed and committed.
+
+### Putting both together
+
+The matcher (a small process written in Rust) keeps `snippets/` and `projects/` in memory. For an md file it
+takes the text of the file from the repository, searches it for every snippet of the library, and compares what
+it found with the list of `projects/`. The result is exactly the cases above: missing, not declared, different,
+the same. When a snippet is updated in many md files at once, a report of it lands in `reports/`.
+
 ## demo
 
 [![youtube demo for agentsmd](https://github.com/user-attachments/assets/ff0f0e97-19e1-4f46-ad8d-8a87129620fc)](https://youtu.be/8WI8V0yzmXE)
@@ -68,6 +140,7 @@ an md file should contain is really there, that it is unchanged, and that no sni
 How it works inside: [docs/CONTEXT.md](docs/CONTEXT.md).
 
 - [The idea in one minute](#the-idea-in-one-minute)
+- [How it does that](#how-it-does-that)
 - [What you get](#what-you-get)
 - [Install the app](#install-the-app)
 - [First start: settings](#first-start-settings)
