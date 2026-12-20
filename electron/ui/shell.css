@@ -5,7 +5,7 @@
  *
  *   <body>
  *     <div id="app_urlbar"></div>     UrlBar.tsx, fixed to the top edge
- *     <div class="app_shell">          centered column, full width up to --app-shell-max-width, starts from the top
+ *     <div class="app_shell">          column at the left edge, full width up to --app-shell-max-width, starts from the top
  *       <header class="app_header">    title + buttons of the header
  *       <main> ...
  *     </div>
@@ -39,8 +39,11 @@ body {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--app-shell-max-width);
-  /* centered horizontally, from the top: short content doesn't float in the middle of the window */
-  margin: 0 auto;
+  /*
+    at the left edge of the window, from the top (not centered: on a window wider than --app-shell-max-width the
+    free room is all on the right)
+  */
+  margin: 0;
   padding: 0 16px 16px;
 }
 
