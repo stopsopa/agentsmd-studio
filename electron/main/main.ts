@@ -191,6 +191,84 @@ function openSettings() {
  * Developer console (DevTools of chromium) of the focused window, in a separate window: console of the UI with its
  * errors, network tab with every request to the server and its answer. Menu View, Alt + Cmd + I, footer of the window.
  */
+/**
+ * Question with two buttons in a native dialog (sheet of the window). The one dialog of the app for "are you
+ * sure": not saved changes of the UI, asked from two sides:
+ *   - the UI itself, in the place of confirm() (../ui/askNative.ts -> POST /app/ask of ./server.ts): ask()
+ *   - leaving a page which refuses to be left (handler of "beforeunload"): askSync(), see "will-prevent-unload"
+ * The button which refuses is the default one (Enter) and the answer of Esc.
+ *
+ * AGENTSMD_STUDIO_DIALOG_ANSWER=ok|cancel: no dialog, that answer at once - for automated checks of the app,
+ * where nobody can press a button of a native dialog.
+ */
+type Question = { message: string; detail?: string; ok?: string; cancel?: string };
+
+const questionOptions = (question: Question) => ({
+  type: "warning" as const,
+  message: question.message,
+  detail: question.detail,
+  // 0: agrees, 1: refuses
+  buttons: [question.ok ?? "OK", question.cancel ?? "Cancel"],
+  defaultId: 1,
+  cancelId: 1,
+});
+
+const forcedAnswer = () => {
+  const forced = process.env.AGENTSMD_STUDIO_DIALOG_ANSWER;
+
+  return forced === "ok" || forced === "cancel" ? forced === "ok" : undefined;
+};
+
+async function ask(question: Question): Promise<boolean> {
+  const forced = forcedAnswer();
+
+  if (forced !== undefined) {
+    return forced;
+  }
+
+  const target = BrowserWindow.getFocusedWindow() ?? mainWindow();
+
+  const result = await dialog.showMessageBox(target, questionOptions(question));
+
+  return result.response === 0;
+}
+
+function askSync(target: BrowserWindow | null, question: Question): boolean {
+  const forced = forcedAnswer();
+
+  if (forced !== undefined) {
+    return forced;
+  }
+
+  const options = questionOptions(question);
+
+  const response = target === null ? dialog.showMessageBoxSync(options) : dialog.showMessageBoxSync(target, options);
+
+  return response === 0;
+}
+
+/**
+ * A page with not saved changes refuses to be left (handler of "beforeunload": MdFileEditor.tsx,
+ * SnippetEditor.tsx). A browser asks "Leave site?" then - electron shows nothing and just stays: reload, the
+ * address bar, links to Settings, closing the window and quitting the app all silently do nothing.
+ * So the question is asked here, for every window of the app (also the ones opened with CMD + click):
+ * "Leave" -> event.preventDefault(), which in this event means "ignore the refusal of the page".
+ */
+app.on("web-contents-created", (event, contents) => {
+  contents.on("will-prevent-unload", (unloadEvent) => {
+    const leave = askSync(BrowserWindow.fromWebContents(contents), {
+      message: "Changes are not saved",
+      detail: "This page has changes which are not saved. Leave anyway? The changes will be lost.",
+      ok: "Leave",
+      cancel: "Stay",
+    });
+
+    if (leave) {
+      unloadEvent.preventDefault();
+    }
+  });
+});
+
 function openConsole() {
   const target = BrowserWindow.getFocusedWindow() ?? mainWindow();
 
@@ -267,6 +345,7 @@ async function start() {
     openPath: (file) => shell.openPath(file),
     showInFolder: (file) => shell.showItemInFolder(file),
     openConsole,
+    ask,
     logFile: logFilePath(),
     pickDirectory: async (current) => {
       const result = await dialog.showOpenDialog({

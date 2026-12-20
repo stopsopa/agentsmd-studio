@@ -62,6 +62,8 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { Modal } from "../vendor/popover/PopoverModal.tsx";
 
+import { askNative } from "./askNative.ts";
+
 import { api, type CompareResponse, type PropagateResponse, type Snippet } from "./api.ts";
 
 import { loadConfig } from "./config.ts";
@@ -168,7 +170,8 @@ export default function SnippetEditor({ open, mode, file, allTags, onSaved, onCa
 
   /**
    * Lock of the page while the form has not saved edits:
-   * reload, closing the browser tab, link to another page -> native "Leave site?" dialog of the browser.
+   * reload, closing the window, quitting the app, link to another page -> the main process asks
+   * (../main/main.ts "will-prevent-unload": electron shows no dialog for beforeunload by itself).
    * Closing of the modal itself is guarded by close() below.
    */
   useEffect(() => {
@@ -200,8 +203,18 @@ export default function SnippetEditor({ open, mode, file, allTags, onSaved, onCa
       return;
     }
 
-    if (dirty && !window.confirm("Snippet has changes which are not saved. Close anyway?")) {
-      return;
+    if (dirty) {
+      // native dialog of the app (askNative.ts) in the place of confirm()
+      const close = askNative({
+        message: "Snippet has changes which are not saved",
+        detail: "Close anyway? The changes will be lost.",
+        ok: "Close",
+        cancel: "Keep editing",
+      });
+
+      if (!close) {
+        return;
+      }
     }
 
     onCancel();

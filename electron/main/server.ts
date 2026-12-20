@@ -24,6 +24,8 @@
  *   POST /app/settings/reveal  shows the env file in Finder (not there yet: opens its directory)
  *   POST /app/console          opens the developer console of the window (separate window)
  *   POST /app/log/open         opens the log file of the main process (./log.ts, "log_file" of /app/info)
+ *   POST /app/ask              { message, detail?, ok?, cancel? } question in a native dialog with two buttons, in
+ *                              the place of confirm() of the UI (../ui/askNative.ts) -> { ok: true | false }
  *   POST /app/settings/pick-directory   { current } -> { directory: "/abs/path" | null } - directory picker of the system
  *   GET  /app/cli              command line tool "agentsmd" (./cliInstall.ts CliStatus): the link next to the env
  *                              file, does it point to this app, line for the startup files of zsh / bash
@@ -76,6 +78,8 @@ export type ServerOptions = {
   showInFolder: (file: string) => Promise<unknown> | unknown;
   // directory picker of the system, undefined = cancelled (electron: dialog.showOpenDialog)
   pickDirectory: (current: string) => Promise<string | undefined>;
+  // question with two buttons in a native dialog, true = the user agreed (electron: dialog.showMessageBox)
+  ask: (question: { message: string; detail?: string; ok?: string; cancel?: string }) => Promise<boolean>;
   // opens the developer console of the window (electron: webContents.openDevTools, separate window)
   openConsole: () => Promise<unknown> | unknown;
   // log file of the main process (./log.ts), undefined when there is none
@@ -254,6 +258,28 @@ export async function startServer(options: ServerOptions): Promise<Server> {
     const directory = await options.pickDirectory(current);
 
     res.json({ directory: directory ?? null });
+  });
+
+  // native dialog in the place of confirm() of the UI (../ui/askNative.ts): answers when a button is pressed
+  app.post("/app/ask", async (req, res) => {
+    const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : undefined);
+
+    const message = text(req.body?.message);
+
+    if (message === undefined) {
+      res.status(400).json({ error: 'param "message" is required' });
+
+      return;
+    }
+
+    const ok = await options.ask({
+      message,
+      detail: text(req.body?.detail),
+      ok: text(req.body?.ok),
+      cancel: text(req.body?.cancel),
+    });
+
+    res.json({ ok });
   });
 
   // the command line tool lives next to the env file, in the same directory (../ui/CliInstall.tsx)

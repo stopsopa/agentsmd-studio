@@ -66,6 +66,8 @@ import { MonacoDiff, type MonacoDiffElement } from "composite-monaco-diff/react"
 
 import { Modal } from "../vendor/popover/PopoverModal.tsx";
 
+import { askNative } from "./askNative.ts";
+
 import { api, type ApiError } from "./api.ts";
 
 import { DEFAULT_SYNTAX, useEditorParams } from "./urlState.ts";
@@ -360,9 +362,11 @@ export default function MdFileEditor({ name, md_file, onSnippetsSaved, onDirty, 
   /**
    * Lock of navigation while the content of the editor is not saved ("dirty": typing, "Apply" of a diff, "insert" /
    * "remove" of the box "Matching snippets"). Unlocked by "Save" / "Pull" / undoing all edits.
-   *   1. beforeunload: reload, closing the tab, link to another page - native "Leave site?" dialog of the browser
+   *   1. beforeunload: reload, closing the window, quitting the app, link to another page, address typed into the
+   *      address bar - electron shows no dialog for it by itself (it only refuses to leave, silently): the main
+   *      process asks (../main/main.ts "will-prevent-unload": [Stay] [Leave])
    *   2. Navigation API ("navigate" event): navigation inside this page (pushState of urlState.ts, back button) which
-   *      changes the tab or the project (params t / project) - confirm(), "Cancel" stops it.
+   *      changes the tab or the project (params t / project) - the same native dialog (askNative.ts), "Stay" stops it.
    *      Other params (syntax, filters ...) are free to change. Browser without the Navigation API: only point 1.
    *      Also the md file (param md) is free: ProjectTab.tsx keeps the editor of every opened md file mounted
    *      (hidden), so going to another md file of the project and back loses nothing.
@@ -400,7 +404,15 @@ export default function MdFileEditor({ name, md_file, onSnippetsSaved, onDirty, 
       const leaving = ["t", "project", "delete"].some((key) => from.get(key) !== to.get(key));
 
       if (leaving) {
-        if (confirm(`${md_file} has changes which are not saved. Leave anyway?`)) {
+        // native dialog of the app (askNative.ts), synchronous as confirm() was: the answer is needed right here
+        const leave = askNative({
+          message: `${md_file} has changes which are not saved`,
+          detail: "Leave anyway? The changes will be lost.",
+          ok: "Leave",
+          cancel: "Stay",
+        });
+
+        if (leave) {
           // "OK": the user agreed to lose the changes. Unlocked at once (the request below takes a moment) ...
           setForced(true);
 
