@@ -23,7 +23,7 @@ import path from "node:path";
 
 import { fileURLToPath } from "node:url";
 
-import { app, BrowserWindow, dialog, Menu, session, shell, type MenuItemConstructorOptions } from "electron";
+import { app, BrowserWindow, dialog, Menu, screen, session, shell, type MenuItemConstructorOptions } from "electron";
 
 import { matcherKill } from "../express/lib/matcherClient.ts";
 
@@ -36,6 +36,8 @@ import { quitOnClose } from "./env.ts";
 import { initLog, logFilePath } from "./log.ts";
 
 import { startServer, TOKEN_COOKIE, type Server } from "./server.ts";
+
+import { loadWindowState, saveWindowState, MIN_HEIGHT, MIN_WIDTH } from "./windowState.ts";
 
 // first thing: from here everything printed by the main process (and every crash of it) is also in the log file
 // ~/Library/Logs/<name of the app>/main.log
@@ -50,10 +52,19 @@ let win: BrowserWindow | undefined;
 // deep link which came before the window was ready
 let pendingLink: string | undefined = process.argv.find(isDeepLink);
 
+// size and position of the main window of the previous launch (./windowState.ts)
+const windowStateFile = path.join(app.getPath("userData"), "window-state.json");
+
 function createWindow(query = ""): BrowserWindow {
+  const displays = screen.getAllDisplays().map((display) => display.workArea);
+
+  // the way the window was left the last time, first launch: 1500 x 1000 in the middle of the screen
+  const state = loadWindowState(windowStateFile, { width: 1500, height: 1000 }, displays);
+
   const created = new BrowserWindow({
-    width: 1500,
-    height: 1000,
+    ...state.bounds,
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     title: app.getName(),
     webPreferences: {
       // the UI is a plain web page talking to ./server.ts, it needs nothing of node / electron
@@ -80,6 +91,44 @@ function createWindow(query = ""): BrowserWindow {
 
       shell.openExternal(url);
     }
+  });
+
+  if (state.maximized) {
+    created.maximize();
+  }
+
+  // getNormalBounds(): size of the window when it is not maximized / fullscreen - that one is restored, with the
+  // flag "maximized" next to it. Fullscreen is not remembered: the next launch starts as a normal window
+  function remember() {
+    if (created.isDestroyed() || created.isMinimized()) {
+      return;
+    }
+
+    try {
+      saveWindowState(windowStateFile, { ...created.getNormalBounds(), maximized: created.isMaximized() });
+    } catch (e) {
+      console.error(`main.ts error: can't save the state of the window to >${windowStateFile}<`, e);
+    }
+  }
+
+  // resizing / moving fires many events per second: saved once, half a second after the last one
+  let rememberTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function rememberLater() {
+    clearTimeout(rememberTimer);
+
+    rememberTimer = setTimeout(remember, 500);
+  }
+
+  created.on("resize", rememberLater);
+
+  created.on("move", rememberLater);
+
+  // the window is still there: the last word, also when the app quits before the timer
+  created.on("close", () => {
+    clearTimeout(rememberTimer);
+
+    remember();
   });
 
   created.on("closed", () => {

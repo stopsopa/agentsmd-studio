@@ -20,7 +20,10 @@ given **md file** (`AGENTS.md`, `CLAUDE.md`, ...):
 - `ui/` - page using those endpoints
 - `main/` - main process of the electron app (AgentsMD Studio): `main.ts` (window, menu, deep links), `server.ts`
   (local http server on 127.0.0.1 serving `ui/` + `express/`, only for the window of the app), `env.ts` (env vars),
-  `deepLink.ts` + `cli/agentsmd` (command line tool), `cliInstall.ts`
+  `deepLink.ts` + `cli/agentsmd` (command line tool), `cliInstall.ts`, `windowState.ts` (size and position of the
+  window remembered between launches: `~/Library/Application Support/AgentsMD Studio/window-state.json`)
+- `lib/` - pure code shared by the main process and the UI: `appLink.ts` (links `agentsmd-studio://...` of pages,
+  address bar: [URL_BAR.md](../URL_BAR.md)), `projectName.ts`
 - `vendor/` - libraries copied from the SPECIAL_web repository this tool was born in (tabs, popover, queryparams,
   socket on demand ...)
 - `config.json` - settings of the tool which are not about the environment (those are env vars in `.env`)
