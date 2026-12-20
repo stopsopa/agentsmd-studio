@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.8.0...v1.0.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** "agentsmd new_project", "agentsmd open_project" and "--print" exit with an error. Call "agentsmd" without arguments instead, it does what both commands did.
+
+### Features
+
+* **cli:** make agentsmd one command without arguments ([2cb7cf1](https://github.com/stopsopa/agentsmd-studio/commit/2cb7cf172be415340f1362f953d4479dccc2e14c))
+* **project:** accept a repository whose origin is a directory of this machine ([5994084](https://github.com/stopsopa/agentsmd-studio/commit/5994084a135cc7b3de5485bb04da3bc08024e3d5))
+* **settings:** create the whole layout of a new storage on save and report it ([e785e27](https://github.com/stopsopa/agentsmd-studio/commit/e785e27b89e405595bcfb70da63732c82fe1e56a))
+* **settings:** prepare an empty storage directory on save ([63d96fd](https://github.com/stopsopa/agentsmd-studio/commit/63d96fd967de45008a1a2603905015edd94806e2))
+* **urlbar:** add reload button on the left of the copy button ([b802d97](https://github.com/stopsopa/agentsmd-studio/commit/b802d9730df43fc9e546503a8b40416f3762ba95))
+
 ## [0.8.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.7.0...v0.8.0) (2026-12-20)
 
 
