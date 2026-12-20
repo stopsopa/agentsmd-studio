@@ -41,6 +41,10 @@ specific to that one repository, whole sections which exist nowhere else. The ap
 doesn't get in the way. AgentsMD Studio cares about one thing only - the snippets: are those which should be in
 an md file really there, are they intact, and is there one which is there but shouldn't be.
 
+## demo
+
+[![youtube demo for agentsmd](https://github.com/user-attachments/assets/ff0f0e97-19e1-4f46-ad8d-8a87129620fc)]([https://youtu.be/8WI8V0yzmXE](https://youtu.be/8WI8V0yzmXE))
+
 ## What you get
 
 - **One source of truth.** The library is a directory of plain `*.md` files. Nothing to sign up for and nothing is
