@@ -217,6 +217,14 @@ ls -la release
 `,
       description: `build everything and package the mac app (arm64, ad-hoc signed) -> release/*.dmg + *.zip  [electron-builder.yml]`,
     },
+    [`hardlinks`]: {
+      command: `
+set -e
+cd "${ctx.configDir}"
+/bin/bash bash/hardlink/hardlink.sh hardlink.md "\${@}"
+`,
+      description: `keep path B linked to path A for every pair of hardlink.md (hardlinks / symlinks). Arguments are passed on: --unlink, --aggressive, --delete, --gitignore <file>  [bash/hardlink/hardlink.sh, see: --help]`,
+    },
     ...setup,
   };
 };
