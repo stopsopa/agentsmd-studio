@@ -19,12 +19,68 @@
  * wrapping them would break the html), empty lines, link reference definitions (no output).
  * Highlight is applied again after every render (event "zero-md-rendered"), so it stays on the new content.
  */
+// class of <zero-md> without the registration (the same major version as pages/services/markdown/index.html)
+import ZeroMd from "zero-md/src/zero-md.js";
+
+import { Marked } from "marked";
+
+import { baseUrl } from "marked-base-url";
+
+import { markedHighlight } from "marked-highlight";
+
+import { gfmHeadingId } from "marked-gfm-heading-id";
+
+import markedAlert from "marked-alert";
+
+// the same set of languages as the cdn build zero-md used (es/highlight.min.js)
+import hljs from "highlight.js/lib/common";
+
 import { blockLines } from "./markdownBlocks.ts";
 
 import { overlaps, validRanges, type ContentBridge, type HighlightOptions, type LineRange } from "./ContentBridge.ts";
 
-// the same major version as pages/services/markdown/index.html
-const ZERO_MD_URL = "https://cdn.jsdelivr.net/npm/zero-md@3";
+/**
+ * Nothing is loaded from the internet (zero-md by default takes itself, its libraries and its css from
+ * cdn.jsdelivr.net - the app has to work offline and the same way every time):
+ *   - bundled with the UI (imports above): zero-md, marked and its plugins, highlight.js (common languages)
+ *   - files of the app, /dist/npm/... (copied from node_modules by scripts/build.ts): css of the preview, and
+ *     mermaid + katex - big, needed only by a diagram / a formula, so loaded when the first one is rendered
+ */
+const NPM = "/dist/npm";
+
+const MERMAID_URL = `${NPM}/mermaid/mermaid.esm.min.mjs`;
+
+const KATEX_URL = `${NPM}/katex/katex.mjs`;
+
+// module of the app loaded at runtime: the url is a variable, so esbuild leaves the import() alone
+async function runtimeImport(url: string): Promise<any> {
+  const module = await import(url);
+
+  return module.default;
+}
+
+// what zero-md calls to get its libraries (its defaults: node_modules/zero-md/src/lib/presets.js LOADERS)
+const LOCAL_LOADERS = {
+  marked: async () => new Marked({ async: true }),
+  markedBaseUrl: async () => baseUrl,
+  markedHighlight: async () => markedHighlight,
+  markedGfmHeadingId: async () => gfmHeadingId,
+  markedAlert: async () => markedAlert,
+  hljs: async () => hljs,
+  mermaid: () => runtimeImport(MERMAID_URL),
+  katex: () => runtimeImport(KATEX_URL),
+};
+
+const link = (href: string, attrs = "") => `<link rel="stylesheet" href="${href}"${attrs}>`;
+
+// styles inside of the shadow root: the default preset of zero-md (STYLES.preset()) with files of the app
+const LOCAL_TEMPLATE = [
+  "<style>:host{display:block;position:relative;contain:content;}:host([hidden]){display:none;}</style>",
+  link(`${NPM}/github-markdown-css/github-markdown.css`),
+  link(`${NPM}/highlight.js/github.min.css`),
+  link(`${NPM}/highlight.js/github-dark.min.css`, ' media="(prefers-color-scheme:dark)"'),
+  link(`${NPM}/katex/katex.min.css`),
+].join("");
 
 // added to the styles of zero-md (inside of its shadow root)
 const STYLE = `<style>
@@ -37,7 +93,7 @@ const STYLE = `<style>
 
 /**
  * Registers <zero-md> with the parser which wraps blocks (see the top comment). Once, at import of this file.
- * zero-md is loaded from the cdn at runtime (variable in import(): not bundled), the same file "?register" loads.
+ * zero-md is bundled (class only: node_modules/zero-md/src/lib/zero-md.js, its index.js needs import.meta).
  */
 async function registerZeroMd(): Promise<void> {
   if (customElements.get("zero-md")) {
@@ -46,17 +102,12 @@ async function registerZeroMd(): Promise<void> {
     return;
   }
 
-  const url = ZERO_MD_URL;
+  class ZeroMdLines extends (ZeroMd as any) {
+    async load(loaders?: object) {
+      await super.load({ ...LOCAL_LOADERS, ...loaders });
 
-  const module = await import(/* @vite-ignore */ url);
-
-  const ZeroMd = module.default;
-
-  class ZeroMdLines extends ZeroMd {
-    async load(loaders?: unknown) {
-      await super.load(loaders);
-
-      this.template += STYLE;
+      // super.load() set the preset with links to the cdn: replaced
+      this.template = LOCAL_TEMPLATE + STYLE;
 
       // marked (lib/marked.esm.js): its Parser renders one token at a time below
       const Parser = this.marked.Parser;

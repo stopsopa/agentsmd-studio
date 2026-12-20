@@ -268,10 +268,12 @@ Differences from the plan:
 - Setup / Settings is its own page (`ui/settings.html`, `ui/Settings.tsx`), not a tab of the UI
 - `cli/matcher.sh` stays (used by `update.sh` of reports), it loads the env file of the app
 
+Done later: the app loads nothing from the internet. `<zero-md>`, marked + plugins and highlight.js are bundled,
+monaco, mermaid, katex and the css of the markdown preview are copied from `node_modules` to `electron/ui/dist/npm`
+by `scripts/build.ts` (served as `/dist/npm/...`). ace, gcp-css, alert-box, ace web component: `electron/ui/vendor`.
+
 Still open:
 
-- `<zero-md>` (jsdelivr) and monaco of `composite-monaco-diff` are still loaded from a CDN: no rendered markdown /
-  diff without internet. ace, gcp-css, alert-box, ace web component are local (`electron/ui/vendor`)
 - "new version available" check, README
 - all docs of the tool are in `docs/` (`CONTEXT.md`, `ENDPOINTS.md`, `MATCHER.md`, `UI.md`, `CHANGE_SNIPPET_CONTENT.md`,
   `TEMPLATE_ENGINE.md`, `TOOLS.md`, `OPTIMISE.md`); code refers to them as `docs/<NAME>.md` from the root of the

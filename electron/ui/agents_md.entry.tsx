@@ -51,6 +51,8 @@ import ConfigOpen from "./ConfigOpen.tsx";
 
 import GitChanges, { refreshGitStatus } from "./GitChanges.tsx";
 
+import { configureMonaco } from "composite-monaco-diff";
+
 import AppFooter from "./AppFooter.tsx";
 
 import UrlBar from "./UrlBar.tsx";
@@ -74,6 +76,12 @@ import "./agents_md.entry.css";
 import "../vendor/popover/popover.css";
 
 import "../vendor/popover/popover.ts";
+
+/**
+ * Monaco (editor of diffs, <MonacoDiff> of composite-monaco-diff) from the files of the app, not from a cdn - the
+ * default of the library. Copied from node_modules/monaco-editor by scripts/build.ts. Before the first editor.
+ */
+configureMonaco({ vs: "/dist/npm/monaco-editor/vs" });
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "matcher", label: "Matcher" },
