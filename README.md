@@ -42,8 +42,8 @@ With those, what AgentsMD Studio does is simple:
 
 An md file doesn't have to consist of snippets only. **Everything between the snippets is yours**: an intro, notes
 specific to that one repository, whole sections which exist nowhere else. The app doesn't touch that text and it
-doesn't get in the way. AgentsMD Studio cares about one thing only - the snippets: are those which should be in
-an md file really there, are they intact, and is there one which is there but shouldn't be.
+doesn't get in the way. AgentsMD Studio cares about one thing only - the snippets. It checks that every snippet
+an md file should contain is really there, that it is unchanged, and that no snippet is there which shouldn't be.
 
 ## demo
 
