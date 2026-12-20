@@ -2,7 +2,7 @@
  * Footer of the window of the app, the same on every screen (the UI: agents_md.entry.tsx, Setup / Settings:
  * settings.entry.tsx). Always visible at the bottom edge of the window:
  *
- *   AgentsMD Studio v1.2.3 · prettier v2.8.8 · [console ⌥⌘I] [log ⌥⌘L]         settings: ~/.config/agentsmd-studio/.env
+ *   (github icon) AgentsMD Studio v1.2.3 · prettier v2.8.8 · [console ⌥⌘I] [log ⌥⌘L]         settings: ~/.config/agentsmd-studio/.env
  *
  * Versions come from the main process (GET /app/info, ../main/server.ts): version of the app and of the prettier
  * package bundled with it - the one "Prettier" buttons of the UI really format with. Nothing typed by hand here.
@@ -16,6 +16,8 @@
  *                  next to it: ~/Library/Logs/AgentsMD Studio/main.log
  */
 import React, { useEffect, useState } from "react";
+
+import { GithubIcon } from "./Icons.tsx";
 
 import "./AppFooter.css";
 
@@ -71,6 +73,7 @@ export default function AppFooter() {
             rel="noreferrer"
             data-testid="app-footer-version"
           >
+            <GithubIcon />
             AgentsMD Studio v{info.version}
           </a>
           <span className="app_footer_sep">·</span>

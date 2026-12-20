@@ -24,6 +24,10 @@
   /* version: link to the repository of the project */
   .app_footer_version {
     flex-shrink: 0;
+    /* github icon on the left of the text, in the middle of the line */
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     color: #1a73e8;
     text-decoration: none;
 
