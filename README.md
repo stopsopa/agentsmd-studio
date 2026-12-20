@@ -113,8 +113,10 @@ md file). They are plain files only so they can be read, diffed and committed.
 
 ### Putting both together
 
-The matcher (a small process written in Rust) keeps `snippets/` and `projects/` in memory. For an md file it
-takes the text of the file from the repository, searches it for every snippet of the library, and compares what
+The comparing is done by the matcher: a small process written in [Rust](https://www.rust-lang.org), a low level
+language compiled to machine code, picked to keep it fast - every snippet of the library is compared with every
+md file of every project, and that has to feel instant. It keeps `snippets/` and `projects/` in memory. For an md
+file it takes the text of the file from the repository, searches it for every snippet of the library, and compares what
 it found with the list of `projects/`. The result is exactly the cases above: missing, not declared, different,
 the same. When a snippet is updated in many md files at once, a report of it lands in `reports/`.
 
