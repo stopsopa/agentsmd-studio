@@ -83,7 +83,7 @@ This is the source of truth for snippets. The header never goes to an md file, o
 One json file per project, named after the git url of the repository
 (`github.com:me__my-app.git.json`). It says where the repository is, which of its md files we decided to track
 (a repository can have other markdown files, the app looks only at those listed here), and for each of them the
-list of snippets which are supposed to be in it, in order:
+list of snippets which are supposed to be in it (their order in the md file doesn't matter, it is not tracked):
 
 ```json
 {
