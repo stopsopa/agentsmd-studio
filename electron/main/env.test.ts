@@ -12,6 +12,7 @@ import assert from "node:assert";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 
 // /tmp and not os.tmpdir() (/var/folders/.../T): relative path of the socket is resolved from here and has to fit
 // the limit of the system (~100 characters)
@@ -110,7 +111,7 @@ describe("describe_test: electron/main/env.test.ts", () => {
     loadEnv();
   });
 
-  it("save with an empty directory as the storage: snippets/ and config.json are created", () => {
+  it("save with an empty directory as the storage: its layout is created and reported", () => {
     const fresh = path.join(tmp, "fresh");
 
     fs.mkdirSync(fresh);
@@ -119,7 +120,24 @@ describe("describe_test: electron/main/env.test.ts", () => {
 
     assert.deepStrictEqual(state.problems, []);
 
-    assert.ok(fs.statSync(path.join(fresh, "snippets")).isDirectory());
+    for (const name of ["snippets", "projects", "reports", "scripts"]) {
+      assert.ok(fs.statSync(path.join(fresh, name)).isDirectory(), name);
+    }
+
+    assert.match(fs.readFileSync(path.join(fresh, "scripts", "coordinate.sh"), "utf8"), /lib_enter_root/);
+
+    assert.deepStrictEqual(
+      state.created,
+      ["snippets/", "projects/", "reports/", "scripts/", "config.json", "scripts/coordinate.sh", "scripts/lib.sh", "scripts/run.sh"].map(
+        // path.join() keeps the "/" at the end of a directory
+        (name) => path.join(fresh, name)
+      )
+    );
+
+    // the copied scripts work in the new storage: no reports, nothing to do
+    const dry = spawnSync("/bin/bash", [path.join(fresh, "scripts", "run.sh")], { encoding: "utf8" });
+
+    assert.strictEqual(dry.status, 0, dry.stderr);
 
     const config = JSON.parse(fs.readFileSync(path.join(fresh, "config.json"), "utf8"));
 
@@ -133,6 +151,8 @@ describe("describe_test: electron/main/env.test.ts", () => {
     const again = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: fresh, ...run });
 
     assert.deepStrictEqual(again.problems, []);
+
+    assert.deepStrictEqual(again.created, []);
 
     assert.strictEqual(fs.readFileSync(path.join(fresh, "config.json"), "utf8"), `{"similarity_threshold_percentage":77}`);
 

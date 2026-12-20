@@ -19,7 +19,8 @@
  *   saved.problems.length === 0        // the file was written, process.env has the new values
  *   saved.problems.length > 0          // NOTHING was written, process.env is as before
  *
- * Save also prepares a storage which is an empty directory: snippets/ and config.json are created in it
+ * Save also prepares a storage which is an empty directory: config.json, snippets/, projects/, reports/ and
+ * scripts/ are created in it, reported in "created"
  * (./storageInit.ts). Only save does it, loadEnv() reports them missing.
  *
  * Where a value comes from, first which defines it wins:
@@ -75,6 +76,8 @@ export type EnvState = {
   fileExists: boolean;
   vars: EnvVarState[];
   problems: string[];
+  // only from saveEnv(): what was made in the storage because it was missing (./storageInit.ts), absolute paths
+  created?: string[];
 };
 
 // longest path of a unix socket the system accepts (macOS: sun_path is 104 bytes with the ending zero)
@@ -93,7 +96,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     name: "AGENTS_MD_STORAGE",
     label: "Storage",
     description:
-      "Data directory of the tool (usually a git repository of its own): an existing directory, may be empty - Save creates config.json and snippets/ in it when they are missing (projects/ and reports/ too). Absolute, or relative to Workdir.",
+      "Data directory of the tool (usually a git repository of its own): an existing directory, may be empty - Save creates what is missing in it: config.json, snippets/, projects/, reports/ and scripts/. Absolute, or relative to Workdir.",
     kind: "directory",
     group: "general",
   },
@@ -374,7 +377,7 @@ export function saveEnv(input: Record<string, unknown>): EnvState {
 
   apply(vars);
 
-  // a new (empty) directory given as the storage: snippets/ and config.json are made instead of reported missing
+  // a new (empty) directory given as the storage: its layout is made instead of reported missing
   const created = initStorage(process.env.AGENTS_MD_STORAGE ?? "");
 
   if (created.length > 0) {
@@ -387,7 +390,7 @@ export function saveEnv(input: Record<string, unknown>): EnvState {
     // back to what the file says
     loadEnv();
 
-    return { file, fileExists: fs.existsSync(file), vars, problems };
+    return { file, fileExists: fs.existsSync(file), vars, problems, created };
   }
 
   // everything which is not forced by the environment goes to the file, defaults too
@@ -414,5 +417,7 @@ export function saveEnv(input: Record<string, unknown>): EnvState {
 
   fs.renameSync(tmp, file);
 
-  return loadEnv();
+  const state = loadEnv();
+
+  return { ...state, created };
 }

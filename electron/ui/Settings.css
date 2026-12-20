@@ -94,4 +94,14 @@
       overflow-wrap: anywhere;
     }
   }
+
+  .settings_created {
+    margin: 4px 0 12px;
+    padding-left: 20px;
+    font-size: 13px;
+
+    code {
+      overflow-wrap: anywhere;
+    }
+  }
 }

@@ -58,6 +58,8 @@ type EnvState = {
   fileExists: boolean;
   vars: EnvVar[];
   problems: string[];
+  // answer of save only: what was created in the storage because it was missing
+  created?: string[];
 };
 
 // problems which mention the variable (messages of envCheck.ts name it)
@@ -251,6 +253,19 @@ export default function Settings() {
             ))}
           </tbody>
         </table>
+        {/* a new storage: what Save made in it (../main/storageInit.ts) */}
+        {(saved.created ?? []).length > 0 && (
+          <div data-testid="settings-created">
+            <p>The storage was not complete. Created in it:</p>
+            <ul className="settings_created">
+              {(saved.created ?? []).map((item) => (
+                <li key={item}>
+                  <code>{item}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p>You can change them any time: menu "Settings..." (Cmd + ,) or the link in the footer of the window.</p>
         <button
           type="button"

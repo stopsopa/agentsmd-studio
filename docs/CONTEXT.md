@@ -20,7 +20,7 @@ given **md file** (`AGENTS.md`, `CLAUDE.md`, ...):
 - `ui/` - page using those endpoints
 - `main/` - main process of the electron app (AgentsMD Studio): `main.ts` (window, menu, deep links), `server.ts`
   (local http server on 127.0.0.1 serving `ui/` + `express/`, only for the window of the app), `env.ts` (env vars),
-  `deepLink.ts` + `cli/agentsmd` (command line tool), `cliInstall.ts`, `storageInit.ts` (Save of the settings fills an empty storage: `snippets/`, default `config.json`), `windowState.ts` (size and position of the
+  `deepLink.ts` + `cli/agentsmd` (command line tool), `cliInstall.ts`, `storageInit.ts` (Save of the settings fills an empty storage: default `config.json`, `snippets/`, `projects/`, `reports/`, `scripts/` copied from `templates/storage/`), `windowState.ts` (size and position of the
   window remembered between launches: `~/Library/Application Support/AgentsMD Studio/window-state.json`)
 - `lib/` - pure code shared by the main process and the UI: `appLink.ts` (links `agentsmd-studio://...` of pages,
   address bar: [URL_BAR.md](../URL_BAR.md)), `projectName.ts`
