@@ -7,26 +7,60 @@ code written, how commits look, which commands are allowed. You copy those parag
 repository - and from that moment they drift. A rule gets improved in one project and stays old in eleven others,
 and nobody can say which file has which version.
 
-AgentsMD Studio turns those paragraphs into a **library of snippets** and keeps an eye on all your projects at once:
+## The idea in one minute
 
-- **One source of truth.** Each rule is a snippet: a plain `*.md` file in a directory on your disk (usually its own
-  git repository). Nothing to sign up for and nothing is uploaded anywhere: the app only reads and writes those
-  files, so you can open them in any editor, and back them up or share them with git like any other repository.
-- **Sees what is really in your files.** A fast matcher written in Rust compares the library with the md files of
-  a project and tells which snippets are there, where, and how similar they are - also when somebody reworded a
-  sentence or two.
+Four words are used everywhere in the app and in this document:
+
+| word        | what it is                                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------------------- |
+| **md file** | a file with instructions for AI agents which you want to keep an eye on: `AGENTS.md`, `CLAUDE.md`, or any other markdown file of a repository |
+| **snippet** | a fragment which appears again and again in md files of different repositories: one rule, one section, a few paragraphs about one thing |
+| **library** | all your snippets, each one a plain `*.md` file in one directory on your disk (usually its own git repository) |
+| **project** | one of your repositories: where it is, which md files it has, and for each md file the list of snippets which are supposed to be in it |
+
+With those, what AgentsMD Studio does is simple:
+
+1. **You keep each rule once**, as a snippet in the library. That copy is the source of truth.
+2. **You say where it belongs**: for every md file of a project you pick the snippets it should contain.
+3. **The app looks into the md files** and finds the snippets there - also when somebody reworded a sentence or
+   two, it tells how similar the fragment still is.
+4. **It shows the difference** between what should be and what is:
+
+   | in the md file the snippet is     | supposed to be there | what the app offers                          |
+   | --------------------------------- | -------------------- | -------------------------------------------- |
+   | present, the same as in the library | yes                | nothing to do                                |
+   | present, but changed / outdated   | yes                  | diff, update to the version of the library   |
+   | missing                           | yes                  | insert it                                    |
+   | present                           | no                   | add it to the list of the project, or remove it from the md file |
+
+5. **You change a snippet in the library** and carry the change to every md file which uses it, with a diff to
+   review first and a report of what was changed.
+
+An md file doesn't have to consist of snippets only. **Everything between the snippets is yours**: an intro, notes
+specific to that one repository, whole sections which exist nowhere else. The app doesn't touch that text and it
+doesn't get in the way. AgentsMD Studio cares about one thing only - the snippets: are those which should be in
+an md file really there, are they intact, and is there one which is there but shouldn't be.
+
+## What you get
+
+- **One source of truth.** The library is a directory of plain `*.md` files. Nothing to sign up for and nothing is
+  uploaded anywhere: the app only reads and writes those files, so you can open them in any editor, and back them
+  up or share them with git like any other repository.
+- **Sees what is really in your md files.** A fast matcher written in Rust compares the library with the md files
+  of a project and tells which snippets are there, where, and how similar they are.
 - **Shows drift before it hurts.** One list of all your projects, with those whose md files are no longer in sync
   with the snippets they are supposed to contain.
-- **Change once, update everywhere.** Edit a snippet and carry the change to the projects which use it, with a
-  diff to review and a report of what was changed.
+- **Change once, update everywhere.** Edit a snippet and carry the change to the projects which use it.
 - **Lives next to your work.** `agentsmd` typed in the terminal of any repository opens it in the app (or
-  registers it, when it is new), "open in
-  IDE" jumps to the exact line, a built in view of git changes shows what is about to be committed.
+  registers it as a project, when it is new), "open in IDE" jumps to the exact line, a built in view of git changes
+  shows what is about to be committed.
 - **Light.** A native Mac app (Apple Silicon). The matcher starts when it is needed and stops by itself when it
   is not.
 
 How it works inside: [docs/CONTEXT.md](docs/CONTEXT.md).
 
+- [The idea in one minute](#the-idea-in-one-minute)
+- [What you get](#what-you-get)
 - [Install the app](#install-the-app)
 - [First start: settings](#first-start-settings)
 - [Install the command line tool `agentsmd`](#install-the-command-line-tool-agentsmd)
