@@ -19,6 +19,9 @@
  *   saved.problems.length === 0        // the file was written, process.env has the new values
  *   saved.problems.length > 0          // NOTHING was written, process.env is as before
  *
+ * Save also prepares a storage which is an empty directory: snippets/ and config.json are created in it
+ * (./storageInit.ts). Only save does it, loadEnv() reports them missing.
+ *
  * Where a value comes from, first which defines it wins:
  *   1. environment the process was started with (xx dev, tests, app started from a terminal). Shown read only in
  *      the form: saving the file wouldn't change it
@@ -38,6 +41,8 @@ import path from "node:path";
 import { parseEnv } from "node:util";
 
 import { agentsMdEnvProblems } from "../express/lib/envCheck.ts";
+
+import { initStorage } from "./storageInit.ts";
 
 export type EnvSource = "environment" | "file" | "default" | "missing";
 
@@ -88,7 +93,7 @@ export const ENV_VARS: EnvVarSpec[] = [
     name: "AGENTS_MD_STORAGE",
     label: "Storage",
     description:
-      "Data directory of the tool (usually a git repository of its own): config.json and snippets/ have to exist in it, projects/ and reports/ are created when missing. Absolute, or relative to Workdir.",
+      "Data directory of the tool (usually a git repository of its own): an existing directory, may be empty - Save creates config.json and snippets/ in it when they are missing (projects/ and reports/ too). Absolute, or relative to Workdir.",
     kind: "directory",
     group: "general",
   },
@@ -368,6 +373,13 @@ export function saveEnv(input: Record<string, unknown>): EnvState {
   const vars = resolve(values);
 
   apply(vars);
+
+  // a new (empty) directory given as the storage: snippets/ and config.json are made instead of reported missing
+  const created = initStorage(process.env.AGENTS_MD_STORAGE ?? "");
+
+  if (created.length > 0) {
+    console.log(`storage prepared, created:\n  ${created.join("\n  ")}`);
+  }
 
   const problems = problemsOf(vars);
 

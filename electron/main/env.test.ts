@@ -110,6 +110,44 @@ describe("describe_test: electron/main/env.test.ts", () => {
     loadEnv();
   });
 
+  it("save with an empty directory as the storage: snippets/ and config.json are created", () => {
+    const fresh = path.join(tmp, "fresh");
+
+    fs.mkdirSync(fresh);
+
+    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: fresh, ...run });
+
+    assert.deepStrictEqual(state.problems, []);
+
+    assert.ok(fs.statSync(path.join(fresh, "snippets")).isDirectory());
+
+    const config = JSON.parse(fs.readFileSync(path.join(fresh, "config.json"), "utf8"));
+
+    assert.deepStrictEqual(Object.keys(config), ["similarity_threshold_percentage", "min_section_coverage", "open_in_ide_command"]);
+
+    assert.strictEqual(config.similarity_threshold_percentage, 50);
+
+    // existing config.json is never replaced
+    fs.writeFileSync(path.join(fresh, "config.json"), `{"similarity_threshold_percentage":77}`);
+
+    const again = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: fresh, ...run });
+
+    assert.deepStrictEqual(again.problems, []);
+
+    assert.strictEqual(fs.readFileSync(path.join(fresh, "config.json"), "utf8"), `{"similarity_threshold_percentage":77}`);
+
+    // the directory itself is not created
+    const missing = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: path.join(tmp, "nope"), ...run });
+
+    assert.ok(missing.problems.some((problem) => problem.includes("AGENTS_MD_STORAGE")));
+
+    assert.strictEqual(fs.existsSync(path.join(tmp, "nope")), false);
+
+    fs.rmSync(file);
+
+    loadEnv();
+  });
+
   it("AGENTS_MD_STORAGE relative to AGENTS_MD_WORKDIR: saved as typed, used as an absolute path", () => {
     // "../storage"
     const relative = path.relative(workdir, storage);
