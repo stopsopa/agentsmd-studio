@@ -3,7 +3,7 @@
 # + filesystem watcher (see docs/MATCHER.md "Watcher") + json (src/json.rs) + template engine (src/render.rs).
 [package]
 name = "matcher"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 
 [dependencies]

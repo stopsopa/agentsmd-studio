@@ -42,7 +42,7 @@
 #
 # Exit codes: 0 link printed / opened, 1 any error (message says what and in which directory)
 
-VERSION="0.6.0" # x-release-please-version
+VERSION="0.7.0" # x-release-please-version
 
 # the app the script is compared with when it doesn't live inside of an app bundle (a copy)
 APP_DEFAULT="/Applications/AgentsMD Studio.app"
