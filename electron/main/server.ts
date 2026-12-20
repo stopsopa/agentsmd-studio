@@ -45,6 +45,7 @@
  */
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 
 import { fileURLToPath } from "node:url";
@@ -162,6 +163,8 @@ export async function startServer(options: ServerOptions): Promise<Server> {
     res.json({
       version: options.version,
       protocol: options.protocol,
+      // for ../ui/homeDir.ts: paths inside of it are written from "~/"
+      home: os.homedir(),
       prettier: prettier.version,
       ready: ready(),
       env_file: state.file,

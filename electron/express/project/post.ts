@@ -16,7 +16,9 @@
  */
 import type { Request, Response } from "express";
 
-import { normaliseGitUrl } from "../../lib/projectName.ts";
+import os from "node:os";
+
+import { normaliseGitUrl, tildeHome } from "../../lib/projectName.ts";
 
 import { exists, getProjectsDir, isDeleted, loadProject, projectFile, validateProject, writeProject } from "../lib/projectFile.ts";
 import { HttpError, sendError } from "../lib/snippetFile.ts";
@@ -27,7 +29,7 @@ export default async function post(req: Request, res: Response) {
 
     let name: string;
     try {
-      name = normaliseGitUrl(req.body?.url);
+      name = normaliseGitUrl(tildeHome(req.body?.url, os.homedir()));
     } catch (e) {
       throw new HttpError(400, `'url': ${(e as Error).message}`);
     }

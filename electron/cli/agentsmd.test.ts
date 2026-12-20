@@ -87,11 +87,11 @@ describe("cli/agentsmd link", () => {
       fs.writeFileSync(path.join(repo, file), "x\n");
     }
 
-    const run = (args: string[], cwd: string) =>
+    const run = (args: string[], cwd: string, env: Record<string, string> = {}) =>
       spawnSync("/bin/bash", [script, ...args], {
         cwd,
         encoding: "utf8",
-        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, AGENTSMD_STUDIO_PROTOCOL: "agentsmd-studio-test" },
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, AGENTSMD_STUDIO_PROTOCOL: "agentsmd-studio-test", ...env },
       });
 
     const link = () => (fs.existsSync(opened) ? fs.readFileSync(opened, "utf8") : null);
@@ -118,6 +118,29 @@ describe("cli/agentsmd link", () => {
         cwd: box.repo,
         md_files: "AGENTS.md,CLAUDE.md",
       });
+    } finally {
+      fs.rmSync(box.root, { recursive: true, force: true });
+    }
+  });
+
+  it("origin which is a directory inside of home: sent written from ~/", () => {
+    const box = sandbox([]);
+
+    try {
+      execFileSync("git", ["-C", box.repo, "remote", "set-url", "origin", path.join(box.root, "origins", "app")]);
+
+      const result = box.run([], box.repo, { HOME: box.root });
+
+      assert.strictEqual(result.status, 0, result.stderr);
+
+      assert.strictEqual(new URL(String(box.link())).searchParams.get("git"), "~/origins/app");
+
+      // not inside of home: as it is
+      const other = box.run([], box.repo, { HOME: "/nowhere" });
+
+      assert.strictEqual(other.status, 0, other.stderr);
+
+      assert.strictEqual(new URL(String(box.link())).searchParams.get("git"), path.join(box.root, "origins", "app"));
     } finally {
       fs.rmSync(box.root, { recursive: true, force: true });
     }

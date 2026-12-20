@@ -44,7 +44,9 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { api, type ProjectSearchItem, type ProjectSearchResponse, type SearchResponse } from "./api.ts";
 
-import { normaliseGitUrl } from "../lib/projectName.ts";
+import { normaliseGitUrl, tildeHome } from "../lib/projectName.ts";
+
+import { homeDir } from "./homeDir.ts";
 
 import ProjectEditor, { type InitialProject } from "./ProjectEditor.tsx";
 
@@ -297,7 +299,7 @@ export default function ProjectsTab() {
     let name: string;
 
     try {
-      name = normaliseGitUrl(initial.url);
+      name = normaliseGitUrl(tildeHome(initial.url, homeDir()));
     } catch (e) {
       // not a git url: the form shows what is wrong with it
       openForm();

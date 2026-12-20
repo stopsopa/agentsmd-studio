@@ -453,6 +453,19 @@ if [[ "${FAILED_CHECK}" == "directory" || "${FAILED_CHECK}" == "git" ]]; then
 
   GIT_HTTPS="https://${GIT_HOST}/${GIT_PATH}"
 
+  # a repository which is a directory of this machine (hosts "local" and "home" of ../lib/projectName.ts): its path
+  if [[ "${GIT_HOST}" == "local" ]]; then
+    GIT_SSH="/${GIT_PATH%.git}"
+
+    GIT_HTTPS="${GIT_SSH}"
+  fi
+
+  if [[ "${GIT_HOST}" == "home" ]]; then
+    GIT_SSH="${HOME}/${GIT_PATH%.git}"
+
+    GIT_HTTPS="${GIT_SSH}"
+  fi
+
   if [[ "${FAILED_CHECK}" == "directory" ]]; then
 
     cat <<EEE

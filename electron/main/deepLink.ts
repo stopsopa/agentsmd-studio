@@ -38,7 +38,9 @@
  */
 import path from "node:path";
 
-import { normaliseGitUrl } from "../lib/projectName.ts";
+import os from "node:os";
+
+import { normaliseGitUrl, tildeHome } from "../lib/projectName.ts";
 
 import { matcherRequest } from "../express/lib/matcherClient.ts";
 
@@ -73,7 +75,8 @@ function projectDir(cwd: string): string {
 }
 
 async function newProject(params: URLSearchParams): Promise<string> {
-  const git = params.get("git") ?? "";
+  // a repository which is a directory inside of home: always written from "~/"
+  const git = tildeHome(params.get("git") ?? "", os.homedir());
 
   const cwd = params.get("cwd") ?? "";
 
@@ -131,7 +134,7 @@ export async function deepLinkToQuery(link: string): Promise<string> {
   }
 
   if (action === "open_project") {
-    return projectQuery(normaliseGitUrl(url.searchParams.get("git") ?? ""));
+    return projectQuery(normaliseGitUrl(tildeHome(url.searchParams.get("git") ?? "", os.homedir())));
   }
 
   throw th(`unknown action >${action}< of the link >${link}<, known: project`);

@@ -809,6 +809,12 @@ pub(crate) fn git_origin(dir: &Path) -> Option<String> {
  *   repository_id("github.com:stopsopa__play-app.git")          -> "github.com/stopsopa/play-app"   (name of a project)
  *   repository_id("git@github.com:stopsopa/__claude.git")       -> "github.com/stopsopa/__claude"
  *   repository_id("github.com:stopsopa__~~claude.git")          -> "github.com/stopsopa/__claude"   (name of a project)
+ *   repository_id("/srv/git/app")                               -> "local/srv/git/app"              (directory of this machine)
+ *   repository_id("file:///srv/git/app.git")                    -> "local/srv/git/app"
+ *   repository_id("local:srv__git__app.git")                    -> "local/srv/git/app"              (name of a project)
+ *   repository_id("/Users/me/origins/app")                      -> "home/origins/app"               (inside of ${HOME}=/Users/me)
+ *   repository_id("~/origins/app")                              -> "home/origins/app"
+ *   repository_id("home:origins__app.git")                      -> "home/origins/app"               (name of a project)
  *
  * Lowercase, no protocol, no user, no ".git", no "/" at the end, ":" after the host.
  * Only a name of a project (recognised by having no "/" at all) is decoded: "__" -> "/", then "~" -> "_"
@@ -821,6 +827,21 @@ pub(crate) fn repository_id(url: &str) -> String {
 
     if let Some(index) = id.find("://") {
         id = id[index + 3..].to_string();
+    }
+
+    // a directory of this machine: made up host "home" when it is inside of the home directory, "local"
+    // otherwise (HOME_HOST / LOCAL_HOST of ../../lib/projectName.ts - there the first one is written from "~/")
+    if let Some(rest) = id.strip_prefix("~/") {
+        id = format!("home/{}", rest.trim_start_matches('/'));
+    } else if id.starts_with('/') {
+        let home = std::env::var("HOME").unwrap_or_default().to_lowercase();
+
+        let home = format!("{}/", home.trim_end_matches('/'));
+
+        id = match id.strip_prefix(home.as_str()) {
+            Some(rest) if home != "/" => format!("home/{}", rest.trim_start_matches('/')),
+            _ => format!("local/{}", id.trim_start_matches('/')),
+        };
     }
 
     // "git@" (or any user) in front of the host
@@ -945,4 +966,38 @@ pub fn write_update_sh(dir: &Path, snippet: &str, when: &str, outcomes: &[Outcom
     let content = render::render_file(&template, &data).map_err(|e| format!("update.sh can't be generated: {}", e))?;
 
     fs::write(dir.join("update.sh"), content).map_err(|e| format!("update.sh can't be written: {} ({})", dir.display(), e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::repository_id;
+
+    #[test]
+    fn repository_id_of_urls_and_names() {
+        assert_eq!(repository_id("git@github.com:stopsopa/play-app.git"), "github.com/stopsopa/play-app");
+        assert_eq!(repository_id("https://github.com/stopsopa/play-app.git"), "github.com/stopsopa/play-app");
+        assert_eq!(repository_id("ssh://git@github.com/stopsopa/play-app"), "github.com/stopsopa/play-app");
+        assert_eq!(repository_id("github.com:stopsopa__play-app.git"), "github.com/stopsopa/play-app");
+        assert_eq!(repository_id("github.com:stopsopa__~~claude.git"), "github.com/stopsopa/__claude");
+    }
+
+    // a remote which is a directory of this machine: host "local", inside of ${HOME}: host "home"
+    #[test]
+    fn repository_id_of_directories() {
+        assert_eq!(repository_id("/srv/git/app"), "local/srv/git/app");
+        assert_eq!(repository_id("file:///srv/git/app.git"), "local/srv/git/app");
+        assert_eq!(repository_id("local:srv__git__app.git"), "local/srv/git/app");
+
+        assert_eq!(repository_id("~/origins/origin_a"), "home/origins/origin_a");
+        assert_eq!(repository_id("home:origins__origin_a.git"), "home/origins/origin_a");
+
+        let home = std::env::var("HOME").unwrap_or_default();
+
+        if home.len() > 1 {
+            let inside = format!("{}/origins/origin_a", home.trim_end_matches('/'));
+
+            assert_eq!(repository_id(&inside), "home/origins/origin_a");
+            assert_eq!(repository_id(&format!("file://{}.git", inside)), "home/origins/origin_a");
+        }
+    }
 }

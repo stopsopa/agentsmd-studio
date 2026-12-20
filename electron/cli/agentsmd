@@ -189,6 +189,14 @@ if [[ "${GIT_URL}" == "" ]]; then
   exit 1
 fi
 
+# origin which is a directory of this machine (git clone /path/to/repo): when it is inside of the home directory
+# it is always written from "~/", so the name of the project in the app doesn't carry the name of the user
+GIT_URL="${GIT_URL#file://}"
+
+if [[ "${HOME}" != "" && "${GIT_URL}" == "${HOME%/}/"* ]]; then
+  GIT_URL="~${GIT_URL#"${HOME%/}"}"
+fi
+
 # root of the repository, not the subdirectory I might be in
 TOP="$(git rev-parse --show-toplevel 2> /dev/null)"
 

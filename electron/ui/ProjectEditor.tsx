@@ -70,7 +70,9 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { Modal } from "../vendor/popover/PopoverModal.tsx";
 
-import { normaliseGitUrl } from "../lib/projectName.ts";
+import { normaliseGitUrl, tildeHome } from "../lib/projectName.ts";
+
+import { homeDir } from "./homeDir.ts";
 
 import { api } from "./api.ts";
 
@@ -329,7 +331,7 @@ export default function ProjectEditor({ editing, initial, clone = false, onClose
 
   if (form !== null && form.url.trim() !== "") {
     try {
-      name = normaliseGitUrl(form.url);
+      name = normaliseGitUrl(tildeHome(form.url, homeDir()));
     } catch (e) {
       nameError = (e as Error).message;
     }

@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import assert from "node:assert/strict";
 
-import { normaliseGitUrl, denormaliseGitUrl, isProjectName } from "./projectName.ts";
+import { normaliseGitUrl, tildeHome, denormaliseGitUrl, isProjectName } from "./projectName.ts";
 
 const NAME = "github.com:stopsopa__select-component.git";
 
@@ -41,6 +41,36 @@ describe("normaliseGitUrl", () => {
   it("more segments (gitlab groups)", () => {
     assert.equal(normaliseGitUrl("git@gitlab.com:group/sub/repo.git"), "gitlab.com:group__sub__repo.git");
     assert.equal(normaliseGitUrl("https://gitlab.com/group/sub/repo.git"), "gitlab.com:group__sub__repo.git");
+  });
+
+  it("directory of this machine: host local", () => {
+    const name = "local:Users__me__agentstudio-demo__origins__origin_a.git";
+
+    assert.equal(normaliseGitUrl("/Users/me/agentstudio-demo/origins/origin_a"), name);
+    assert.equal(normaliseGitUrl("/Users/me/agentstudio-demo/origins/origin_a/"), name);
+    assert.equal(normaliseGitUrl("/Users/me/agentstudio-demo/origins/origin_a.git"), name);
+    assert.equal(normaliseGitUrl("file:///Users/me/agentstudio-demo/origins/origin_a"), name);
+
+    assert.equal(denormaliseGitUrl(name), "/Users/me/agentstudio-demo/origins/origin_a");
+    assert.equal(denormaliseGitUrl(name, "https"), "/Users/me/agentstudio-demo/origins/origin_a");
+
+    assert.equal(normaliseGitUrl(denormaliseGitUrl(name)), name);
+
+    assert.equal(normaliseGitUrl("~/agentstudio-demo/origins/origin_a"), "home:agentstudio-demo__origins__origin_a.git");
+    assert.equal(denormaliseGitUrl("home:agentstudio-demo__origins__origin_a.git"), "~/agentstudio-demo/origins/origin_a");
+    assert.equal(normaliseGitUrl(denormaliseGitUrl("home:a__b_c.git")), "home:a__b_c.git");
+
+    assert.equal(tildeHome("/Users/me/origins/app", "/Users/me"), "~/origins/app");
+    assert.equal(tildeHome("file:///Users/me/origins/app", "/Users/me/"), "~/origins/app");
+    assert.equal(tildeHome("/Users/meme/origins/app", "/Users/me"), "/Users/meme/origins/app");
+    assert.equal(tildeHome("/srv/git/app", "/Users/me"), "/srv/git/app");
+    assert.equal(tildeHome("git@github.com:me/app.git", "/Users/me"), "git@github.com:me/app.git");
+    assert.equal(tildeHome("/Users/me/app", ""), "/Users/me/app");
+
+    assert.throws(() => normaliseGitUrl("~"), /is not a git url/);
+    assert.throws(() => normaliseGitUrl("/Users/me/my repo"), /not allowed segment/);
+    assert.throws(() => normaliseGitUrl("/"), /is not a git url/);
+    assert.throws(() => normaliseGitUrl("relative/path"), /is not a git url/);
   });
 
   it("not a git url", () => {
