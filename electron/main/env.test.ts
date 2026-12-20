@@ -110,6 +110,37 @@ describe("describe_test: electron/main/env.test.ts", () => {
     loadEnv();
   });
 
+  it("AGENTS_MD_STORAGE relative to AGENTS_MD_WORKDIR: saved as typed, used as an absolute path", () => {
+    // "../storage"
+    const relative = path.relative(workdir, storage);
+
+    const state = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: relative, ...run });
+
+    assert.deepStrictEqual(state.problems, []);
+
+    assert.ok(fs.readFileSync(file, "utf8").includes(`AGENTS_MD_STORAGE="../storage"\n`));
+
+    const row = state.vars.find(({ name }) => name === "AGENTS_MD_STORAGE")!;
+
+    assert.strictEqual(row.value, "../storage");
+
+    assert.strictEqual(row.resolved, storage);
+
+    assert.strictEqual(process.env.AGENTS_MD_STORAGE, storage);
+
+    // read again from the file: the same
+    assert.strictEqual(loadEnv().vars.find(({ name }) => name === "AGENTS_MD_STORAGE")!.resolved, storage);
+
+    // a directory which is not there, relative: a problem naming the resolved path
+    const wrong = saveEnv({ AGENTS_MD_WORKDIR: workdir, AGENTS_MD_STORAGE: "nope/storage", ...run });
+
+    assert.ok(wrong.problems.some((problem) => problem.includes(path.join(workdir, "nope", "storage"))));
+
+    fs.rmSync(file);
+
+    loadEnv();
+  });
+
   it("saveEnv: problems - nothing is written", () => {
     const state = saveEnv({ AGENTS_MD_WORKDIR: path.join(tmp, "nope"), AGENTS_MD_STORAGE: storage, ...run });
 

@@ -200,12 +200,19 @@ function readFile(file: string): Record<string, string> {
 }
 
 /**
- * What the app uses for a value: paths of kind "file" (socket, lock, log of matcher) may be relative - then they
+ * What the app uses for a value ("resolved", it goes to process.env): AGENTS_MD_STORAGE may be relative - then it
+ * is relative to AGENTS_MD_WORKDIR. Paths of kind "file" (socket, lock, log of matcher) may be relative - then they
  * are relative to the directory of the env file (~/.config/agentsmd-studio), a place which exists, can be written
  * and is the same for the app and for the shell scripts (cli/matcher.sh resolves them the same way). Never to the
  * directory of the app: nothing may be written into an installed bundle.
  */
-function resolvePath(spec: EnvVarSpec, value: string): string {
+function resolvePath(spec: EnvVarSpec, value: string, workdir: string): string {
+  // AGENTS_MD_STORAGE may be relative to AGENTS_MD_WORKDIR ("../agents_md", "me/agents_md"). Workdir itself not
+  // absolute: left as it is, it is reported as a problem of the workdir (express/lib/envCheck.ts)
+  if (spec.name === "AGENTS_MD_STORAGE" && value !== "" && !path.isAbsolute(value) && path.isAbsolute(workdir)) {
+    return path.resolve(workdir, value);
+  }
+
   if (spec.kind !== "file" || value === "") {
     return value;
   }
@@ -215,7 +222,11 @@ function resolvePath(spec: EnvVarSpec, value: string): string {
 
 // environment > given values (file / form) > default
 function resolve(values: Record<string, string>): EnvVarState[] {
-  return ENV_VARS.map((spec) => picked(spec, values)).map((row) => ({ ...row, resolved: resolvePath(row, row.value) }));
+  const rows = ENV_VARS.map((spec) => picked(spec, values));
+
+  const workdir = rows.find(({ name }) => name === "AGENTS_MD_WORKDIR")?.value ?? "";
+
+  return rows.map((row) => ({ ...row, resolved: resolvePath(row, row.value, workdir) }));
 }
 
 function picked(spec: EnvVarSpec, values: Record<string, string>): Omit<EnvVarState, "resolved"> {

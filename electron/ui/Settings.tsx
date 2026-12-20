@@ -361,7 +361,8 @@ export default function Settings() {
             </div>
             <div className="helper-text" id={`settings-${spec.name}-helper`}>
               <span>{spec.description}</span>
-              {spec.kind === "file" && spec.resolved !== (values[spec.name] ?? "") && values[spec.name] === spec.value && (
+              {/* relative path (socket / lock / log, Storage relative to Workdir) as it was saved: what it means */}
+              {spec.resolved !== (values[spec.name] ?? "") && values[spec.name] === spec.value && (
                 <span data-testid={`settings-resolved-${spec.name}`}>resolved: {spec.resolved}</span>
               )}
               {environmentNote}
