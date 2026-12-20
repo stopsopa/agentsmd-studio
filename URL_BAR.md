@@ -1,13 +1,13 @@
 # URL bar
 
-The address bar at the top of the window of AgentsMD Studio: an input on the whole width with a copy button glued
-to its right edge. It shows where the window is, follows every navigation, and takes a typed or pasted address
+The address bar at the top of the window of AgentsMD Studio: an input on the whole width with two buttons glued
+to its right edge: reload and copy. It shows where the window is, follows every navigation, and takes a typed or pasted address
 and goes there on Enter - the way the address bar of a browser does.
 
 ```
-┌────────────────────────────────────────────────────────────────────────────────────────────┬────┐
-│ agentsmd-studio://open?t=project&project=github.com:me__app.git                            │ ⧉  │
-└────────────────────────────────────────────────────────────────────────────────────────────┴────┘
+┌───────────────────────────────────────────────────────────────────────────────────────┬────┬────┐
+│ agentsmd-studio://open?t=project&project=github.com:me__app.git                       │ ↻  │ ⧉  │
+└───────────────────────────────────────────────────────────────────────────────────────┴────┴────┘
   ^ on the left of the input: [←][→] back / forward
   AgentsMD Studio  [copy] [open in IDE]  git  ● matcher                                    settings
 ```
@@ -49,6 +49,7 @@ so its links don't open the installed app.
 | `Enter` | goes to the typed address. The same address as the current one: reload |
 | address not understood | red input, the reason in a red tooltip under it (8 s), nothing is loaded |
 | `Esc`, or leaving the input | back to the address of the page |
+| reload button (on the left of copy) | the page the window is on is loaded again (`location.reload()`), as `⌘R` of a browser. An address typed and not confirmed with Enter is dropped: the input goes back to the address of the page |
 | copy button | what the input shows goes to the clipboard, dark tooltip "copied" under the button for 1.2 s. Clipboard refused: the tooltip says why |
 
 Accepted on Enter:
@@ -69,7 +70,7 @@ A well formed address of something which doesn't exist is not refused: see "404"
 | --- | --- |
 | `electron/lib/appLink.ts` | pure functions `linkOfPage()` (page -> link) and `pageOfLink()` (link -> page), names of both protocols. Used by the UI (bundled by esbuild) and by the main process. Tests: `appLink.test.ts` |
 | `electron/ui/UrlBar.tsx` + `UrlBar.css` | the component and its look |
-| `electron/ui/Icons.tsx` | `CopyIcon` (two sheets), the same one the path lines of the UI use (`FileLine.tsx`) |
+| `electron/ui/Icons.tsx` | `ReloadIcon` (arrow going round), `CopyIcon` (two sheets), the same one the path lines of the UI use (`FileLine.tsx`) |
 | `electron/ui/shell.css` | `--app-urlbar-height: 38px` and `padding-top` of `body`, so the fixed bar covers nothing |
 | `electron/ui/index.html`, `settings.html` | `<div id="app_urlbar"></div>`, first element of `<body>` |
 | `electron/ui/agents_md.entry.tsx`, `settings.entry.tsx` | `createRoot(document.getElementById("app_urlbar")!).render(<UrlBar />)` - a React root of its own, next to the ones of the app and of the footer |
@@ -84,7 +85,8 @@ A well formed address of something which doesn't exist is not refused: see "404"
 
 `.app_urlbar` is `position: fixed; top: 0; left: 0; right: 0`, a flex row: the `<input>` has `flex: 1`, the
 `<button>` keeps its size. "Glued" is two details: the input has no right border and only its left corners round
-(`border-radius: 4px 0 0 4px`), the button has the opposite ones (`0 4px 4px 0`). Plain CSS of the component, not
+(`border-radius: 4px 0 0 4px`), the last button (copy) has the opposite ones (`0 4px 4px 0`). The reload button sits between them: class
+`app_urlbar_reload`, no round corners and no right border (the left border of copy separates them). Plain CSS of the component, not
 a gcp-css field (those have a floating label and a bigger height).
 
 ### Back and forward
@@ -113,7 +115,7 @@ round) of two primary buttons, made smaller with `gcp-small`. Icon only (`ArrowL
   its event `currententrychange`. Without that API both buttons would stay enabled.
 - The look and the size are gcp-css only; `UrlBar.css` adds the position (`align-self: center`, margin to the
   input) and `svg { height: 1lh }`: a gcp-css button gets its height from `line-height` of a line of text, and an
-  inline svg alone makes no such line, so the svg takes the height of the line itself (the arrow stays 16px wide). The copy button is styled with `.app_urlbar > button`, so those rules don't reach the group.
+  inline svg alone makes no such line, so the svg takes the height of the line itself (the arrow stays 16px wide). The reload and copy buttons are styled with `.app_urlbar > button`, so those rules don't reach the group.
 - The bar is 38px high (`--app-urlbar-height`) to fit a `gcp-small` button.
 
 ### Following the page
@@ -165,6 +167,19 @@ after the browser placed the cursor: when the input was not focused before and t
 (`selectionStart === selectionEnd`, so it was a click and not a drag), the whole text is selected. The next click
 finds the input focused and does nothing - the cursor the browser placed stays. Selecting in `onFocus` instead is
 the usual shortcut, but it also fights with a drag and gives no "second click edits".
+
+### Reload button
+
+```tsx
+<button type="button" className="app_urlbar_reload" onClick={() => window.location.reload()} aria-label="reload this page">
+  <ReloadIcon />
+</button>
+```
+
+A full load of the address of the window, the same thing Enter does with an unchanged address. The click takes
+the focus from the input first (`onBlur` -> `text` = `null`), so the reload is always of the page, never of what
+was being typed. Everything the page keeps in the url (tab, project, filters) comes back; an editor with unsaved
+changes asks its usual question before the page is left.
 
 ### Copy button and its tooltip
 

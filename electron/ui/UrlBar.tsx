@@ -2,7 +2,7 @@
  * Address bar of the window, the same on every screen (the UI: agents_md.entry.tsx, Setup / Settings:
  * settings.entry.tsx). Always visible at the top edge of the window, on its whole width:
  *
- *   [<][>]  [ agentsmd-studio://open?t=project&project=github.com:me__app.git                         ][copy]
+ *   [<][>]  [ agentsmd-studio://open?t=project&project=github.com:me__app.git                 ][reload][copy]
  *
  * What it shows: the page the window is on, as a link of the protocol of the app (../lib/appLink.ts) - not the
  * real address of the window (http://127.0.0.1:<random port>/...), which works nowhere else. The link does:
@@ -19,6 +19,8 @@
  *     of the cli), address of the window, a path ("/?t=tags"). The main process turns it into a page
  *     (POST /app/navigate, ../main/server.ts). Not understood: red input + the reason under it
  *   - Esc, or leaving the input: back to the address of the page
+ *   - [reload] (icon of an arrow going round, Icons.tsx), glued between the input and [copy]: loads the page the
+ *     window is on again (location.reload()). What was typed in the input and not confirmed with Enter is dropped
  *   - [copy] (icon of two sheets, Icons.tsx), glued to the input: address to the clipboard, tooltip "copied" under the button
  *     ("popover-react-tooltip" skill)
  */
@@ -26,7 +28,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { linkOfPage } from "../lib/appLink.ts";
 
-import { ArrowLeftIcon, ArrowRightIcon, CopyIcon } from "./Icons.tsx";
+import { ArrowLeftIcon, ArrowRightIcon, CopyIcon, ReloadIcon } from "./Icons.tsx";
 
 // placement of the tooltips next to their anchor ("popover-react-tooltip" skill)
 import "../vendor/popover/popover.css";
@@ -306,6 +308,16 @@ export default function UrlBar() {
           }
         }}
       />
+      {/* icon only: the name of the button is in aria-label */}
+      <button
+        type="button"
+        className="app_urlbar_reload"
+        onClick={() => window.location.reload()}
+        aria-label="reload this page"
+        data-testid="app-urlbar-reload"
+      >
+        <ReloadIcon />
+      </button>
       {/* icon only: the name of the button is in aria-label */}
       <button
         type="button"

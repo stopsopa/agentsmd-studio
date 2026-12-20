@@ -55,7 +55,7 @@
     }
   }
 
-  /* copy: only the direct child, not the gcp-css buttons of the group */
+  /* reload and copy: only the direct children, not the gcp-css buttons of the group */
   > button {
     flex-shrink: 0;
     margin: 0;
@@ -73,6 +73,12 @@
 
     &:hover {
       background: #e8f0fe;
+    }
+
+    /* reload: in the middle, between the input and copy - no round corners, its right border is the one of copy */
+    &.app_urlbar_reload {
+      border-right: 0;
+      border-radius: 0;
     }
   }
 }
