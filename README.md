@@ -24,17 +24,21 @@ With those, what AgentsMD Studio does is simple:
 2. **You say where it belongs**: for every md file of a project you pick the snippets it should contain.
 3. **The app looks into the md files** and finds the snippets there - also when somebody reworded a sentence or
    two, it tells how similar the fragment still is.
-4. **It shows the difference** between what should be and what is:
+4. **It compares what should be with what is.** The app knows which snippets every md file should contain, so
+   for each md file it can tell which of these cases it found:
 
-   | in the md file the snippet is     | supposed to be there | what the app offers                          |
-   | --------------------------------- | -------------------- | -------------------------------------------- |
-   | present, the same as in the library | yes                | nothing to do                                |
-   | present, but changed / outdated   | yes                  | diff, update to the version of the library   |
-   | missing                           | yes                  | insert it                                    |
-   | present                           | no                   | add it to the list of the project, or remove it from the md file |
+   - **A snippet is missing**: it is on the list of the md file, but not in the md file. The app inserts it.
+   - **A snippet nobody declared**: the app found a snippet of the library in the md file, but it is not on the
+     list of that md file. You decide: add it to the list, or remove it from the md file.
+   - **A snippet is there, but it differs** from the one in the library. Both versions are shown side by side in
+     a full diff, and you pick the direction:
+     - the library is right: the md file is fixed from the snippet,
+     - the md file is right (somebody improved the rule there): the change is taken to the snippet in the
+       library - and from there to every md file of every project which uses that snippet.
+   - **A snippet is there and the same** as in the library: nothing to do.
 
-5. **You change a snippet in the library** and carry the change to every md file which uses it, with a diff to
-   review first and a report of what was changed.
+5. **You edit a snippet in the library** and the app finds every md file which uses it, in all your projects,
+   and updates them - with a diff to review first and a report of what was changed.
 
 An md file doesn't have to consist of snippets only. **Everything between the snippets is yours**: an intro, notes
 specific to that one repository, whole sections which exist nowhere else. The app doesn't touch that text and it
