@@ -81,8 +81,9 @@ This is the source of truth for snippets. The header never goes to an md file, o
 ### `projects/` - where the rules should be
 
 One json file per project, named after the git url of the repository
-(`github.com:me__my-app.git.json`). It says where the repository is, which md files it has, and for each of them
-the list of snippets which are supposed to be in it, in order:
+(`github.com:me__my-app.git.json`). It says where the repository is, which of its md files we decided to track
+(a repository can have other markdown files, the app looks only at those listed here), and for each of them the
+list of snippets which are supposed to be in it, in order:
 
 ```json
 {
@@ -103,7 +104,7 @@ the list of snippets which are supposed to be in it, in order:
 | field         | what it is                                                                     |
 | ------------- | ------------------------------------------------------------------------------ |
 | `project_dir` | directory of the repository, relative to the Workdir of the settings           |
-| `md_files`    | md files of that repository the app keeps an eye on                            |
+| `md_files`    | md files of that repository we decided to track                                |
 | `md_file`     | path of the md file inside of the repository                                   |
 | `snippets`    | snippets this md file should contain: paths of files of `snippets/`            |
 
