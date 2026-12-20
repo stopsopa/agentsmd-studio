@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.7.0...v0.8.0) (2026-12-20)
+
+
+### Features
+
+* **settings:** show the resolved path of a storage set relative to the workdir ([a170b4d](https://github.com/stopsopa/agentsmd-studio/commit/a170b4dc08937f5890439f1e23de8041bf5e418b))
+* **ui:** load monaco and the markdown preview from the app instead of a cdn ([32eda23](https://github.com/stopsopa/agentsmd-studio/commit/32eda2349711385e3b5aa8f9b42e28e1112e91a8))
+
+
+### Bug Fixes
+
+* **ui:** ask in a native dialog before leaving not saved changes ([91642c3](https://github.com/stopsopa/agentsmd-studio/commit/91642c30e3799ff7e284611970c9307b6d698cfc))
+
 ## [0.7.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.6.0...v0.7.0) (2026-12-20)
 
 
