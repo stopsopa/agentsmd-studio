@@ -1,6 +1,6 @@
 #
 # Builds from scratch, right next to this script, a playground for demos of AgentsMD Studio: three projects with
-# their "remotes", and an empty storage for the tool. Everything is local, nothing touches the network.
+# their "remotes", and an (almost) empty storage for the tool, with a "remote" too. Everything is local, nothing touches the network.
 # Repeatable: every run removes what the previous one created and creates it again - the way to get back to
 # a known state after a demo.
 #
@@ -11,12 +11,14 @@
 #     origin_a/
 #     origin_b/
 #     origin_c/
+#     agents-md-example-store/
 #   origin_a/                   working copies, each cloned from origins/<the same name>
 #   origin_b/                   every one with its own readme.md + a few *.ts files,
 #   origin_c/                   committed and pushed to its remote
-#   agents-md-example-store/    fresh "git init" + what the tool needs in its storage, not committed:
-#                               config.json, snippets/, projects/, reports/ (empty) and scripts/ copied from
-#                               SCRIPTS_SOURCE (default: scripts/ of the real storage, see below)
+#   agents-md-example-store/    storage of the tool to be: cloned from origins/agents-md-example-store, only
+#                               a readme.md in it, committed and pushed - so "git push" of the tool works at once.
+#                               config.json, snippets/, projects/, reports/, scripts/ are NOT created here:
+#                               the app makes them when its settings are saved with this directory as Storage
 #
 # Usage (from any directory):
 #
@@ -26,7 +28,7 @@
 # Steps:
 #   1. remove origins/, origin_a/, origin_b/, origin_c/, agents-md-example-store/ (only these, only next to the script)
 #   2. for a, b, c: "git init" of origins/origin_X, clone it to origin_X, add files, commit, push
-#   3. "git init" of agents-md-example-store/, config.json, empty directories and copy of scripts/ in it
+#   3. the same for agents-md-example-store, with only a readme.md
 #
 # Good to know:
 #   - a push to a normal (not bare) repository is refused by git when it goes to the branch which is checked out
@@ -91,16 +93,8 @@ if [[ "${_DIR}" = "" || "${_DIR}" = "/" || ! -d "${_DIR}" ]]; then
 fi
 
 ORIGINS="${_DIR}/origins"
-STORE="${_DIR}/agents-md-example-store"
-
-# scripts/ of the storage are copied from here (coordinate.sh, lib.sh, run.sh), other place:
-#   SCRIPTS_SOURCE="/path/to/scripts" /bin/bash reset.sh
-SCRIPTS_SOURCE="${SCRIPTS_SOURCE:-/Users/szdz/Workspace/STOPSOPA__agents_md/STOPSOPA__agents_md/scripts}"
-
-if [[ ! -d "${SCRIPTS_SOURCE}" ]]; then
-  echo "${0} error: directory with the scripts of the storage doesn't exist SCRIPTS_SOURCE=>${SCRIPTS_SOURCE}<" >&2
-  exit 1
-fi
+STORE_NAME="agents-md-example-store"
+STORE="${_DIR}/${STORE_NAME}"
 NAMES="origin_a origin_b origin_c"
 BRANCH="main"
 
@@ -262,12 +256,11 @@ for NAME in ${NAMES}; do
   rm -rf "${_DIR:?}/${NAME}"
 done
 
-# 2. remotes and their working copies
-mkdir -p "${ORIGINS}"
-
-for NAME in ${NAMES}; do
-  REMOTE="${ORIGINS}/${NAME}"
-  LOCAL="${_DIR}/${NAME}"
+# remote in origins/ + working copy next to the script, linked as "origin", branch with upstream.
+# ${1} - name of both directories. Leaves the working copy empty, on branch BRANCH, ready for the first commit
+function remote_and_clone {
+  local REMOTE="${ORIGINS}/${1}"
+  local LOCAL="${_DIR}/${1}"
 
   git init --quiet --initial-branch "${BRANCH}" "${REMOTE}"
 
@@ -287,31 +280,42 @@ for NAME in ${NAMES}; do
   git -C "${LOCAL}" checkout --quiet -B "${BRANCH}"
 
   git_identity "${LOCAL}"
+}
 
-  project_files "${LOCAL}" "${NAME}"
+# everything of the working copy ${1} committed with the message ${2} and pushed (upstream set: later a plain
+# "git push" is enough)
+function commit_and_push {
+  local LOCAL="${_DIR}/${1}"
 
   git -C "${LOCAL}" add --all
 
-  git -C "${LOCAL}" commit --quiet -m "feat: first version of ${NAME}"
+  git -C "${LOCAL}" commit --quiet -m "${2}"
 
   git -C "${LOCAL}" push --quiet --set-upstream origin "${BRANCH}"
+}
+
+# 2. remotes and their working copies
+mkdir -p "${ORIGINS}"
+
+for NAME in ${NAMES}; do
+  remote_and_clone "${NAME}"
+
+  project_files "${_DIR}/${NAME}" "${NAME}"
+
+  commit_and_push "${NAME}" "feat: first version of ${NAME}"
 done
 
-# 3. storage of the tool: only an empty repository
-git init --quiet --initial-branch "${BRANCH}" "${STORE}"
+# 3. storage of the tool: the same, with one file only - a push needs a commit, the rest is made by the app
+remote_and_clone "${STORE_NAME}"
 
-# config.json of the tool, as is (quoted heredoc: nothing is expanded, the variables are for the tool)
-cat <<'EEE' > "${STORE}/config.json"
-{
-  "similarity_threshold_percentage": 50,
-  "min_section_coverage": 50,
-  "open_in_ide_command": "\"/Users/szdz/Workspace/vscode/javascript/Visual Studio Code.app/Contents/Resources/app/bin/code\" \\\n      --folder-uri \"file://$AGENTS_MD_WORKDIR/$project_dir\" \\\n      --goto \"$ABSOLUTE_PATH_TO_FILE:$LINE:$COLUMN\""
-}
+cat <<'EEE' > "${STORE}/readme.md"
+# agents-md-example-store
+
+Storage of AgentsMD Studio for demos: library of snippets, registered projects and reports.
+Point the settings of the app here (Storage), the app creates what it needs on Save.
 EEE
 
-mkdir -p "${STORE}/snippets" "${STORE}/projects" "${STORE}/reports"
-
-cp -R "${SCRIPTS_SOURCE}" "${STORE}/scripts"
+commit_and_push "${STORE_NAME}" "docs: readme of the storage"
 
 cat <<EEE
 
@@ -319,7 +323,7 @@ created in ${_DIR}:
 
 EEE
 
-for NAME in ${NAMES}; do
+for NAME in ${NAMES} ${STORE_NAME}; do
   LOCAL="${_DIR}/${NAME}"
 
   cat <<EEE
@@ -330,8 +334,4 @@ for NAME in ${NAMES}; do
 EEE
 done
 
-cat <<EEE
-  agents-md-example-store/
-    empty git repository, branch ${BRANCH}
-
-EEE
+echo ""
