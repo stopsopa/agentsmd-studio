@@ -177,7 +177,10 @@ describe("cliInstall", () => {
 
     assert.strictEqual(missing.command, "/bin/bash -lic 'agentsmd --version'");
 
-    if (missing.code !== 0) {
+    if (missing.code === 1) {
+      // installed, but not the script of the installed app (e.g. linked to the sources, "xx link cli")
+      assert.match(missing.output, /is not the one shipped with the app/);
+    } else if (missing.code !== 0) {
       assert.strictEqual(missing.code, 127);
 
       assert.match(missing.output, /not found/);

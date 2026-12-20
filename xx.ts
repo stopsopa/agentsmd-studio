@@ -190,6 +190,15 @@ node --test "electron/**/*.test.ts"
 `,
       description: `all tests: rust unit tests (cargo test), bash tests of the matcher binary (electron/matcher/test.sh), node tests (node --test electron/**/*.test.ts)`,
     },
+    [`test link cli`]: {
+      command: `
+set -e
+mkdir -p ~/.config/agentsmd-studio
+ln -sfn "${ctx.configDir}/electron/cli/agentsmd" ~/.config/agentsmd-studio/agentsmd
+ls -la ~/.config/agentsmd-studio/agentsmd
+`,
+      description: `link the command "agentsmd" to the script of this repository: ~/.config/agentsmd-studio/agentsmd -> electron/cli/agentsmd (instead of the one inside of the installed app). Back: button "Install" of the app, Settings, tab "Advanced"`,
+    },
     [`type`]: {
       command: `
 set -e
@@ -224,15 +233,6 @@ cd "${ctx.configDir}"
 /bin/bash bash/hardlink/hardlink.sh hardlink.md "\${@}"
 `,
       description: `keep path B linked to path A for every pair of hardlink.md (hardlinks / symlinks). Arguments are passed on: --unlink, --aggressive, --delete, --gitignore <file>  [bash/hardlink/hardlink.sh, see: --help]`,
-    },
-    [`link cli`]: {
-      command: `
-set -e
-mkdir -p ~/.config/agentsmd-studio
-ln -sfn "${ctx.configDir}/electron/cli/agentsmd" ~/.config/agentsmd-studio/agentsmd
-ls -la ~/.config/agentsmd-studio/agentsmd
-`,
-      description: `link the command "agentsmd" to the script of this repository: ~/.config/agentsmd-studio/agentsmd -> electron/cli/agentsmd (instead of the one inside of the installed app). Back: button "Install" of the app, Settings, tab "Advanced"`,
     },
     ...setup,
   };

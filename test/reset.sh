@@ -8,13 +8,13 @@
 #
 #   reset.sh
 #   origins/                    pretend "GitHub": the remotes, normal repositories (not --bare)
-#     origin_a/
-#     origin_b/
-#     origin_c/
+#     project_a/
+#     project_b/
+#     project_c/
 #     agents-md-example-store/
-#   origin_a/                   working copies, each cloned from origins/<the same name>
-#   origin_b/                   every one with its own readme.md + a few *.ts files,
-#   origin_c/                   committed and pushed to its remote
+#   project_a/                   working copies, each cloned from origins/<the same name>
+#   project_b/                   every one with its own readme.md + a few *.ts files,
+#   project_c/                   committed and pushed to its remote
 #   agents-md-example-store/    storage of the tool to be: cloned from origins/agents-md-example-store, only
 #                               a readme.md in it, committed and pushed - so "git push" of the tool works at once.
 #                               config.json, snippets/, projects/, reports/, scripts/ are NOT created here:
@@ -26,14 +26,14 @@
 #   /bin/bash reset.sh --help                    prints this description, changes nothing
 #
 # Steps:
-#   1. remove origins/, origin_a/, origin_b/, origin_c/, agents-md-example-store/ (only these, only next to the script)
-#   2. for a, b, c: "git init" of origins/origin_X, clone it to origin_X, add files, commit, push
+#   1. remove origins/, project_a/, project_b/, project_c/, agents-md-example-store/ (only these, only next to the script)
+#   2. for a, b, c: "git init" of origins/project_X, clone it to project_X, add files, commit, push
 #   3. the same for agents-md-example-store, with only a readme.md
 #
 # Good to know:
 #   - a push to a normal (not bare) repository is refused by git when it goes to the branch which is checked out
 #     there. The remotes get "receive.denyCurrentBranch updateInstead": the push is accepted and their working
-#     tree follows it - so the pushed files are visible in origins/origin_X too.
+#     tree follows it - so the pushed files are visible in origins/project_X too.
 #   - branch of every repository: main
 #   - commits are made as the git user of this machine. None configured: as "Demo User <demo@example.com>",
 #     set only inside of the created repositories.
@@ -95,7 +95,7 @@ fi
 ORIGINS="${_DIR}/origins"
 STORE_NAME="agents-md-example-store"
 STORE="${_DIR}/${STORE_NAME}"
-NAMES="origin_a origin_b origin_c"
+NAMES="project_a project_b project_c"
 BRANCH="main"
 
 # commits need an author: the one of this machine, or a demo one set only in the created repository
@@ -112,9 +112,9 @@ function git_identity {
 # files of a project, each one something different. ${1} - directory of the working copy, ${2} - its name
 function project_files {
   case "${2}" in
-    origin_a)
+    project_a)
       cat <<'EEE' > "${1}/readme.md"
-# origin_a - todo api
+# project_a - todo api
 
 Small http api keeping a list of todos in memory.
 
@@ -158,9 +158,9 @@ const server = http.createServer((req, res) => {
 server.listen(3000, () => console.log("todo api: http://localhost:3000"));
 EEE
       ;;
-    origin_b)
+    project_b)
       cat <<'EEE' > "${1}/readme.md"
-# origin_b - date utils
+# project_b - date utils
 
 Library of small functions for dates. No dependencies.
 
@@ -195,9 +195,9 @@ export { addDays } from "./addDays.ts";
 export { isWeekend } from "./isWeekend.ts";
 EEE
       ;;
-    origin_c)
+    project_c)
       cat <<'EEE' > "${1}/readme.md"
-# origin_c - csv cli
+# project_c - csv cli
 
 Command line tool printing a csv file as a table.
 
@@ -252,7 +252,8 @@ EEE
 # 1. remove what the previous run created (fixed names, always inside of the directory of this script)
 rm -rf "${ORIGINS}" "${STORE}"
 
-for NAME in ${NAMES}; do
+# origin_a ...: names of the working copies and remotes before they were renamed to project_a ...
+for NAME in ${NAMES} origin_a origin_b origin_c; do
   rm -rf "${_DIR:?}/${NAME}"
 done
 
