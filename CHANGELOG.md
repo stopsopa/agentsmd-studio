@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.6.0...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* **404:** add animated svg of a farmer tractor sinking in the mud ([160cefe](https://github.com/stopsopa/agentsmd-studio/commit/160cefeb6fd2d70e6d0e3ffa82f790a2d8c930b4))
+* **app:** remember size and position of the window between launches ([4e5e8ec](https://github.com/stopsopa/agentsmd-studio/commit/4e5e8eca4466a27e982a245c57bb783fc6856f55))
+* **ui:** add address bar with copyable links of pages and a 404 screen ([815d1b7](https://github.com/stopsopa/agentsmd-studio/commit/815d1b7414ece18158c52a88454b7917f36bd8b1))
+* **ui:** add back and forward buttons to the address bar ([5573cc1](https://github.com/stopsopa/agentsmd-studio/commit/5573cc1500cedd1543a1e55279838806291af6d3))
+* **ui:** show github icon next to the version link in the footer ([cd203c7](https://github.com/stopsopa/agentsmd-studio/commit/cd203c739b4e6e155b1666c44a0ef20aeb910a13))
+* **ui:** show the animated tractor illustration on the 404 screen ([887a2f2](https://github.com/stopsopa/agentsmd-studio/commit/887a2f23bf11d1ebdd74a955345157c29151af05))
+* **xx:** add "server" command, simple python static server of the repository root ([cabe683](https://github.com/stopsopa/agentsmd-studio/commit/cabe683fe5c94a460d0c8455b9dfab8db9b9db47))
+
+
+### Bug Fixes
+
+* **xx:** "server" takes the next free port when the requested one is in use ([c38b517](https://github.com/stopsopa/agentsmd-studio/commit/c38b5173396d9819f57beeb945ddee0433e3af11))
+
 ## [0.6.0](https://github.com/stopsopa/agentsmd-studio/compare/v0.5.0...v0.6.0) (2026-12-19)
 
 
