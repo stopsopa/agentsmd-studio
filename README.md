@@ -43,7 +43,7 @@ an md file really there, are they intact, and is there one which is there but sh
 
 ## demo
 
-[![youtube demo for agentsmd](https://github.com/user-attachments/assets/ff0f0e97-19e1-4f46-ad8d-8a87129620fc)]([https://youtu.be/8WI8V0yzmXE](https://youtu.be/8WI8V0yzmXE))
+[![youtube demo for agentsmd](https://github.com/user-attachments/assets/ff0f0e97-19e1-4f46-ad8d-8a87129620fc)](https://youtu.be/8WI8V0yzmXE)
 
 ## What you get
 
