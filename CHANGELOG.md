@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/stopsopa/agentsmd-studio/compare/v2.0.0...v2.1.0) (2026-12-21)
+
+
+### Features
+
+* **setup:** hint about the quarantine of macOS when "Save" doesn't move the app forward ([e1b0cdc](https://github.com/stopsopa/agentsmd-studio/commit/e1b0cdcf47bd22100c7838caf869ebd78f70a72e))
+
 ## [2.0.0](https://github.com/stopsopa/agentsmd-studio/compare/v1.0.0...v2.0.0) (2026-12-21)
 
 
