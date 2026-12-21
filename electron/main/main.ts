@@ -179,6 +179,13 @@ async function openDeepLink(link: string) {
 
     await target.loadURL(`${server.origin}${page}`);
   } catch (e) {
+    // ERR_ABORTED (-3): not a failure of the link. The promise of loadURL() rejects on any aborted load of the
+    // window, also on the one this navigation replaced: app started by the link, the first page of the just
+    // created window (createWindow()) is still loading when the page of the link takes over
+    if ((e as NodeJS.ErrnoException).code === "ERR_ABORTED") {
+      return;
+    }
+
     dialog.showErrorBox("Can't open the link", `${link}\n\n${(e as Error).message}`);
   }
 }
