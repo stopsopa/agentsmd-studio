@@ -470,6 +470,27 @@ export default function Settings() {
           ))}
         </div>
       </div>
+      {/*
+        "alert-webcomponent" skill, loaded in settings.html. createElement: no need to teach typescript the tag.
+        Only on "Setup": app downloaded from the internet carries the quarantine attribute of macOS, which can stop
+        it from starting its own parts - then "Save" is not able to move the app forward
+      */}
+      {!wasReady &&
+        React.createElement(
+          "alert-box",
+          {
+            type: "warning",
+            alert: '"Save" doesn\'t move the app forward?',
+            "data-testid": "settings-setup-xattr-alert",
+          },
+          <p>
+            On macOS it might be the quarantine of an app downloaded from the internet. Quit the app, run this in the
+            terminal and start the app again:
+          </p>,
+          <pre>
+            <code data-testid="settings-setup-xattr-command">xattr -cr "/Applications/AgentsMD Studio.app"</code>
+          </pre>,
+        )}
     </form>
   );
 }
