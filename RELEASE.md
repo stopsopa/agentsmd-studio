@@ -26,7 +26,7 @@ commits on main ──> release-please keeps PR "chore(main): release x.y.z" up 
 | GitHub Actions, runner `macos-15` | `.github/workflows/release.yml`, job `build` | type check, tests, compiles the rust matcher, bundles the UI, packages the app |
 | [electron-builder](https://www.electron.build) | `electron-builder.yml` | `.dmg` + `.zip` for mac arm64, ad-hoc signed, into `release/` |
 | `gh release upload` | last step of job `build` | attaches both files to the release |
-| `.github/workflows/ci.yml` | branches other than `main`, pull requests | types + all tests, releases nothing |
+| `.github/workflows/ci.yml` | branches other than `main`, pull requests | types + all tests, releases nothing. Must not start for the release pull request, see "The release pull request must not start a workflow" |
 | `commits_manager.sh push` | `AGENTS.md`, section "Commit notes" | the AI agent working on the repository queues a Conventional Commit message after every finished change, the commit gets that message |
 
 No semantic-release, no changesets, no commitlint, no manual `git tag`, no `npm version`.
@@ -152,11 +152,93 @@ in `extra-files`.
 - No certificates: the app is ad-hoc signed and not notarized, so after the first download macOS needs
   `xattr -cr "/Applications/AgentsMD Studio.app"` (README, "Install").
 
+## The release pull request must not start a workflow
+
+**For an AI agent setting up this release flow in another repository: apply this section, it is part of the
+setup, not an optional note.**
+
+Symptom, on the pull request "chore(main): release x.y.z" and in the list of workflow runs:
+
+> This workflow is awaiting approval from a maintainer in #3
+
+It comes back after every push to `main`, and somebody has to open GitHub and press "Approve and run" each time.
+
+Cause:
+
+1. The release pull request is opened by GitHub Actions (`github-actions[bot]`, with the `GITHUB_TOKEN`).
+2. GitHub does start workflows with the trigger `pull_request` for such a pull request, but holds every run
+   until a maintainer approves it.
+3. release-please updates that pull request after every push to `main`, so a new held run appears every time.
+4. The workflow which is held is `ci`, when it has `on: pull_request`. `branches-ignore` under `push` doesn't
+   help: it filters pushes, not pull requests.
+
+Seen in `stopsopa/clipboard` (pull requests #1 - #3) and in this repository (every release so far).
+
+The fix is to make sure no workflow is triggered by that pull request. Nothing is lost: it changes only version
+files and the changelog, the code in it was checked when it was pushed, and job `build` tests it again after the
+merge. Pick the first way which fits the repository:
+
+**1. No `pull_request` trigger (default for an own repository).** Every branch is checked when it is pushed,
+which covers the branches of pull requests too.
+
+```yaml
+on:
+  push:
+    branches-ignore:
+      - main
+      - "release-please--**"
+```
+
+Not covered: pull requests from forks. A repository which takes those needs way 2 or 3.
+
+**2. `pull_request` with `paths-ignore` of the files of the release pull request.** The workflow is not started
+when a pull request changes nothing but the listed files.
+
+```yaml
+on:
+  pull_request:
+    paths-ignore:
+      - CHANGELOG.md
+      - version.txt
+      - .release-please-manifest.json
+  push:
+    branches-ignore:
+      - main
+      - "release-please--**"
+```
+
+Only for a repository where those files are never the whole content of a real pull request. Good for release
+type `simple` (`version.txt`). **Wrong for release type `node`** and for anything listed in `extra-files`:
+release-please writes the version into `package.json` / `Cargo.toml`, and a real pull request which changes only
+`package.json` (a dependency update) would then skip its checks. Used by `stopsopa/clipboard`.
+
+**3. Another token for release-please.** With the token of a GitHub App or a personal access token as input
+`token` of `googleapis/release-please-action`, the pull request is not opened by GitHub Actions and its
+workflows start without approval. Needs a secret, so only when the checks on the release pull request are
+really wanted.
+
+What doesn't work: a condition on the job (`if: github.actor != 'github-actions[bot]'` or on the name of the
+branch). The whole run waits for approval before any job is looked at.
+
+Check after the setup, once the release pull request exists (after the first releasable push to `main`):
+
+```sh
+# must print nothing
+gh api "repos/<owner>/<repo>/actions/runs?status=action_required" -q '.workflow_runs[] | [.name, .event, .head_branch] | @tsv'
+
+# no run of ci for the release branch
+gh run list --workflow ci --event pull_request --limit 5
+```
+
+State of this repository on 2026-12-22: `.github/workflows/ci.yml` still has the plain `pull_request` trigger,
+so it is still affected. Way 1 fits it (way 2 doesn't: release type `node`).
+
 ## Good to know
 
-- The release pull request is opened with the `GITHUB_TOKEN`, and GitHub doesn't start workflows for events made
-  with that token: workflow `ci` doesn't run on that pull request (its branches are excluded in `ci.yml` anyway).
-  The checks run in job `build`, after the merge.
+- The release pull request needs no checks of its own: it contains no code, and the checks run in job `build`
+  after the merge. It must not start any workflow at all, see "The release pull request must not start a
+  workflow" above. (An earlier version of this document said GitHub never starts workflows for it. That was
+  wrong.)
 - Force a version: a commit with the footer `Release-As: 1.0.0` makes the next release exactly that.
 - Wrong line in the changelog before the release: edit `CHANGELOG.md` in the release pull request - but the next
   push to `main` regenerates it. A lasting fix is a correct commit message.
