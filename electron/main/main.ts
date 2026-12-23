@@ -182,7 +182,11 @@ async function openDeepLink(link: string) {
     // ERR_ABORTED (-3): not a failure of the link. The promise of loadURL() rejects on any aborted load of the
     // window, also on the one this navigation replaced: app started by the link, the first page of the just
     // created window (createWindow()) is still loading when the page of the link takes over
-    if ((e as NodeJS.ErrnoException).code === "ERR_ABORTED") {
+    // errno too: for the replaced load chromium gives no description of the error, then code is "" and the
+    // message starts with "(-3) loading ..." - only the number says it was an abort
+    const failure = e as NodeJS.ErrnoException;
+
+    if (failure.code === "ERR_ABORTED" || failure.errno === -3) {
       return;
     }
 
