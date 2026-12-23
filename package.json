@@ -1,7 +1,7 @@
 {
   "name": "agentsmd-studio",
   "productName": "AgentsMD Studio",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Library of snippets for AGENTS.md / CLAUDE.md files with a matcher telling which of them are present in md files of projects",
   "private": true,
   "type": "module",
