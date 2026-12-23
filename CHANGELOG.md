@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/stopsopa/agentsmd-studio/compare/v2.1.0...v2.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deeplink:** don't show "Can't open the link" when the link starts the app ([ac3820f](https://github.com/stopsopa/agentsmd-studio/commit/ac3820fc5f37c321b013b71cfa98c2f72c75d791))
+
 ## [2.1.0](https://github.com/stopsopa/agentsmd-studio/compare/v2.0.0...v2.1.0) (2026-12-21)
 
 
